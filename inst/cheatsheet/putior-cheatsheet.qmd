@@ -40,10 +40,19 @@ stopifnot(identical(as.character(utils::packageVersion("putior")), putior_versio
 source(file.path(package_root, "inst", "cheatsheet", "examples.R"))
 cheatsheet_package_root <- package_root
 
-# Each example still scans without a warning, draws its edges, and draws
+# The render sets warning: false, which would hide a warning from the code
+# below; this turns one into an error
+without_warnings <- function(code) {
+  withCallingHandlers(code, warning = function(condition) {
+    stop("A value the sheet names warns: ", conditionMessage(condition), call. = FALSE)
+  })
+}
+
+# Each example still scans and draws without a warning (with the
+# put_diagram() arguments its caption names), draws its edges, and draws
 # what its committed PNG shows (generate-diagrams.R saved that code as .mmd)
 for (example_name in names(cheatsheet_examples)) {
-  drawn <- normalize_mermaid_ids(draw_cheatsheet_example(example_name))
+  drawn <- normalize_mermaid_ids(without_warnings(draw_cheatsheet_example(example_name)))
   saved <- paste(readLines(file.path(cheatsheet_dir, "diagrams", paste0(example_name, ".mmd"))),
                  collapse = "\n")
   if (!identical(drawn, saved)) {
@@ -96,42 +105,62 @@ standard_themes <- names(theme_descriptions)[!is_colorblind_safe]
 colorblind_themes <- names(theme_descriptions)[is_colorblind_safe]
 stopifnot(standard_themes[1] == "light", length(colorblind_themes) == 4)
 
-# Directions the sheet names are accepted
-one_step <- data.frame(file_name = "a.R", id = "a", label = "A", stringsAsFactors = FALSE)
-for (direction in c("TD", "LR", "BT", "RL")) {
-  put_diagram(one_step, direction = direction, output = "raw")
-}
-
-# The other values the sheet names are accepted without a warning, on the
-# scanned linear example
-without_warnings <- function(code) {
-  withCallingHandlers(code, warning = function(condition) {
-    stop("A value the sheet names warns: ", conditionMessage(condition), call. = FALSE)
-  })
-}
+# Every argument value the sheet names runs without a warning, on the
+# scanned linear example (output = "clipboard" does not: it would replace
+# the clipboard of whoever renders). The sheet's own snippets run too, but
+# under warning: false, so their calls are repeated here.
 linear_dir <- cheatsheet_example_dir("linear")
 linear_workflow <- scan_cheatsheet_example("linear")
 without_warnings({
+  for (direction in c("TD", "LR", "BT", "RL")) {
+    put_diagram(linear_workflow, direction = direction, output = "raw")
+  }
+  for (theme_name in names(theme_descriptions)) {
+    put_diagram(linear_workflow, theme = theme_name, output = "raw")
+  }
   for (node_labels in c("label", "name", "both")) {
     put_diagram(linear_workflow, node_labels = node_labels, output = "raw")
   }
+  put_diagram(linear_workflow, show_files = TRUE, output = "raw")
+  put_diagram(linear_workflow, show_artifacts = TRUE, output = "raw")
+  put_diagram(linear_workflow, show_source_info = TRUE, output = "raw")
   put_diagram(linear_workflow, show_source_info = TRUE, source_info_style = "subgraph",
               output = "raw")
+  put_diagram(linear_workflow, enable_clicks = TRUE, output = "raw")
   put_diagram(linear_workflow, enable_clicks = TRUE, click_protocol = "file", output = "raw")
+  put_diagram(linear_workflow, mermaid_config = "classic", output = "raw")
   put_diagram(linear_workflow, mermaid_config = "none", output = "raw")
   put_diagram(linear_workflow, style_nodes = FALSE, output = "raw")
-  utils::capture.output(put_diagram(linear_workflow, output = "console"))
-  put_diagram(linear_workflow, output = "file", file = tempfile(fileext = ".md"))
   put_diagram(linear_workflow, title = "Title", output = "raw")
+  utils::capture.output(put_diagram(linear_workflow))
+  put_diagram(linear_workflow, output = "file", file = tempfile(fileext = ".md"))
+  put_diagram(linear_workflow, palette = put_theme(
+    base = "light", input = c(fill = "#dbeafe", stroke = "#1e40af")
+  ), output = "raw")
+  put_diagram(linear_workflow, palette = put_theme(
+    base = "light", input = c(fill = "#dbeafe", stroke = "#1e40af", color = "#1e3a8a")
+  ), output = "raw")
   put(linear_dir, log_level = "DEBUG")
+  put_diagram(put_auto(linear_dir), output = "raw")
   put_generate(linear_dir, style = "single", output = "raw")
   for (merge_strategy in c("manual_priority", "supplement", "union")) {
     put_merge(linear_dir, merge_strategy = merge_strategy)
   }
-  put_diagram(linear_workflow, output = "raw", palette = put_theme(
-    base = "light", input = c(fill = "#dbeafe", stroke = "#1e40af", color = "#1e3a8a")
-  ))
+  utils::capture.output(putior_help(), putior_help("annotation"), putior_guide())
 })
+# The quick-start vignette the sheet points to exists
+stopifnot(file.exists(file.path(package_root, "vignettes", "quick-start.Rmd")))
+
+# The property values the sheet names scan as written, and every node type
+# in its table passes validate without a warning
+annotation_file <- tempfile(fileext = ".R")
+writeLines('# put id:"quote", label:\'Say "hi"\', input:"a.csv, b.csv"', annotation_file)
+annotated <- without_warnings(put(annotation_file))
+stopifnot(identical(annotated$label, 'Say "hi"'), identical(annotated$input, "a.csv, b.csv"))
+for (node_type in c("start", "input", "process", "decision", "output", "end")) {
+  writeLines(sprintf('# put id:"step", label:"Step", node_type:"%s"', node_type), annotation_file)
+  stopifnot(identical(without_warnings(put(annotation_file))$node_type, node_type))
+}
 
 # Comment prefixes, generated from the language registry. A language
 # without a display name here stops the render.

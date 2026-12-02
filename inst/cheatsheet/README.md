@@ -52,10 +52,23 @@ script uses too.
 The render loads putior from the source tree and stops when the sheet would
 be wrong:
 
-- a default or an argument the sheet names has changed;
+- a default the sheet states for an argument, or an argument's name, has
+  changed;
+- an argument value the sheet names warns. The render sets `warning: false`,
+  so it runs each value itself and turns a warning into an error: every
+  direction, theme, `node_labels`, `source_info_style`, `click_protocol`,
+  `mermaid_config` and `output` value (except `output = "clipboard"`, which
+  would replace the clipboard of whoever renders), the switches in the
+  options table and `title`, `put_theme()`, `log_level = "DEBUG"`,
+  `style = "single"`, the three merge strategies, and the calls of the
+  sheet's own snippets and of `putior_help()` and `putior_guide()`;
+- the property values the sheet names (`label:'Say "hi"'`,
+  `input:"a.csv, b.csv"`) do not scan as written, or a node type in its
+  table makes `validate` warn;
 - the comment-prefix table, which is generated from the language registry,
   meets a language without a display name;
-- an example makes `put()` warn or draws another number of edges;
+- an example makes `put()` or `put_diagram()` warn or draws another number
+  of edges;
 - a diagram no longer matches its example: the render draws each example again
   and compares the Mermaid code with `diagrams/<name>.mmd`, with `put()`'s
   random node ids normalised. If this fails, run step 1 again.
@@ -63,7 +76,9 @@ be wrong:
 The R code on the sheet runs during the render, in a temporary folder whose
 `scripts/` holds the files of `examples/linear/`, so `put("scripts/")` on the
 sheet scans the files printed under it. `install.packages()`, `vignette()` and
-the Quarto recipe are shown but not run.
+the Quarto recipe are shown but not run (the render checks that the
+quick-start vignette exists). The servers and `run_sandbox()` are not started,
+and the Properties table's "If left out" column is not checked.
 
 `tests/mermaid/generate-corpus.R` sources `examples.R` too, so the example
 diagrams are checked on every Mermaid version the package is tested with.
