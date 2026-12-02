@@ -15,7 +15,9 @@
 #    with its `\` continuations) scans without warnings to one node that
 #    holds every key:"value" it writes, as written. A continued line that
 #    lost its comment prefix is dropped by put() without a warning, so the
-#    label alone does not show it.
+#    label alone does not show it. No property line is left outside an
+#    annotation: one with a comment prefix anywhere, or one without right
+#    after an annotation (both lost the `\` before them).
 # 4. No opening or double typographic quote (U+2018, U+201C, U+201D) is in
 #    the text: Typst turns a ' or " after inline code into one, and code
 #    copied with it does not run. The closing single quote (U+2019) is the
@@ -98,8 +100,10 @@ cat("2.", length(cheatsheet_examples), "diagrams drawn from the PDF text match t
 # 3. Every annotation in the text scans. An annotation starts with a comment
 # prefix, `put` and a line holding a property (the prefix table's rows, such
 # as "# put R, Python, ...", hold none), and goes on while its lines end
-# with `\`.
-annotation_start <- grep("^(#|--|//|%) put .*[a-z_]+:[\"']", pdf_lines)
+# with `\`. A key is what put() reads as one: a run of characters without
+# a space, comma, colon or quote, followed by a quoted value.
+key_value <- "(?<![^\\s,])[^\\s,:\"']+:(\"[^\"]*\"|'[^']*')"
+annotation_start <- grep(paste0("^(#|--|//|%) put .*", key_value), pdf_lines, perl = TRUE)
 annotation_lines <- integer()
 scan_dir <- tempfile("cheatsheet-annotations-")
 dir.create(scan_dir)
@@ -124,8 +128,7 @@ for (start in annotation_start) {
          paste(annotation, collapse = "\n  "), call. = FALSE)
   }
   annotation_text <- paste(annotation, collapse = " ")
-  pairs <- regmatches(annotation_text,
-                      gregexpr("[a-z_]+:(\"[^\"]*\"|'[^']*')", annotation_text))[[1]]
+  pairs <- regmatches(annotation_text, gregexpr(key_value, annotation_text, perl = TRUE))[[1]]
   pair_keys <- sub(":.*", "", pairs)
   pair_values <- substring(pairs, nchar(pair_keys) + 3, nchar(pairs) - 1)
   pair_kept <- vapply(seq_along(pairs), function(index) {
@@ -139,8 +142,15 @@ for (start in annotation_start) {
   }
 }
 # A property line outside every annotation was meant to continue one whose
-# `\` got lost: put() drops it without a warning
-property_lines <- grep("^(#|--|//|%) [a-z_]+:", pdf_lines)
+# `\` got lost: put() drops it without a warning. So was a line without a
+# comment prefix right after an annotation, which lost the `\` before it and
+# its own prefix (the old sheet's defect A1)
+property_lines <- grep(paste0("^(#|--|//|%) ", key_value), pdf_lines, perl = TRUE)
+after_annotation <- setdiff(annotation_lines + 1L, annotation_lines)
+after_annotation <- after_annotation[after_annotation <= length(pdf_lines)]
+bare_lines <- after_annotation[grepl(paste0("^ *", key_value), pdf_lines[after_annotation],
+                                     perl = TRUE)]
+property_lines <- union(property_lines, bare_lines)
 orphan_lines <- setdiff(property_lines, annotation_lines)
 if (length(orphan_lines) > 0) {
   stop("Property lines that continue no annotation:\n  ",
