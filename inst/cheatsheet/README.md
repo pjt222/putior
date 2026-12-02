@@ -93,8 +93,8 @@ Rscript dev/cheatsheet/check-pdf-text.R
 ```
 
 Without an argument the script runs `pdftotext -raw` itself, writing to a
-temporary file. Where R cannot find `pdftotext` (Windows R started from WSL,
-for example), extract the text first and pass the file, which should lie
+temporary file; that needs `pdftotext` (part of poppler-utils) where R can
+find it. Otherwise extract the text first and pass the file, which should lie
 outside the repository:
 
 ```sh
@@ -103,11 +103,20 @@ pdftotext -raw inst/cheatsheet/putior-cheatsheet.pdf "$sheet_text"
 Rscript dev/cheatsheet/check-pdf-text.R "$sheet_text"
 ```
 
+Windows R started from WSL cannot open a WSL path, so there the last line
+passes the file as a Windows path (with `Rscript` standing for the Windows R
+of the project's renv):
+
+```sh
+Rscript dev/cheatsheet/check-pdf-text.R "$(wslpath -m "$sheet_text")"
+```
+
 The script (in the repository, not in the package) checks that every example
 file is in the text as written, that the examples copied from it draw the
 diagrams on the sheet, that every annotation on the sheet scans without
-warnings to one node that keeps every property it writes, and that no
-typographic quote has slipped into the code. `pdftotext` is part of poppler-utils.
+warnings to one node that keeps every property it writes, that no property
+line is left outside an annotation, and that no opening or double
+typographic quote is in the text.
 
 ## Layout
 
