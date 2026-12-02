@@ -100,10 +100,13 @@ cat("2.", length(cheatsheet_examples), "diagrams drawn from the PDF text match t
 # 3. Every annotation in the text scans. An annotation starts with a comment
 # prefix, `put` and a line holding a property (the prefix table's rows, such
 # as "# put R, Python, ...", hold none), and goes on while its lines end
-# with `\`. A key is what put() reads as one: a run of characters without
-# a space, comma, colon or quote, followed by a quoted value.
-key_value <- "(?<![^\\s,])[^\\s,:\"']+:(\"[^\"]*\"|'[^']*')"
-annotation_start <- grep(paste0("^(#|--|//|%) put .*", key_value), pdf_lines, perl = TRUE)
+# with `\`. Any line of that form starts one, so that check 3 cannot skip
+# an annotation it does not parse. Its pairs are read as a key (a run of
+# characters without a space, comma, colon or quote), a colon, optional
+# spaces and a quoted value; put() reads that and also keys with inner
+# spaces, which the sheet does not use and which would show as lost.
+key_value <- "(?<![^\\s,])[^\\s,:\"']+:\\s*(\"[^\"]*\"|'[^']*')"
+annotation_start <- grep("^(#|--|//|%) put\\b.*:\\s*[\"']", pdf_lines, perl = TRUE)
 annotation_lines <- integer()
 scan_dir <- tempfile("cheatsheet-annotations-")
 dir.create(scan_dir)
@@ -130,7 +133,7 @@ for (start in annotation_start) {
   annotation_text <- paste(annotation, collapse = " ")
   pairs <- regmatches(annotation_text, gregexpr(key_value, annotation_text, perl = TRUE))[[1]]
   pair_keys <- sub(":.*", "", pairs)
-  pair_values <- substring(pairs, nchar(pair_keys) + 3, nchar(pairs) - 1)
+  pair_values <- sub("^[^:]+:\\s*([\"'])(.*)\\1$", "\\2", pairs, perl = TRUE)
   pair_kept <- vapply(seq_along(pairs), function(index) {
     pair_keys[index] %in% names(workflow) &&
       identical(as.character(workflow[[pair_keys[index]]][1]), pair_values[index])
