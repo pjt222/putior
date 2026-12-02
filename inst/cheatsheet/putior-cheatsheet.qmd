@@ -22,9 +22,10 @@ execute:
 ```{r}
 #| label: setup
 #| include: false
-# The sheet is rendered against this source tree: every default, value list
-# and example it shows is checked below, so a change in the package that
-# makes the sheet wrong stops the render.
+# The sheet is rendered against this source tree: the defaults, argument
+# names, values and examples it shows are checked below, so a change in the
+# package that makes the sheet wrong stops the render. Not run: output =
+# "clipboard", which would replace the clipboard of whoever renders.
 cheatsheet_dir <- normalizePath(".", winslash = "/")
 package_root <- normalizePath(file.path("..", ".."), winslash = "/")
 stopifnot(file.exists(file.path(package_root, "DESCRIPTION")))
@@ -69,6 +70,7 @@ expect_default(put_diagram, "mermaid_config", "classic")
 expect_default(put_diagram, "click_protocol", "vscode")
 expect_default(put_generate, "style", "multiline")
 expect_default(put_merge, "merge_strategy", "manual_priority")
+expect_default(put_diagram, "accessibility", TRUE)
 stopifnot(
   all(c("pattern", "recursive", "exclude", "validate", "log_level") %in% names(formals(put))),
   all(c("detect_inputs", "detect_outputs", "detect_dependencies") %in% names(formals(put_auto))),
@@ -82,7 +84,7 @@ stopifnot(
   all(c("direction", "theme", "palette", "show_artifacts", "show_files",
         "show_source_info", "source_info_style", "enable_clicks", "click_protocol",
         "title", "node_labels", "show_workflow_boundaries", "style_nodes", "output",
-        "file", "mermaid_config") %in% names(formals(put_diagram))),
+        "file", "mermaid_config", "accessibility") %in% names(formals(put_diagram))),
   is.function(run_sandbox), is.function(putior_help), is.function(putior_guide),
   is.function(putior_mcp_server), is.function(putior_acp_server)
 )
@@ -99,6 +101,37 @@ one_step <- data.frame(file_name = "a.R", id = "a", label = "A", stringsAsFactor
 for (direction in c("TD", "LR", "BT", "RL")) {
   put_diagram(one_step, direction = direction, output = "raw")
 }
+
+# The other values the sheet names are accepted without a warning, on the
+# scanned linear example
+without_warnings <- function(code) {
+  withCallingHandlers(code, warning = function(condition) {
+    stop("A value the sheet names warns: ", conditionMessage(condition), call. = FALSE)
+  })
+}
+linear_dir <- cheatsheet_example_dir("linear")
+linear_workflow <- scan_cheatsheet_example("linear")
+without_warnings({
+  for (node_labels in c("label", "name", "both")) {
+    put_diagram(linear_workflow, node_labels = node_labels, output = "raw")
+  }
+  put_diagram(linear_workflow, show_source_info = TRUE, source_info_style = "subgraph",
+              output = "raw")
+  put_diagram(linear_workflow, enable_clicks = TRUE, click_protocol = "file", output = "raw")
+  put_diagram(linear_workflow, mermaid_config = "none", output = "raw")
+  put_diagram(linear_workflow, style_nodes = FALSE, output = "raw")
+  utils::capture.output(put_diagram(linear_workflow, output = "console"))
+  put_diagram(linear_workflow, output = "file", file = tempfile(fileext = ".md"))
+  put_diagram(linear_workflow, title = "Title", output = "raw")
+  put(linear_dir, log_level = "DEBUG")
+  put_generate(linear_dir, style = "single", output = "raw")
+  for (merge_strategy in c("manual_priority", "supplement", "union")) {
+    put_merge(linear_dir, merge_strategy = merge_strategy)
+  }
+  put_diagram(linear_workflow, output = "raw", palette = put_theme(
+    base = "light", input = c(fill = "#dbeafe", stroke = "#1e40af", color = "#1e3a8a")
+  ))
+})
 
 # Comment prefixes, generated from the language registry. A language
 # without a display name here stops the render.
