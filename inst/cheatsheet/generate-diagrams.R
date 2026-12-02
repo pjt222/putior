@@ -42,7 +42,16 @@ mermaid_cli <- Sys.getenv(
   "PUTIOR_MMDC",
   "npx --yes -p @mermaid-js/mermaid-cli@12.0.0 -p mermaid@12.3.0 mmdc"
 )
-mermaid_config_file <- "inst/cheatsheet/mermaid-config.json"
+# The shared configuration (also used by the demo GIF script), plus
+# useMaxWidth: false. Without it, a diagram wider than the CLI's 800 px page
+# is shrunk to fit, so its text comes out smaller than in the others; the
+# cheatsheet prints every diagram at one scale and needs them at full size.
+shared_config_lines <- readLines("inst/cheatsheet/mermaid-config.json")
+flowchart_line <- grep('"flowchart": {', shared_config_lines, fixed = TRUE)
+stopifnot(length(flowchart_line) == 1)
+mermaid_config_file <- tempfile("mermaid-config-", fileext = ".json")
+writeLines(append(shared_config_lines, '    "useMaxWidth": false,', after = flowchart_line),
+           mermaid_config_file)
 
 output_dir <- "inst/cheatsheet/diagrams"
 if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
@@ -119,16 +128,6 @@ diagrams <- lapply(
   draw_cheatsheet_example
 )
 
-# Node-type legend: one node of each type, in a row
-node_type_workflow <- data.frame(
-  file_name = paste0(c("a", "b", "c", "d", "e", "f"), ".R"),
-  id = c("start", "input", "process", "decision", "output", "end"),
-  label = c("start", "input", "process", "decision", "output", "end"),
-  node_type = c("start", "input", "process", "decision", "output", "end"),
-  stringsAsFactors = FALSE
-)
-diagrams$node_types <- put_diagram(node_type_workflow, direction = "TD", output = "raw")
-
 # Generate all diagrams
 cat("Generating cheatsheet diagrams with mmdc...\n")
 cat("Using scale factor 4 for high resolution\n\n")
@@ -138,6 +137,11 @@ for (name in names(diagrams)) {
   output_file <- file.path(output_dir, paste0(name, ".png"))
   if (render_mermaid_diagram(diagrams[[name]], output_file, bg_color = "white", scale = 4)) {
     success_count <- success_count + 1
+    # The code the PNG was drawn from; the cheatsheet render compares it
+    # (binary connection: LF line ends on Windows too, as .gitattributes wants)
+    mmd_connection <- file(file.path(output_dir, paste0(name, ".mmd")), "wb")
+    writeLines(normalize_mermaid_ids(diagrams[[name]]), mmd_connection, useBytes = TRUE)
+    close(mmd_connection)
   }
 }
 

@@ -1,0 +1,23 @@
+---
+config:
+  layout: "dagre"
+  look: "classic"
+  flowchart:
+    wrappingWidth: 200
+    minNodeWidth: 0
+---
+flowchart LR
+    accDescr: Workflow with 3 steps and 3 data files.
+    id1(["Fetch Sales"])
+    id2["Clean Data"]
+    id3[["Sales Report"]]
+
+    %% Connections
+    id1 -->|"sales.csv"| id2
+    id2 -->|"clean.csv"| id3
+
+    %% Styling
+    classDef inputStyle fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000000
+    class id1 inputStyle
+    classDef outputStyle fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000000
+    class id3 outputStyle

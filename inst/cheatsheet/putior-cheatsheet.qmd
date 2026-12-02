@@ -1,491 +1,728 @@
 ---
-title: "putior Cheatsheet"
-subtitle: "Workflow Visualization from Code Annotations"
+# putior cheatsheet: two pages, US Letter landscape.
+# Build steps are in README.md next to this file. In short, from the package
+# root: Rscript inst/cheatsheet/generate-diagrams.R, then from this folder:
+# quarto render putior-cheatsheet.qmd
 format:
-  pdf:
-    documentclass: article
-    papersize: custom
-    geometry:
-      - paperwidth=26in
-      - paperheight=20in
-      - margin=0.4in
-    fontsize: 10pt
-    keep-tex: true
-    colorlinks: true
-    linkcolor: blue
-    urlcolor: blue
-    fig-pos: 'H'
-    header-includes: |
-      \usepackage{multicol}
-      \usepackage{fancyhdr}
-      \usepackage{xcolor}
-      \usepackage{graphicx}
-      \usepackage{nopageno}
-      \usepackage{colortbl}
-      \usepackage{framed}
-      % Brand colors
-      \definecolor{putiorblue}{HTML}{2563eb}
-      \definecolor{putiorpurple}{HTML}{7c3aed}
-      \definecolor{putiorgreen}{HTML}{16a34a}
-      \definecolor{putiororange}{HTML}{d97706}
-      % Design colors
-      \definecolor{lightgray}{HTML}{f3f4f6}
-      \definecolor{codebg}{HTML}{f8f9fa}
-      \definecolor{tablebg}{HTML}{e8eef4}
-      \definecolor{tablealt}{HTML}{f5f7fa}
-      \definecolor{divider}{HTML}{d1d5db}
-      \pagestyle{empty}
-      \raggedbottom
-      \raggedcolumns
-      \setlength{\columnsep}{0.35in}
-      \setlength{\parskip}{0pt}
-      \setlength{\parindent}{0pt}
-      % Prevent ALL page breaks
-      \widowpenalty=10000
-      \clubpenalty=10000
-      \brokenpenalty=10000
-      \interlinepenalty=10000
-      \predisplaypenalty=10000
-      \postdisplaypenalty=10000
-      % Section formatting with better hierarchy
-      \usepackage{titlesec}
-      \titlespacing*{\section}{0pt}{0.6ex}{0.4ex}
-      \titlespacing*{\subsection}{0pt}{0.5ex}{0.25ex}
-      \titleformat*{\section}{\Large\bfseries}
-      \titleformat*{\subsection}{\normalsize\bfseries}
-      % Simple shaded box for code
-      \definecolor{shadecolor}{HTML}{f8f9fa}
+  typst:
+    papersize: us-letter
+    margin:
+      x: 0.35in
+      y: 0.32in
+    fontsize: 8pt
+    page-numbering: false
+    syntax-highlighting: idiomatic
+    shift-heading-level-by: 0
+engine: knitr
+execute:
+  echo: false
+  warning: false
 ---
 
-```{=latex}
-\begin{multicols}{4}
+```{r}
+#| label: setup
+#| include: false
+# The sheet is rendered against this source tree: every default, value list
+# and example it shows is checked below, so a change in the package that
+# makes the sheet wrong stops the render.
+cheatsheet_dir <- normalizePath(".", winslash = "/")
+package_root <- normalizePath(file.path("..", ".."), winslash = "/")
+stopifnot(file.exists(file.path(package_root, "DESCRIPTION")))
+if (requireNamespace("pkgload", quietly = TRUE)) {
+  pkgload::load_all(package_root, export_all = FALSE, helpers = FALSE, quiet = TRUE)
+} else {
+  library(putior)
+}
+putior_version <- read.dcf(file.path(package_root, "DESCRIPTION"), fields = "Version")[[1]]
+stopifnot(identical(as.character(utils::packageVersion("putior")), putior_version))
 
-\begin{center}
-\includegraphics[width=1.2in]{../../man/figures/logo.png}
+source(file.path(package_root, "inst", "cheatsheet", "examples.R"))
+cheatsheet_package_root <- package_root
 
-\textbf{\LARGE putior}
+# Each example still scans without a warning, draws its edges, and draws
+# what its committed PNG shows (generate-diagrams.R saved that code as .mmd)
+for (example_name in names(cheatsheet_examples)) {
+  drawn <- normalize_mermaid_ids(draw_cheatsheet_example(example_name))
+  saved <- paste(readLines(file.path(cheatsheet_dir, "diagrams", paste0(example_name, ".mmd"))),
+                 collapse = "\n")
+  if (!identical(drawn, saved)) {
+    stop("diagrams/", example_name, ".png is out of date; run ",
+         "Rscript inst/cheatsheet/generate-diagrams.R from the package root", call. = FALSE)
+  }
+}
 
-\textit{PUT + Input + Output + R}
-\end{center}
+# Defaults and argument names the sheet states
+expect_default <- function(fun, argument, value) {
+  actual <- formals(fun)[[argument]]
+  if (!identical(actual, value)) {
+    stop("The sheet says ", argument, " = ", deparse(value), ", but the default is ",
+         deparse(actual), call. = FALSE)
+  }
+}
+expect_default(put, "recursive", TRUE)
+expect_default(put, "validate", TRUE)
+expect_default(put_diagram, "direction", "TD")
+expect_default(put_diagram, "theme", "light")
+expect_default(put_diagram, "output", "console")
+expect_default(put_diagram, "node_labels", "label")
+expect_default(put_diagram, "mermaid_config", "classic")
+expect_default(put_diagram, "click_protocol", "vscode")
+expect_default(put_generate, "style", "multiline")
+expect_default(put_merge, "merge_strategy", "manual_priority")
+stopifnot(
+  all(c("pattern", "recursive", "exclude", "validate", "log_level") %in% names(formals(put))),
+  all(c("detect_inputs", "detect_outputs", "detect_dependencies") %in% names(formals(put_auto))),
+  all(c("output", "style") %in% names(formals(put_generate))),
+  all(c("direction", "theme", "palette", "show_artifacts", "show_files",
+        "show_source_info", "source_info_style", "enable_clicks", "click_protocol",
+        "title", "node_labels", "show_workflow_boundaries", "style_nodes", "output",
+        "file", "mermaid_config") %in% names(formals(put_diagram))),
+  is.function(run_sandbox), is.function(putior_help), is.function(putior_guide),
+  is.function(putior_mcp_server), is.function(putior_acp_server)
+)
 
-\vspace{0.15cm}
+# Themes: the sheet lists the standard ones, then the colour-blind-safe ones
+theme_descriptions <- unlist(get_diagram_themes())
+is_colorblind_safe <- grepl("^Colorblind-safe", theme_descriptions)
+standard_themes <- names(theme_descriptions)[!is_colorblind_safe]
+colorblind_themes <- names(theme_descriptions)[is_colorblind_safe]
+stopifnot(standard_themes[1] == "light", length(colorblind_themes) == 4)
 
-Extract beautiful workflow diagrams from your code annotations. Works with R, Python, SQL, Shell, Julia, JavaScript, Go, Rust, and 20+ more languages.
+# Directions the sheet names are accepted
+one_step <- data.frame(file_name = "a.R", id = "a", label = "A", stringsAsFactors = FALSE)
+for (direction in c("TD", "LR", "BT", "RL")) {
+  put_diagram(one_step, direction = direction, output = "raw")
+}
 
-\vspace{0.1cm}
-\textcolor{divider}{\hrulefill}
-\vspace{0.1cm}
+# Comment prefixes, generated from the language registry. A language
+# without a display name here stops the render.
+display_names <- c(
+  r = "R", python = "Python", shell = "Shell", julia = "Julia", ruby = "Ruby",
+  perl = "Perl", yaml = "YAML", toml = "TOML", dockerfile = "Dockerfile",
+  makefile = "Makefile", sql = "SQL", lua = "Lua", haskell = "Haskell",
+  javascript = "JavaScript", typescript = "TypeScript", go = "Go", rust = "Rust",
+  java = "Java", c = "C", cpp = "C++", csharp = "C#", swift = "Swift",
+  kotlin = "Kotlin", php = "PHP", scala = "Scala", groovy = "Groovy", d = "D",
+  wgsl = "WGSL", matlab = "MATLAB", latex = "LaTeX"
+)
+extensions <- get_supported_extensions()
+extension_prefix <- vapply(extensions, get_comment_prefix, character(1))
+extension_language <- vapply(extensions, ext_to_language, character(1))
+missing_names <- setdiff(unique(extension_language), names(display_names))
+if (length(missing_names) > 0) {
+  stop("Add display names for: ", paste(missing_names, collapse = ", "), call. = FALSE)
+}
+languages_for_prefix <- function(prefix) {
+  language_ids <- unique(extension_language[extension_prefix == prefix])
+  paste(display_names[intersect(names(display_names), language_ids)], collapse = ", ")
+}
+stopifnot(setequal(unique(extension_prefix), c("#", "--", "//", "%")))
+block_syntax <- putior:::get_block_comment_syntax("js")
+stopifnot(identical(block_syntax$block_line_prefix, "*"))
+language_count <- length(unique(extension_language))
+detection_count <- length(list_supported_languages(detection_only = TRUE))
 
-\section*{\textcolor{putiorblue}{Quick Start}}
+# Width of each diagram on the page: one scale for all of them, so that
+# every diagram's text prints at the same size (7.5 pt; Mermaid draws
+# labels at 16 CSS px and generate-diagrams.R renders at scale 4)
+png_size <- function(png_file) {
+  header <- readBin(png_file, "raw", n = 24)
+  stopifnot(identical(header[2:4], charToRaw("PNG")))
+  to_int <- function(bytes) sum(as.integer(bytes) * 256^(3:0))
+  c(width = to_int(header[17:20]), height = to_int(header[21:24]))
+}
+points_per_css_pixel <- 7.5 / 16
+diagram_width <- vapply(names(cheatsheet_examples), function(example_name) {
+  png_size(file.path(cheatsheet_dir, "diagrams", paste0(example_name, ".png")))[["width"]] / 4 *
+    points_per_css_pixel
+}, numeric(1))
 
-\begin{shaded}
-\begin{verbatim}
-# 1. Add annotation to your code
-# put label:"Load Data",
-      output:"clean.csv"
+# Node colours of every theme, for the node-type pictograms and the theme
+# swatches (a Typst dictionary: theme -> node type -> fill, stroke, width)
+parse_style <- function(style) {
+  parts <- strsplit(strsplit(style, ",", fixed = TRUE)[[1]], ":", fixed = TRUE)
+  stats::setNames(vapply(parts, `[`, character(1), 2), vapply(parts, `[`, character(1), 1))
+}
+typst_theme_colors <- function(theme) {
+  node_styles <- lapply(putior:::get_theme_colors(theme), parse_style)
+  entries <- vapply(names(node_styles), function(node_type) {
+    style <- node_styles[[node_type]]
+    sprintf('%s: (fill: rgb("%s"), stroke: rgb("%s"), thickness: %s)',
+            node_type, style[["fill"]], style[["stroke"]],
+            sub("px$", "", style[["stroke-width"]]))
+  }, character(1))
+  sprintf('"%s": (%s)', theme, paste(entries, collapse = ", "))
+}
+all_themes <- c(standard_themes, colorblind_themes)
 
-# 2. Generate diagram
+# Show one example file verbatim, under a tab with its name
+show_example_file <- function(folder, file_name) {
+  example_file <- file.path(cheatsheet_dir, "examples", folder, file_name)
+  language <- switch(tools::file_ext(file_name), sql = "sql", py = "python", R = "r")
+  cat("\n```{=typst}\n#filetab(\"", file_name, "\")\n```\n\n",
+      "```", language, "\n", paste(readLines(example_file), collapse = "\n"), "\n```\n\n",
+      sep = "")
+}
+show_example_folder <- function(folder) {
+  for (file_name in list.files(file.path(cheatsheet_dir, "examples", folder))) {
+    show_example_file(folder, file_name)
+  }
+}
+
+# The R code shown on the sheet runs, in a temporary folder whose scripts/
+# holds the three files of the linear example: so put("scripts/") on the
+# sheet scans exactly the files printed under it
+demo_dir <- file.path(tempdir(), "putior-cheatsheet")
+unlink(demo_dir, recursive = TRUE)
+dir.create(file.path(demo_dir, "scripts"), recursive = TRUE)
+stopifnot(all(file.copy(
+  list.files(file.path(cheatsheet_dir, "examples", "linear"), full.names = TRUE),
+  file.path(demo_dir, "scripts")
+)))
+knitr::opts_knit$set(root.dir = demo_dir)
+```
+
+```{r}
+#| label: typst-values
+#| output: asis
+cat(
+  "```{=typst}",
+  sprintf('#let putior-version = "%s"', putior_version),
+  sprintf('#let render-date = "%s"', format(Sys.Date(), "%Y-%m")),
+  sprintf("#let diagram-width = (%s)",
+          paste0(names(diagram_width), ": ", round(diagram_width, 1), "pt", collapse = ", ")),
+  sprintf("#let theme-colors = (%s)",
+          paste(vapply(all_themes, typst_theme_colors, character(1)), collapse = ", ")),
+  sprintf("#let theme-names = (%s)", paste0('"', all_themes, '"', collapse = ", ")),
+  sprintf("#let language-count = %d", language_count),
+  sprintf("#let detection-count = %d", detection_count),
+  "```",
+  sep = "\n"
+)
+```
+
+```{=typst}
+// ---- Page and type ---------------------------------------------------------
+#let accent = rgb("#3f375b")     // from the hex sticker: the one highlight colour
+#let accent-tint = rgb("#ebe8f2")
+#let ink = rgb("#1f2328")
+#let muted = rgb("#555d6b")
+#let code-fill = rgb("#eef0f3")
+#let hairline = rgb("#c4c9d1")
+#let mono = ("Consolas", "Cascadia Mono", "DejaVu Sans Mono")
+#let code-text(body) = text(font: mono, size: 7.5pt, body)
+
+#set document(title: [putior cheatsheet], author: "Philipp Thoss")
+#set page(
+  flipped: true,
+  footer-descent: 30%,
+  footer: text(size: 7pt, fill: muted)[
+    #link("https://pjt222.github.io/putior/")[pjt222.github.io/putior]
+    #h(0.8em)·#h(0.8em) Made with Quarto and Typst
+    #h(1fr) putior #putior-version #h(0.8em)·#h(0.8em) Updated #render-date
+  ],
+)
+#set text(font: ("Segoe UI", "Arial"),
+          size: 8pt, fill: ink, hyphenate: false)
+#set par(justify: false, leading: 0.42em, spacing: 0.6em)
+#set list(indent: 0pt, body-indent: 0.45em, spacing: 0.45em)
+#show raw: set text(font: mono, size: 7.5pt)
+#show raw.where(block: true): set block(
+  fill: code-fill, stroke: 0.5pt + hairline, inset: (x: 4pt, y: 4pt),
+  radius: 2pt, width: 100%, above: 3pt, below: 6pt,
+)
+#show raw.where(block: true): set par(leading: 0.38em)
+#show raw.where(block: false): it => highlight(
+  fill: code-fill, extent: 1.2pt, top-edge: 0.95em, bottom-edge: -0.28em, radius: 1.5pt, it,
+)
+#show link: set text(fill: accent)
+
+#show heading.where(level: 2): it => block(
+  width: 100%, above: 9pt, below: 5pt, sticky: true,
+  stroke: (bottom: 1pt + accent), inset: (bottom: 2.5pt),
+  text(size: 10.5pt, weight: "bold", fill: accent, it.body),
+)
+#show heading.where(level: 3): it => block(
+  above: 7pt, below: 3.5pt, sticky: true,
+  text(size: 8.5pt, weight: "bold", fill: accent, it.body),
+)
+
+#set table(
+  stroke: (x, y) => if y > 0 { (top: 0.4pt + hairline) },
+  inset: (x: 2.5pt, y: 2.6pt),
+  align: left + horizon,
+)
+#show table.cell.where(y: 0): set text(weight: "bold", fill: accent)
+#show figure.where(kind: table): set align(left)
+#show figure: set block(above: 4pt, below: 6pt)
+
+// ---- Components ------------------------------------------------------------
+#let filetab(name) = block(
+  above: 5pt, below: 0pt, sticky: true,
+  box(fill: accent, inset: (x: 4pt, y: 2pt), radius: (top: 2pt),
+      text(size: 7.5pt, fill: white, code-text(name))),
+)
+#let callout(number) = box(
+  baseline: 15%,
+  circle(radius: 4.4pt, fill: accent, inset: 0pt,
+         align(center + horizon, text(size: 6.5pt, fill: white, weight: "bold", str(number)))),
+)
+#let mark(number, body) = box(
+  fill: accent-tint, outset: (y: 1.6pt), radius: 1.5pt, code-text(body),
+) + h(1.5pt) + callout(number)
+#let note(body) = block(
+  width: 100%, fill: accent-tint, inset: (x: 5pt, y: 4pt), radius: 2pt, above: 5pt, below: 5pt,
+  body,
+)
+#let diagram(name, alt) = image("diagrams/" + name + ".png", width: diagram-width.at(name), alt: alt)
+
+// Node-type pictograms in a theme's colours, read from the package (drawn
+// here, so that they fit in a table cell; the shapes are Mermaid's)
+#let pictogram(kind, theme: "light", w: 28pt, h: 12pt) = {
+  let colors = theme-colors.at(theme).at(kind)
+  let paint = (fill: colors.fill, stroke: colors.thickness * (h / 26pt) * 1pt + colors.stroke)
+  let cylinder-w = w * 0.65
+  box(width: w + 2pt, height: h + 1pt, align(center + horizon, {
+    if kind in ("input", "start", "end") {
+      rect(width: w, height: h, radius: h / 2, ..paint)
+    } else if kind == "process" {
+      rect(width: w, height: h, ..paint)
+    } else if kind == "output" {
+      box(width: w, height: h, {
+        rect(width: w, height: h, ..paint)
+        place(top + left, dx: w * 0.125, line(angle: 90deg, length: h, stroke: paint.stroke))
+        place(top + right, dx: -w * 0.125, line(angle: 90deg, length: h, stroke: paint.stroke))
+      })
+    } else if kind == "decision" {
+      polygon(..paint, (w / 2 - h * 0.67, h / 2), (w / 2, 0pt), (w / 2 + h * 0.67, h / 2), (w / 2, h))
+    } else if kind == "artifact" {
+      box(width: cylinder-w, height: h, {
+        place(top + left, dy: h * 0.67, ellipse(width: cylinder-w, height: h / 3, ..paint))
+        place(top + left, dy: h / 6, rect(width: cylinder-w, height: h * 0.67, fill: paint.fill,
+              stroke: (left: paint.stroke, right: paint.stroke)))
+        place(top + left, ellipse(width: cylinder-w, height: h / 3, ..paint))
+      })
+    }
+  }))
+}
+
+// One row per theme: its name, then a node of each type in its colours
+#let node-order = ("start", "input", "process", "decision", "output", "end", "artifact")
+#let theme-swatches = table(
+  columns: (auto, 1fr), inset: (x: 2pt, y: 1.6pt),
+  ..theme-names.map(theme => (
+    raw("\"" + theme + "\""),
+    stack(dir: ltr, spacing: 0.5pt,
+          ..node-order.map(kind => pictogram(kind, theme: theme, w: 16pt, h: 8pt))),
+  )).flatten(),
+)
+
+// ---- Banner (page 1) and header (page 2) ------------------------------------
+#let banner = grid(
+  columns: (auto, 1fr, auto), column-gutter: 9pt, align: horizon,
+  image("diagrams/logo.png", height: 0.6in, alt: "putior hex logo"),
+  [
+    #text(size: 22pt, weight: "bold", fill: accent)[putior]
+    #h(4pt) #text(size: 13pt, fill: muted)[cheatsheet] \
+    #v(1pt)
+    #text(size: 10pt)[Workflow diagrams from annotations in your code, in #language-count languages]
+  ],
+  block(
+    fill: accent, inset: (x: 10pt, y: 7pt), radius: 3pt,
+    text(size: 8.5pt, fill: white, weight: "semibold")[
+      #link("https://pjt222.github.io/putior/")[#text(fill: white)[pjt222.github.io/putior]] \
+      #text(weight: "regular")[version #putior-version]
+    ],
+  ),
+)
+```
+
+```{=typst}
+#banner
+#v(2pt)
+#grid(
+  columns: (1fr, 1fr, 1fr, 1fr), column-gutter: 13pt,
+  [
+```
+
+## Annotate your scripts
+
+Add a `put` comment where a script reads or writes data. Each
+annotation becomes a **node**; files named as one step's output and
+another's input become **edges**.
+
+```{=typst}
+#block(fill: code-fill, stroke: 0.5pt + hairline, inset: (x: 4pt, y: 5pt), radius: 2pt, width: 100%, {
+  set par(leading: 0.62em)
+  mark(1, "# put") + code-text(" ") + mark(2, "label:\"Clean Data\"") + code-text(", ") + mark(3, "\\") + linebreak()
+  code-text("#     input:\"sales.csv\", \\") + linebreak()
+  code-text("#     output:\"clean.csv\"")
+})
+```
+
+```{=typst}
+#grid(columns: (auto, 1fr), column-gutter: 4pt, row-gutter: 5pt,
+  callout(1), [Every annotation starts with the comment prefix of the file's language, then `put`.],
+  callout(2), [Properties are `key:"value"` pairs, separated by commas. Single quotes work too: `label:'Say "hi"'`.],
+  callout(3), [To go on, end the line with `\` and start the next one with the comment prefix.],
+)
+```
+
+### Properties
+
+| Property    | Sets                        | If left out            |
+|:------------|:----------------------------|:-----------------------|
+| `label`     | Text in the node            | the `id`               |
+| `node_type` | Shape and colour            | `"process"`            |
+| `input`     | Files the step reads        | none                   |
+| `output`    | Files the step writes       | the script's file name |
+| `id`        | Unique node name            | generated              |
+
+List several files in one value: `input:"a.csv, b.csv"`. Any other
+`key:"value"` is kept as a column of `put()`'s result.
+
+```{=typst}
+#note[An edge joins a step to every step whose `input` names a file in its `output`, *exactly as written*: `"data/x.csv"` and `"x.csv"` do not match.]
+```
+
+```{=typst}
+  ], [
+```
+
+## Node types
+
+```{=typst}
+#table(
+  columns: (auto, auto, 1fr),
+  table.header([], [`node_type`], [Use for]),
+  pictogram("start"), [`"start"`], [Where the workflow begins],
+  pictogram("input"), [`"input"`], [Getting data: files, databases, APIs],
+  pictogram("process"), [`"process"`], [Transforming data (the default)],
+  pictogram("decision"), [`"decision"`], [Choosing between paths],
+  pictogram("output"), [`"output"`], [Final results: reports, models],
+  pictogram("end"), [`"end"`], [Where the workflow ends],
+  pictogram("artifact"), [], [A data file, drawn with \ `show_artifacts = TRUE`],
+)
+```
+
+## Comment prefixes
+
+```{r}
+#| output: asis
+cat(
+  "| Write       | In                                     |",
+  "|:------------|:---------------------------------------|",
+  sprintf("| `# put`    | %s |", languages_for_prefix("#")),
+  sprintf("| `-- put`   | %s |", languages_for_prefix("--")),
+  sprintf("| `// put`   | %s |", languages_for_prefix("//")),
+  sprintf("| `%% put`    | %s |", languages_for_prefix("%")),
+  "| `* put`    | inside `/* */` blocks of the `//` languages |",
+  sep = "\n"
+)
+```
+
+`put()` picks the prefix from the file extension; `Dockerfile` and
+`Makefile` need none.
+
+```{=typst}
+  ], [
+```
+
+## Scan and draw
+
+```{r}
+#| echo: true
+#| eval: false
+install.packages("putior")
+```
+
+```{r}
+#| echo: true
+#| output: false
 library(putior)
-put_diagram(put("./"))
-\end{verbatim}
-\end{shaded}
-
-\section*{\textcolor{putiorblue}{Annotation Syntax}}
-
-\subsection*{Basic Format}
-
-\begin{shaded}
-\begin{verbatim}
-# put key:"value", key:"value"
-\end{verbatim}
-\end{shaded}
-
-\subsection*{Minimal (label only)}
-
-\begin{shaded}
-\begin{verbatim}
-# put label:"My Step"
-\end{verbatim}
-\end{shaded}
-
-\textit{ID auto-generated, type = "process"}
-
-\subsection*{Full Annotation}
-
-\begin{shaded}
-\begin{verbatim}
-# put id:"step1", \
-      label:"Load Data", \
-      node_type:"input", \
-      input:"config.json", \
-      output:"data.csv"
-\end{verbatim}
-\end{shaded}
-
-\subsection*{Alternative Formats}
-
-\begin{shaded}
-\begin{verbatim}
-# put label:"Step"  # With space
-#put label:"Step"   # No space
-#put| label:"Step"  # Pipe
-#put: label:"Step"  # Colon
-\end{verbatim}
-\end{shaded}
-
-\vspace{0.1cm}
-\textcolor{divider}{\hrulefill}
-\vspace{0.1cm}
-
-\section*{\textcolor{putiorpurple}{Node Types \& Shapes}}
-
-\rowcolors{2}{tablealt}{white}
-\begin{tabular}{|l|l|l|}
-\hline
-\rowcolor{tablebg}
-\textbf{Type} & \textbf{Shape} & \textbf{Use For} \\
-\hline
-input & \texttt{([ ])} & Data sources \\
-process & \texttt{[ ]} & Transforms \\
-output & \texttt{[[ ]]} & Reports \\
-decision & \texttt{\{ \}} & Branching \\
-start & \texttt{([orange])} & Entry \\
-end & \texttt{([green])} & Exit \\
-\hline
-\end{tabular}
-
-\vspace{0.15cm}
-
-\subsection*{Annotation Fields}
-
-\rowcolors{2}{tablealt}{white}
-\begin{tabular}{|l|l|l|}
-\hline
-\rowcolor{tablebg}
-\textbf{Field} & \textbf{Req?} & \textbf{Default} \\
-\hline
-id & No & Auto UUID \\
-label & Rec. & None \\
-node\_type & No & "process" \\
-input & No & None \\
-output & No & File name \\
-\hline
-\end{tabular}
-
-\vspace{0.15cm}
-
-\subsection*{File Artifacts}
-
-\begin{shaded}
-\begin{verbatim}
-# Multiple files
-output:"data.csv, log.txt"
-
-# Variable tracking
-output:"result.internal"
-\end{verbatim}
-\end{shaded}
-
-\textit{.internal = in-memory only}
-
-\subsection*{Connecting Scripts}
-
-\begin{shaded}
-\begin{verbatim}
-# Script A outputs file
-# put label:"Fetch",
-      output:"data.csv"
-
-# Script B reads that file
-# put label:"Process",
-      input:"data.csv"
-\end{verbatim}
-\end{shaded}
-
-\vspace{0.1cm}
-\textcolor{divider}{\hrulefill}
-\vspace{0.1cm}
-
-\section*{\textcolor{putiorgreen}{Key Functions}}
-
-\subsection*{Core Workflow}
-
-\begin{shaded}
-\begin{verbatim}
-# Extract annotations
-workflow <- put("./src/")
-workflow <- put("script.R")
-workflow <- put("./",
-                recursive = TRUE)
-
-# Generate diagram
+workflow <- put("scripts/")
 put_diagram(workflow)
-put_diagram(workflow,
-            theme = "github")
-\end{verbatim}
-\end{shaded}
+```
 
-\subsection*{Auto-Annotation}
+```{r}
+#| include: false
+# The snippet above scanned the example below
+stopifnot(setequal(workflow$label, c("Fetch Sales", "Clean Data", "Sales Report")))
+```
 
-\begin{shaded}
-\begin{verbatim}
-# Auto-detect from code
-put_auto("./src/")
+`put()` reads every annotation in a folder and its subfolders and
+returns a data frame, one row per annotation.
 
-# Generate annotation text
-put_generate("./src/")
-put_generate("./src/",
-  output = "clipboard")
+`put_diagram()` prints the diagram as **Mermaid** code, inside a
+```` ```mermaid ```` fence.
 
-# Merge manual + auto
-put_merge("./src/",
-  merge_strategy = "supplement")
-\end{verbatim}
-\end{shaded}
+### No annotations yet?
 
-\subsection*{Output Options}
+```{r}
+#| echo: true
+#| output: false
+put_auto("scripts/") |> put_diagram()
+```
 
-\begin{shaded}
-\begin{verbatim}
-# Console (default)
-put_diagram(wf)
+```{=typst}
+`put_auto()` finds the files that code reads and writes (`read.csv()`, `pd.read_csv()`, ...) in #detection-count languages. `put_generate()` turns what it finds into `# put` lines to paste in.
+```
 
-# Copy to clipboard
-put_diagram(wf,
-  output = "clipboard")
+### Try it in the browser
 
-# Save to file
-put_diagram(wf,
-  output = "file",
-  file = "diagram.md")
-\end{verbatim}
-\end{shaded}
+`run_sandbox()` opens an app: paste annotated code, see the diagram.
+Needs the shiny package.
 
-\subsection*{Interactive Features}
+## Help
 
-\begin{shaded}
-\begin{verbatim}
-# Show source file info
-put_diagram(wf,
-  show_source_info = TRUE)
+`putior_help()` lists topics, such as `putior_help("annotation")`.
+Start with the quick-start vignette:
 
-# Clickable nodes (VS Code)
-put_diagram(wf,
-  enable_clicks = TRUE,
-  click_protocol = "vscode")
-\end{verbatim}
-\end{shaded}
+```{r}
+#| echo: true
+#| eval: false
+vignette("quick-start",
+         package = "putior")
+```
 
-\vspace{0.1cm}
-\textcolor{divider}{\hrulefill}
-\vspace{0.1cm}
+```{=typst}
+  ], [
+```
 
-\section*{\textcolor{putiororange}{Diagram Options}}
+## Where the diagram renders
 
-\subsection*{Themes (9 available)}
+### GitHub, GitLab
 
-\textbf{Standard:} \texttt{light} | \texttt{dark} | \texttt{auto} | \texttt{github} | \texttt{minimal}
+Paste the printed ```` ```mermaid ```` block into a README or any `.md`
+file, or write one:
 
-\vspace{0.08cm}
-\textbf{Colorblind-safe:} \texttt{viridis} | \texttt{magma} | \texttt{plasma} | \texttt{cividis}
+```{r}
+#| echo: true
+#| output: false
+put_diagram(workflow, output = "file",
+            file = "workflow.md")
+```
 
-\begin{shaded}
-\begin{verbatim}
-put_diagram(wf, theme="github")
-put_diagram(wf, theme="viridis")
-\end{verbatim}
-\end{shaded}
+### Quarto
 
-\subsection*{Directions}
+Quarto draws Mermaid itself. In a chunk with `#| output: asis`:
 
-\texttt{TD} (top-down) | \texttt{LR} (left-right)
+```{r}
+#| echo: true
+#| eval: false
+code <- put_diagram(workflow,
+                    output = "raw")
+chunk <- paste0("```{mermaid}\n",
+                code, "\n```")
+cat(knitr::knit_child(text = chunk,
+                      quiet = TRUE))
+```
 
-\texttt{BT} (bottom-top) | \texttt{RL} (right-left)
+`output = "raw"` returns the code without the fence.
 
-\begin{shaded}
-\begin{verbatim}
-put_diagram(wf, direction="LR")
-\end{verbatim}
-\end{shaded}
+### Anywhere else
 
-\subsection*{Visualization Modes}
+Paste the code into [mermaid.live](https://mermaid.live) and export
+SVG or PNG. `output = "clipboard"` copies it.
 
-\begin{shaded}
-\begin{verbatim}
-# Simple (script connections)
-put_diagram(wf)
+## When something is off
 
-# With data artifacts
-put_diagram(wf,
-  show_artifacts = TRUE)
+- **No edge?** The names must match exactly.
+- **A property is lost?** Every continued line starts with the comment
+  prefix, and the line before ends with `\`.
+- **Node shows a long id?** Give it a `label`.
+- `validate = TRUE` warns about empty ids, unknown node types,
+  file names without an extension and duplicate ids.
 
-# With file labels on edges
-put_diagram(wf,
-  show_files = TRUE)
-\end{verbatim}
-\end{shaded}
+```{=typst}
+  ],
+)
+```
 
-\vspace{0.08cm}
-\textit{Also:} \texttt{show\_workflow\_boundaries}
+## Example: `scripts/`, three files in three languages
 
-\end{multicols}
+```{=typst}
+#grid(
+  columns: (1fr, 1fr, 1fr), column-gutter: 13pt,
+  [
+```
 
-\vspace{0.2cm}
-\noindent\textcolor{divider}{\rule{\textwidth}{1pt}}
-\vspace{0.15cm}
+```{r}
+#| output: asis
+show_example_file("linear", "01_fetch.sql")
+```
 
-\begin{center}
-\textbf{\Large \textcolor{putiorblue}{Example Workflows}}
-\end{center}
+```{=typst}
+  ], [
+```
 
-\vspace{0.15cm}
+```{r}
+#| output: asis
+show_example_file("linear", "02_clean.py")
+```
 
-\begin{multicols}{4}
+```{=typst}
+  ], [
+```
 
-\subsection*{\textcolor{putiorpurple}{Simple Linear Pipeline}}
+```{r}
+#| output: asis
+show_example_file("linear", "03_report.R")
+```
 
-\noindent
-\begin{minipage}[t]{0.5\columnwidth}
-\begin{shaded}
-\begin{verbatim}
-# 01_fetch.R
-# put label:"Fetch Sales Data",
-      node_type:"input",
-      output:"sales.csv"
+```{=typst}
+  ],
+)
+#v(2pt)
+#grid(
+  columns: (auto, 1fr, auto), column-gutter: 13pt, align: bottom,
+  [
+    #diagram("linear", "Flowchart, left to right: Fetch Sales passes sales.csv to Clean Data, which passes clean.csv to Sales Report.")
+    #text(size: 7.5pt)[`put_diagram(workflow, direction = "LR", show_files = TRUE)`]
+  ],
+  [],
+  [
+    #diagram("linear_artifacts", "The same workflow with each data file drawn as a cylinder node between the steps: sales.csv, clean.csv and report.html.")
+    #text(size: 7.5pt)[`show_artifacts = TRUE` draws each data file as a node]
+  ],
+)
+#pagebreak()
+#grid(
+  columns: (auto, 1fr, auto), column-gutter: 7pt, align: horizon,
+  image("diagrams/logo.png", height: 0.3in, alt: "putior hex logo"),
+  text(size: 13pt, weight: "bold", fill: accent)[putior #text(weight: "regular", fill: muted)[cheatsheet: reference]],
+  block(fill: accent, inset: (x: 8pt, y: 4pt), radius: 3pt,
+        text(size: 8pt, fill: white, weight: "semibold")[version #putior-version]),
+)
+#grid(
+  columns: (1fr, 1fr, 1fr, 1fr), column-gutter: 13pt,
+  [
+```
 
-# 02_clean.py
-# put label:"Clean Data",
-      input:"sales.csv",
-      output:"clean.csv"
+## Scan functions
 
-# 03_report.R
-# put label:"Generate Report",
-      node_type:"output",
-      input:"clean.csv"
-\end{verbatim}
-\end{shaded}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\vspace{0.5cm}
-\includegraphics[width=\textwidth]{diagrams/linear.png}
-\end{minipage}
+### `put(path)`: read annotations
 
-\columnbreak
+| Argument            | Does                                         |
+|:--------------------|:---------------------------------------------|
+| `pattern`    | Regex for the file names to read                            |
+| `recursive`  | Include subfolders (`TRUE`)                                 |
+| `exclude`    | Regexes of paths to skip                                    |
+| `validate`   | Warn about suspect annotations (`TRUE`)                     |
+| `log_level`  | `"DEBUG"` shows what is read, file by file (needs logger)   |
 
-\subsection*{\textcolor{putiorpurple}{Branching \& Merging}}
+The same arguments work for the three functions below.
 
-\noindent
-\begin{minipage}[t]{0.5\columnwidth}
-\begin{shaded}
-\begin{verbatim}
-# 01_fetch_sales.R
-# put label:"Fetch Sales",
-      node_type:"input",
-      output:"sales.csv"
+### `put_auto(path)`: read the code
 
-# 02_fetch_customers.R
-# put label:"Fetch Customers",
-      node_type:"input",
-      output:"customers.csv"
+Detects inputs, outputs and `source()` / `import` dependencies without
+annotations: `detect_inputs`, `detect_outputs`, `detect_dependencies`.
 
-# 03_merge.R
-# put label:"Merge Datasets",
-      input:"sales.csv, customers.csv",
-      output:"merged.csv"
+### `put_generate(path)`: write annotations
 
-# 04_analyze.py
-# put label:"Analyze",
-      input:"merged.csv",
-      output:"stats.json"
+Prints `# put` lines for what `put_auto()` detects, to paste into your
+files. `output = "clipboard"`; `style = "single"` for one line each.
 
-# 05_report.R
-# put label:"Report",
-      node_type:"output",
-      input:"stats.json"
-\end{verbatim}
-\end{shaded}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\vspace{0.5cm}
-\includegraphics[width=\textwidth]{diagrams/branching.png}
-\end{minipage}
+### `put_merge(path)`: both together
 
-\columnbreak
+`merge_strategy =`
 
-\subsection*{\textcolor{putiorpurple}{Modular source() Pattern}}
+- `"manual_priority"` your annotations win (default)
+- `"supplement"` detection fills in missing inputs and outputs
+- `"union"` all inputs and outputs from both
 
-\noindent
-\begin{minipage}[t]{0.5\columnwidth}
-\begin{shaded}
-\begin{verbatim}
-# utils.R - Utility functions
-# put label:"Data Utilities",
-      node_type:"input"
+## Your own colours
 
-# analysis.R - Uses utils
-# put label:"Analysis Functions",
-      input:"utils.R"
+Change any node type; the rest comes from `base`:
 
-# main.R - Orchestrates both
-# put label:"Main Pipeline",
-      input:"utils.R, analysis.R",
-      output:"results.csv"
-\end{verbatim}
-\end{shaded}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\vspace{0.5cm}
-\includegraphics[width=\textwidth]{diagrams/modular.png}
-\end{minipage}
+```{r}
+#| echo: true
+#| output: false
+colours <- put_theme(base = "light",
+  input = c(fill = "#dbeafe",
+            stroke = "#1e40af"))
+put_diagram(workflow, palette = colours)
+```
 
-\columnbreak
+Each type takes `fill`, `stroke` and `color` (the text).
 
-\subsection*{\textcolor{putiorpurple}{Decision/Branching Logic}}
+```{=typst}
+  ], [
+```
 
-\noindent
-\begin{minipage}[t]{0.5\columnwidth}
-\begin{shaded}
-\begin{verbatim}
-# start.R
-# put label:"Load Config",
-      node_type:"start",
-      output:"config.json"
+## `put_diagram()` options
 
-# check.R
-# put label:"Validate Data?",
-      node_type:"decision",
-      input:"config.json"
+```{r}
+#| output: asis
+cat(
+  "| Argument         | Does                    |",
+  "|:-----------------|:------------------------|",
+  "| `direction` | `\"TD\"` top-down (default), `\"LR\"`, `\"BT\"`, `\"RL\"` |",
+  "| `theme` | `\"light\"` (default) or another theme below |",
+  "| `palette` | Your own colours, from `put_theme()` |",
+  "| `show_files` | File names on the edges |",
+  "| `show_artifacts` | Data files as nodes |",
+  "| `show_source_info` | Source file in each node; `source_info_style = \"subgraph\"` groups nodes by file |",
+  "| `enable_clicks` | Click a node to open its file in VS Code; `click_protocol = \"file\"` for file:// links |",
+  "| `title` | Title above the diagram |",
+  "| `node_labels` | `\"label\"`, `\"name\"` (the id) or `\"both\"` |",
+  "| `style_nodes` | `FALSE`: no colours |",
+  "| `output` | `\"console\"` (fenced), `\"raw\"`, `\"file\"`, `\"clipboard\"` |",
+  "| `mermaid_config` | `\"classic\"` keeps the classic look on Mermaid 12 hosts such as GitHub; `\"none\"` leaves it out |",
+  sep = "\n"
+)
+```
 
-# path_a.R
-# put label:"Full Analysis",
-      input:"config.json",
-      output:"full.csv"
+Every diagram carries a description for screen readers
+(`accessibility = TRUE`).
 
-# path_b.R
-# put label:"Quick Summary",
-      input:"config.json",
-      output:"summary.csv"
+### Themes
 
-# end.R
-# put label:"Complete",
-      node_type:"end",
-      input:"full.csv, summary.csv"
-\end{verbatim}
-\end{shaded}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\vspace{0.5cm}
-\includegraphics[width=\textwidth]{diagrams/decision.png}
-\end{minipage}
+```{=typst}
+#theme-swatches
+#text(size: 7pt, fill: muted)[Nodes as in the node-type table: start, input, process, decision, output, end, data file. The last four themes are colour-blind safe.]
+```
 
-\end{multicols}
+```{=typst}
+  ], [
+```
 
-\vspace{0.15cm}
-\begin{center}
-\footnotesize putior v0.2.0+ | \url{https://pjt222.github.io/putior/} | MIT License | Philipp Thoss
-\end{center}
+## Example: branch and join
+
+```{r}
+#| output: asis
+show_example_folder("decision")
+```
+
+```{=typst}
+#align(center, diagram("decision", "Flowchart, top to bottom: Load Config leads to the decision Data OK?, which branches to Full Model and Quick Summary; both lead to Done."))
+```
+
+```{=typst}
+  ], [
+```
+
+## Example: `source()`
+
+```{r}
+#| output: asis
+for (file_name in c("utils.R", "model.R", "main.R")) show_example_file("modular", file_name)
+```
+
+```{=typst}
+#grid(columns: (auto, 1fr), column-gutter: 8pt, align: horizon,
+  diagram("modular", "Flowchart, top to bottom: Helpers leads to Fit Model and to Main; Fit Model leads to Main."),
+  [A script without `output` outputs its own file name, so `input:"utils.R"` connects it like `source("utils.R")` does.],
+)
+```
+
+```{=typst}
+#note[
+  *AI assistants.* `putior_mcp_server()` offers putior's functions as MCP tools, `putior_acp_server()` as an agent over HTTP, and `putior_guide()` explains the syntax to a model.
+]
+```
+
+```{=typst}
+  ],
+)
 ```

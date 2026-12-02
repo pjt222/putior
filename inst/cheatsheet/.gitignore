@@ -5,3 +5,6 @@ package-lock.json
 
 # Quarto render cache
 .quarto/
+
+# Typst intermediate, left behind when a render fails
+putior-cheatsheet.typ

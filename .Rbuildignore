@@ -35,6 +35,7 @@
 ^my_workflow\.md$
 ^inst/cheatsheet/.*\.qmd$
 ^inst/cheatsheet/.*\.tex$
+^inst/cheatsheet/.*\.typ$
 ^inst/cheatsheet/.*\.html$
 ^inst/cheatsheet/.*\.js$
 ^inst/cheatsheet/.*\.R$
