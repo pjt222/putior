@@ -382,7 +382,7 @@ another's input become **edges**.
 
 ```{=typst}
 #grid(columns: (auto, 1fr), column-gutter: 4pt, row-gutter: 5pt,
-  callout(1), [Every annotation starts with the comment prefix of the file's language, then `put`.],
+  callout(1), [Every annotation starts with the comment prefix of the file's language (see *Comment prefixes*), then `put`.],
   callout(2), [Properties are `key:"value"` pairs, separated by commas. Single quotes work too: `label:'Say "hi"'`.],
   callout(3), [To go on, end the line with `\` and start the next one with the comment prefix.],
 )
@@ -404,45 +404,6 @@ List several files in one value: `input:"a.csv, b.csv"`. Any other
 ```{=typst}
 #note[An edge joins a step to every step whose `input` names a file in its `output`, *exactly as written*: `"data/x.csv"` and `"x.csv"` do not match.]
 ```
-
-```{=typst}
-  ], [
-```
-
-## Node types
-
-```{=typst}
-#table(
-  columns: (auto, auto, 1fr),
-  table.header([], [`node_type`], [Use for]),
-  pictogram("start"), [`"start"`], [Where the workflow begins],
-  pictogram("input"), [`"input"`], [Getting data: files, databases, APIs],
-  pictogram("process"), [`"process"`], [Transforming data (the default)],
-  pictogram("decision"), [`"decision"`], [Choosing between paths],
-  pictogram("output"), [`"output"`], [Final results: reports, models],
-  pictogram("end"), [`"end"`], [Where the workflow ends],
-  pictogram("artifact"), [], [A data file, drawn with \ `show_artifacts = TRUE`],
-)
-```
-
-## Comment prefixes
-
-```{r}
-#| output: asis
-cat(
-  "| Write       | In                                     |",
-  "|:------------|:---------------------------------------|",
-  sprintf("| `# put`    | %s |", languages_for_prefix("#")),
-  sprintf("| `-- put`   | %s |", languages_for_prefix("--")),
-  sprintf("| `// put`   | %s |", languages_for_prefix("//")),
-  sprintf("| `%% put`    | %s |", languages_for_prefix("%")),
-  "| `* put`    | inside `/* */` blocks of the `//` languages |",
-  sep = "\n"
-)
-```
-
-`put()` picks the prefix from the file extension; `Dockerfile` and
-`Makefile` need none.
 
 ```{=typst}
   ], [
@@ -560,6 +521,45 @@ cat(put_diagram(workflow,
 - **Node shows a long id?** Give it a `label`.
 - `validate = TRUE` warns about empty ids, unknown node types,
   file names without an extension and duplicate ids.
+
+```{=typst}
+  ], [
+```
+
+## Node types
+
+```{=typst}
+#table(
+  columns: (auto, auto, 1fr),
+  table.header([], [`node_type`], [Use for]),
+  pictogram("start"), [`"start"`], [Where the workflow begins],
+  pictogram("input"), [`"input"`], [Getting data: files, databases, APIs],
+  pictogram("process"), [`"process"`], [Transforming data (the default)],
+  pictogram("decision"), [`"decision"`], [Choosing between paths],
+  pictogram("output"), [`"output"`], [Final results: reports, models],
+  pictogram("end"), [`"end"`], [Where the workflow ends],
+  pictogram("artifact"), [], [A data file, drawn with \ `show_artifacts = TRUE`],
+)
+```
+
+## Comment prefixes
+
+```{r}
+#| output: asis
+cat(
+  "| Write       | In                                     |",
+  "|:------------|:---------------------------------------|",
+  sprintf("| `# put`    | %s |", languages_for_prefix("#")),
+  sprintf("| `-- put`   | %s |", languages_for_prefix("--")),
+  sprintf("| `// put`   | %s |", languages_for_prefix("//")),
+  sprintf("| `%% put`    | %s |", languages_for_prefix("%")),
+  "| `* put`    | inside `/* */` blocks of the `//` languages |",
+  sep = "\n"
+)
+```
+
+`put()` picks the prefix from the file extension; `Dockerfile` and
+`Makefile` need none.
 
 ```{=typst}
   ],
