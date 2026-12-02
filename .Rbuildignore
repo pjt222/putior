@@ -41,6 +41,7 @@
 ^inst/cheatsheet/.*\.R$
 ^inst/cheatsheet/diagrams$
 ^inst/cheatsheet/examples$
+^inst/cheatsheet/README\.md$
 ^inst/cheatsheet/\.quarto$
 ^inst/cheatsheet/node_modules$
 ^inst/cheatsheet/node_modules/

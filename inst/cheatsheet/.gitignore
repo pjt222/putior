@@ -1,4 +1,4 @@
-# NPM/Node.js files for PDF generation
+# Node.js files of the old HTML-to-PDF pipeline (removed); local copies stay ignored
 node_modules/
 package.json
 package-lock.json
