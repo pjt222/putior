@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Syntax colours for the cheatsheet's code (putior-cheatsheet.qmd sets it with
+  #set raw(theme: ...)). Every colour reaches at least 4.5:1 (WCAG AA) on the
+  code background #eef0f3, where Typst's default theme reached about 4.0 for
+  comments and strings. Comments, and so every `# put` line, use the sheet's
+  accent colour. Scopes without a rule are drawn in the ink colour.
+-->
+<plist version="1.0">
+<dict>
+  <key>name</key>
+  <string>putior cheatsheet</string>
+  <key>settings</key>
+  <array>
+    <dict>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#1f2328</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Comments (9.6:1)</string>
+      <key>scope</key>
+      <string>comment, punctuation.definition.comment</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#3f375b</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Strings (5.8:1)</string>
+      <key>scope</key>
+      <string>string, punctuation.definition.string</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#1b6b1f</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Functions (6.7:1)</string>
+      <key>scope</key>
+      <string>entity.name.function, support.function, variable.function</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#2f4f9e</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Keywords and operators (6.4:1)</string>
+      <key>scope</key>
+      <string>keyword, storage</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#a1283b</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Numbers and constants (6.7:1)</string>
+      <key>scope</key>
+      <string>constant</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#8a3d00</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>

@@ -25,7 +25,7 @@ library(magick)
 #   PUTIOR_MMDC="'/path/to/node_modules/.bin/mmdc' -p puppeteer.json"
 mermaid_cli <- Sys.getenv(
   "PUTIOR_MMDC",
-  "npx --yes -p @mermaid-js/mermaid-cli@12.0.0 -p mermaid@12.2.0 mmdc"
+  "npx --yes -p @mermaid-js/mermaid-cli@12.0.0 -p mermaid@12.3.0 mmdc"
 )
 mermaid_config_file <- "inst/cheatsheet/mermaid-config.json"
 

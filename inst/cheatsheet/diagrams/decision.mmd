@@ -1,0 +1,30 @@
+---
+config:
+  layout: "dagre"
+  look: "classic"
+  flowchart:
+    wrappingWidth: 200
+    minNodeWidth: 0
+---
+flowchart TD
+    accDescr: Workflow with 5 steps and 4 data files.
+    id1(["Load Config"])
+    id2{"Data OK?"}
+    id3["Full Model"]
+    id4["Quick Summary"]
+    id5(["Done"])
+
+    %% Connections
+    id1 --> id2
+    id2 --> id3
+    id2 --> id4
+    id3 --> id5
+    id4 --> id5
+
+    %% Styling
+    classDef decisionStyle fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000
+    class id2 decisionStyle
+    classDef startStyle fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#e65100
+    class id1 startStyle
+    classDef endStyle fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20
+    class id5 endStyle

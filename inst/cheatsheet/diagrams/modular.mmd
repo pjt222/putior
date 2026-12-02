@@ -1,0 +1,18 @@
+---
+config:
+  layout: "dagre"
+  look: "classic"
+  flowchart:
+    wrappingWidth: 200
+    minNodeWidth: 0
+---
+flowchart TD
+    accDescr: Workflow with 3 steps and 2 data files.
+    id1["Main"]
+    id2["Fit Model"]
+    id3["Helpers"]
+
+    %% Connections
+    id3 --> id1
+    id2 --> id1
+    id3 --> id2

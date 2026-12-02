@@ -182,7 +182,9 @@ put_diagram(wf, theme = "github", direction = "LR")
 put_diagram(wf, show_artifacts = FALSE)  # Hide data files
 ```
 
-**Need help?** Run `?put` or `?put_diagram` for full documentation.
+**Need help?** Run `?put` or `?put_diagram` for full documentation. For a
+two-page summary to print, open the [cheatsheet (PDF)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf), or run
+`putior_help("cheatsheet")` to find the copy installed with putior.
 
 ---
 
@@ -195,5 +197,6 @@ put_diagram(wf, show_artifacts = FALSE)  # Hide data files
 | [API Reference](api-reference.html) | Function documentation |
 | [Showcase](showcase.html) | Real-world examples |
 | [Quick Reference](quick-reference.html) | At-a-glance reference card |
+| [Cheatsheet (PDF)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf) | Two pages to print |
 | [Troubleshooting](troubleshooting.html) | Common issues and solutions |
 | [AI Integration](ai-integration.html) | MCP/ACP integration guide |

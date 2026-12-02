@@ -13,6 +13,7 @@
 #'     \item "patterns" - Show how to use detection patterns
 #'     \item "examples" - Show quick examples
 #'     \item "guide" - Show AI assistant guide reference
+#'     \item "cheatsheet" - Show where to find the two-page cheatsheet (PDF)
 #'   }
 #'
 #' @return Invisibly returns NULL. Prints help content to the console.
@@ -44,6 +45,9 @@
 #'
 #' # Show AI assistant guide reference
 #' putior_help("guide")
+#'
+#' # Show where the cheatsheet is
+#' putior_help("cheatsheet")
 putior_help <- function(topic = NULL) {
   if (is.null(topic)) {
     show_help_topics()
@@ -67,6 +71,7 @@ putior_help <- function(topic = NULL) {
       "guide" = ,
       "skills" = ,
       "skill" = show_guide_summary(),
+      "cheatsheet" = show_cheatsheet_help(),
       {
         cat("Unknown topic: '", topic, "'\n\n", sep = "")
         show_help_topics()
@@ -92,8 +97,33 @@ show_help_topics <- function() {
   cat("  putior_help(\"patterns\")     - Auto-detection patterns\n")
   cat("  putior_help(\"examples\")     - Quick usage examples\n")
   cat("  putior_help(\"guide\")        - AI assistant guide reference\n")
+  cat("  putior_help(\"cheatsheet\")   - Two-page cheatsheet (PDF)\n")
   cat("\n")
   cat("For full documentation, see: ?put, ?put_diagram, ?put_auto\n")
+  cat("\n")
+}
+
+#' Show where the cheatsheet is
+#' @noRd
+show_cheatsheet_help <- function() {
+  cheatsheet <- system.file("cheatsheet", "putior-cheatsheet.pdf", package = "putior")
+  cat("\n")
+  cat("=== putior Cheatsheet ===\n")
+  cat("\n")
+  cat("Two pages (US Letter): annotation syntax, comment prefixes, node types,\n")
+  cat("functions, diagram options and examples.\n")
+  cat("\n")
+  if (nzchar(cheatsheet)) {
+    cat("Installed with putior:\n")
+    cat("  ", cheatsheet, "\n", sep = "")
+    cat("\n")
+    cat("Open it with: utils::browseURL(system.file(\"cheatsheet\",\n")
+    cat("  \"putior-cheatsheet.pdf\", package = \"putior\"))\n")
+  } else {
+    cat("This copy of putior was installed without it.\n")
+  }
+  cat("\n")
+  cat("Online: https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf\n")
   cat("\n")
 }
 
