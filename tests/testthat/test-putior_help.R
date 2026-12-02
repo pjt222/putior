@@ -17,6 +17,18 @@ test_that("putior_help() with no topic prints available topics", {
   expect_true(grepl("patterns", combined))
   expect_true(grepl("examples", combined))
   expect_true(grepl("guide", combined))
+  expect_true(grepl("cheatsheet", combined))
+})
+
+test_that("putior_help('cheatsheet') shows where the installed PDF is", {
+  output <- capture.output(putior_help("cheatsheet"))
+  combined <- paste(output, collapse = "\n")
+  cheatsheet <- system.file("cheatsheet", "putior-cheatsheet.pdf", package = "putior")
+  # The PDF ships with the package (it is not build-ignored)
+  expect_true(nzchar(cheatsheet))
+  expect_true(file.exists(cheatsheet))
+  expect_true(grepl(cheatsheet, combined, fixed = TRUE))
+  expect_true(grepl("github.com/pjt222/putior", combined, fixed = TRUE))
 })
 
 test_that("putior_help() returns NULL invisibly", {

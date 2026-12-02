@@ -17,6 +17,7 @@ putior_help(topic = NULL)
 \item "patterns" - Show how to use detection patterns
 \item "examples" - Show quick examples
 \item "guide" - Show AI assistant guide reference
+\item "cheatsheet" - Show where to find the two-page cheatsheet (PDF)
 }}
 }
 \value{
@@ -50,6 +51,9 @@ putior_help("examples")
 
 # Show AI assistant guide reference
 putior_help("guide")
+
+# Show where the cheatsheet is
+putior_help("cheatsheet")
 }
 \seealso{
 Other integration:
