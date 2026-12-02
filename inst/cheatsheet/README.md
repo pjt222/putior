@@ -91,8 +91,8 @@ Rscript dev/cheatsheet/check-pdf-text.R "$sheet_text"
 The script (in the repository, not in the package) checks that every example
 file is in the text as written, that the examples copied from it draw the
 diagrams on the sheet, that every annotation on the sheet scans without
-warnings and loses no continued line, and that no typographic quote has
-slipped into the code. `pdftotext` is part of poppler-utils.
+warnings to one node that keeps every property it writes, and that no
+typographic quote has slipped into the code. `pdftotext` is part of poppler-utils.
 
 ## Layout
 

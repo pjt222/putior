@@ -12,7 +12,10 @@
 # 2. The example folders rebuilt from that text give the same Mermaid code as
 #    diagrams/<name>.mmd, the code of the PNG drawn next to them.
 # 3. Every annotation in the text (a comment prefix, `put` and a property,
-#    with its `\` continuations) scans without warnings and with its label.
+#    with its `\` continuations) scans without warnings to one node that
+#    holds every key:"value" it writes, as written. A continued line that
+#    lost its comment prefix is dropped by put() without a warning, so the
+#    label alone does not show it.
 # 4. No opening or double typographic quote (U+2018, U+201C, U+201D) is in
 #    the text: Typst turns a ' or " after inline code into one, and code
 #    copied with it does not run. The closing single quote (U+2019) is the
@@ -116,10 +119,23 @@ for (start in annotation_start) {
            "\n  ", paste(annotation, collapse = "\n  "), call. = FALSE)
     }
   )
-  expected_label <- sub('.*label:"([^"]*)".*', "\\1", annotation[1])
-  if (nrow(workflow) != 1 || !identical(workflow$label, expected_label)) {
-    stop("Annotation at PDF text line ", start, " does not scan to one node labelled '",
-         expected_label, "'", call. = FALSE)
+  if (nrow(workflow) != 1) {
+    stop("Annotation at PDF text line ", start, " scans to ", nrow(workflow), " nodes:\n  ",
+         paste(annotation, collapse = "\n  "), call. = FALSE)
+  }
+  annotation_text <- paste(annotation, collapse = " ")
+  pairs <- regmatches(annotation_text,
+                      gregexpr("[a-z_]+:(\"[^\"]*\"|'[^']*')", annotation_text))[[1]]
+  pair_keys <- sub(":.*", "", pairs)
+  pair_values <- substring(pairs, nchar(pair_keys) + 3, nchar(pairs) - 1)
+  pair_kept <- vapply(seq_along(pairs), function(index) {
+    pair_keys[index] %in% names(workflow) &&
+      identical(as.character(workflow[[pair_keys[index]]][1]), pair_values[index])
+  }, logical(1))
+  if (length(pairs) == 0 || !all(pair_kept)) {
+    stop("Annotation at PDF text line ", start, " loses ",
+         if (length(pairs) == 0) "every property" else paste(pairs[!pair_kept], collapse = ", "),
+         ":\n  ", paste(annotation, collapse = "\n  "), call. = FALSE)
   }
 }
 # A property line outside every annotation was meant to continue one whose
@@ -130,5 +146,6 @@ if (length(orphan_lines) > 0) {
   stop("Property lines that continue no annotation:\n  ",
        paste(pdf_lines[orphan_lines], collapse = "\n  "), call. = FALSE)
 }
-cat("3.", length(annotation_start), "annotations scan without warnings; no orphaned property lines\n")
+cat("3.", length(annotation_start), "annotations scan without warnings and keep every property;",
+    "no orphaned property lines\n")
 cat("All checks passed.\n")
