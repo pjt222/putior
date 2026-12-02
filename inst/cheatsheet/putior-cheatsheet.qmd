@@ -73,6 +73,12 @@ stopifnot(
   all(c("pattern", "recursive", "exclude", "validate", "log_level") %in% names(formals(put))),
   all(c("detect_inputs", "detect_outputs", "detect_dependencies") %in% names(formals(put_auto))),
   all(c("output", "style") %in% names(formals(put_generate))),
+  # The three take put()'s arguments except validate (the sheet says so)
+  all(vapply(list(put_auto, put_generate, put_merge), function(scan_function) {
+    argument_names <- names(formals(scan_function))
+    all(c("pattern", "recursive", "exclude", "log_level") %in% argument_names) &&
+      !"validate" %in% argument_names
+  }, logical(1))),
   all(c("direction", "theme", "palette", "show_artifacts", "show_files",
         "show_source_info", "source_info_style", "enable_clicks", "click_protocol",
         "title", "node_labels", "show_workflow_boundaries", "style_nodes", "output",
@@ -508,7 +514,7 @@ vignette("quick-start",
 ### GitHub, GitLab
 
 Paste the printed ```` ```mermaid ```` block into a README or any `.md`
-file, or write one:
+file (`output = "clipboard"` copies it), or write one:
 
 ```{r}
 #| echo: true
@@ -519,7 +525,7 @@ put_diagram(workflow, output = "file",
 
 ### Quarto
 
-Quarto draws Mermaid itself. In a chunk with `#| output: asis`:
+Quarto draws Mermaid itself. In a chunk with ``#box[`#| output: asis`]``{=typst}:
 
 ```{r}
 #| echo: true
@@ -536,8 +542,15 @@ cat(knitr::knit_child(text = chunk,
 
 ### Anywhere else
 
-Paste the code into [mermaid.live](https://mermaid.live) and export
-SVG or PNG. `output = "clipboard"` copies it.
+[mermaid.live](https://mermaid.live) takes the code without the fence,
+and exports SVG or PNG:
+
+```{r}
+#| echo: true
+#| output: false
+cat(put_diagram(workflow,
+                output = "raw"))
+```
 
 ## When something is off
 
@@ -553,7 +566,7 @@ SVG or PNG. `output = "clipboard"` copies it.
 )
 ```
 
-## Example: `scripts/`, three files in three languages
+## Example: three files in three languages, saved in `scripts/`
 
 ```{=typst}
 #grid(
@@ -625,7 +638,8 @@ show_example_file("linear", "03_report.R")
 | `validate`   | Warn about suspect annotations (`TRUE`)                     |
 | `log_level`  | `"DEBUG"` shows what is read, file by file (needs logger)   |
 
-The same arguments work for the three functions below.
+The three functions below take `pattern`, `recursive`, `exclude` and
+`log_level` too, but not `validate`.
 
 ### `put_auto(path)`: read the code
 
@@ -711,6 +725,10 @@ show_example_folder("decision")
 ```{=typst}
 #align(center, diagram("decision", "Flowchart, top to bottom: Load Config leads to the decision Data OK?, which branches to Full Model and Quick Summary; both lead to Done."))
 ```
+
+Two scripts read `checked.rds`, so the diagram branches; `Done` reads
+both results, so it joins. A `"decision"` node is only a shape: putior
+draws both branches and evaluates nothing.
 
 ```{=typst}
   ], [
