@@ -574,6 +574,18 @@ test_that("MCP put_diagram draws put_auto() and put_merge() results", {
   expect_identical(click_argument@values, .VALID_CLICK_PROTOCOLS)
 })
 
+test_that("MCP putior_help answers only the topics its tool lists", {
+  # mcptools does not check arguments against the enum, so the function must:
+  # "cheatsheet" would show the path of the installed package
+  expect_error(mcp_putior_help("cheatsheet"), "Unknown topic 'cheatsheet'", fixed = TRUE)
+  expect_error(mcp_putior_help("annotations"), "Unknown topic", fixed = TRUE)
+  expect_match(mcp_putior_help("themes"), "viridis", fixed = TRUE)
+  expect_match(mcp_putior_help(), "Available topics", fixed = TRUE)
+  skip_if_not_installed("ellmer")
+  topic_argument <- putior_mcp_tools(include = "putior_help")[[1]]@arguments@properties$topic
+  expect_identical(topic_argument@values, .MCP_HELP_TOPICS)
+})
+
 test_that("MCP put_diagram draws each merge strategy", {
   skip_if_not_installed("ellmer")
   # One annotated file and one unannotated file: the annotations,

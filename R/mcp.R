@@ -733,9 +733,20 @@ mcp_putior_guide <- function(topic = NULL) {
   mcp_reply(putior_guide(topic = topic, output = "raw"))
 }
 
-#' putior_help() prints its text; capture it instead
+# The putior_help() topics the MCP tool offers. Not "cheatsheet": it prints
+# the path of the installed PDF, which a client of an HTTP server should not
+# see (it names the server's library, outside the redacted root)
+.MCP_HELP_TOPICS <- c("annotation", "themes", "languages", "node_types", "patterns", "examples", "guide")
+
+#' putior_help() prints its text; capture it instead. Only the topics the
+#' tool lists: mcptools passes arguments on without checking them against
+#' the tool's enum
 #' @noRd
 mcp_putior_help <- function(topic = NULL) {
+  if (!is.null(topic) && !identical(topic, "") && !topic %in% .MCP_HELP_TOPICS) {
+    stop("Unknown topic '", topic, "'. Topics: ",
+         paste(.MCP_HELP_TOPICS, collapse = ", "), call. = FALSE)
+  }
   paste(utils::capture.output(putior_help(topic)), collapse = "\n")
 }
 
@@ -1273,7 +1284,7 @@ make_tool_putior_help <- function() {
     arguments = list(
       topic = ellmer::type_enum(
         description = "Help topic to display",
-        values = c("annotation", "themes", "languages", "node_types", "patterns", "examples", "guide"),
+        values = .MCP_HELP_TOPICS,
         required = FALSE
       )
     )
