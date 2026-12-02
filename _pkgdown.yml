@@ -234,9 +234,9 @@ navbar:
       icon: fa-robot
       href: articles/ai-integration.html
     cheatsheet:
-      text: Quick Ref
-      icon: fa-file-alt
-      href: articles/quick-reference.html
+      text: Cheatsheet
+      icon: fa-file-pdf
+      href: https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf
 
 articles:
 - title: "Getting Started"
