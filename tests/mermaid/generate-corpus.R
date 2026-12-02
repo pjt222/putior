@@ -74,6 +74,18 @@ add_case <- function(case_name, workflow, ..., expected_texts = NULL, wide_texts
   )
 }
 
+# The cheatsheet's example diagrams, drawn from the annotated files it shows
+# (inst/cheatsheet/examples.R); put() must read them without a warning
+source("inst/cheatsheet/examples.R")
+for (example_name in names(cheatsheet_examples)) {
+  example_workflow <- scan_cheatsheet_example(example_name)
+  do.call(add_case, c(
+    list(paste0("cheatsheet_", example_name), example_workflow),
+    cheatsheet_examples[[example_name]]$args,
+    list(expected_texts = unique(example_workflow$label))
+  ))
+}
+
 # Standard output, one option at a time
 add_case("pipeline_default", pipeline)
 for (theme_name in names(get_diagram_themes())) {

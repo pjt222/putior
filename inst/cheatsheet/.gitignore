@@ -2,3 +2,6 @@
 node_modules/
 package.json
 package-lock.json
+
+# Quarto render cache
+.quarto/
