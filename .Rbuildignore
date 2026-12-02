@@ -42,6 +42,7 @@
 ^inst/cheatsheet/diagrams$
 ^inst/cheatsheet/examples$
 ^inst/cheatsheet/README\.md$
+^inst/cheatsheet/code-theme\.tmTheme$
 ^inst/cheatsheet/\.quarto$
 ^inst/cheatsheet/node_modules$
 ^inst/cheatsheet/node_modules/

@@ -228,6 +228,8 @@ cat(
 #set par(justify: false, leading: 0.42em, spacing: 0.6em)
 #set list(indent: 0pt, body-indent: 0.45em, spacing: 0.45em)
 #show raw: set text(font: mono, size: 7.5pt)
+// Syntax colours with at least 4.5:1 on the code background (WCAG AA)
+#set raw(theme: "code-theme.tmTheme")
 #show raw.where(block: true): set block(
   fill: code-fill, stroke: 0.5pt + hairline, inset: (x: 4pt, y: 4pt),
   radius: 2pt, width: 100%, above: 3pt, below: 6pt,
