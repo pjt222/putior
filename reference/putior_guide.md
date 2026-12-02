@@ -250,7 +250,7 @@ putior_guide()
 #> | GitLab | 11.16.1 | package.json |
 #> | Positron | 11.15.0 | package lock |
 #> 
-#> CI draws every diagram option on Mermaid 11.12.0, 11.17.2, 12.1.0, 12.2.0 and 12.3.0 (`tests/mermaid/`). Newer syntax such as `@{ shape: ... }` (Mermaid 11.3+) is not used while Quarto ships 11.12.0.
+#> CI draws every diagram option on Mermaid 11.12.0, 11.17.2, 12.1.0 and 12.3.0 (`tests/mermaid/`). Newer syntax such as `@{ shape: ... }` (Mermaid 11.3+) is not used while Quarto ships 11.12.0.
 #> 
 #> ### `put_auto()` - Auto-Detect Workflow
 #> 

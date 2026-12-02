@@ -107,13 +107,13 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    fa42dbaf_9b19_4408_b89f_b6903d686f42["Extract"]
-    node_56023cb7_ce26_4391_8a70_d401cf5dcdd8["Transform"]
-    e2d50af5_0710_4c9a_a3b4_b256b3775991["Load"]
+    c1a1878b_288e_47b5_820e_f0daea8e2154["Extract"]
+    node_4e46a01e_c9dc_46bc_94de_56d669eb28ee["Transform"]
+    node_75a06136_6f99_4b00_a714_4dc233660de5["Load"]
 
     %% Connections
-    fa42dbaf_9b19_4408_b89f_b6903d686f42 --> node_56023cb7_ce26_4391_8a70_d401cf5dcdd8
-    node_56023cb7_ce26_4391_8a70_d401cf5dcdd8 --> e2d50af5_0710_4c9a_a3b4_b256b3775991
+    c1a1878b_288e_47b5_820e_f0daea8e2154 --> node_4e46a01e_c9dc_46bc_94de_56d669eb28ee
+    node_4e46a01e_c9dc_46bc_94de_56d669eb28ee --> node_75a06136_6f99_4b00_a714_4dc233660de5
 ```
 
 ------------------------------------------------------------------------
@@ -219,7 +219,11 @@ put_diagram(wf, show_artifacts = FALSE)  # Hide data files
 **Need help?** Run
 [`?put`](https://pjt222.github.io/putior/reference/put.md) or
 [`?put_diagram`](https://pjt222.github.io/putior/reference/put_diagram.md)
-for full documentation.
+for full documentation. For a two-page summary to print, open the
+[cheatsheet
+(PDF)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf),
+or run `putior_help("cheatsheet")` to find the copy installed with
+putior.
 
 ------------------------------------------------------------------------
 
@@ -232,5 +236,6 @@ for full documentation.
 | [API Reference](https://pjt222.github.io/putior/articles/api-reference.md) | Function documentation |
 | [Showcase](https://pjt222.github.io/putior/articles/showcase.md) | Real-world examples |
 | [Quick Reference](https://pjt222.github.io/putior/articles/quick-reference.md) | At-a-glance reference card |
+| [Cheatsheet (PDF)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf) | Two pages to print |
 | [Troubleshooting](https://pjt222.github.io/putior/articles/troubleshooting.md) | Common issues and solutions |
 | [AI Integration](https://pjt222.github.io/putior/articles/ai-integration.md) | MCP/ACP integration guide |

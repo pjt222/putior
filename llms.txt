@@ -11,6 +11,7 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 [![lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![Quick
 Ref](https://img.shields.io/badge/Quick_Ref-online-blue.svg)](https://pjt222.github.io/putior/articles/quick-reference.html)
+[![Cheatsheet](https://img.shields.io/badge/Cheatsheet-PDF-blue.svg)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf)
 [![Sponsor](https://img.shields.io/github/sponsors/pjt222?style=flat&logo=GitHub-Sponsors&logoColor=%23EA4AAA&label=Sponsor)](https://github.com/sponsors/pjt222)
 [![Ask
 DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/pjt222/putior)
@@ -191,6 +192,7 @@ site](https://pjt222.github.io/putior/).
 |----|----|
 | [API Reference](https://pjt222.github.io/putior/articles/api-reference.html) | Complete function documentation |
 | [Quick Reference](https://pjt222.github.io/putior/articles/quick-reference.html) | At-a-glance reference card |
+| [Cheatsheet (PDF)](https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf) | Two pages to print: syntax, node types, functions, examples |
 | [Troubleshooting](https://pjt222.github.io/putior/articles/troubleshooting.html) | Common issues and solutions |
 | [AI Integration](https://pjt222.github.io/putior/articles/ai-integration.html) | MCP/ACP integration for AI assistants |
 
@@ -299,7 +301,10 @@ Rscript -e "devtools::check()"
 ## License
 
 This project is licensed under the MIT License – see the
-[LICENSE](https://pjt222.github.io/putior/LICENSE) file for details.
+[LICENSE](https://pjt222.github.io/putior/LICENSE) file for details. The
+cheatsheet (`inst/cheatsheet/putior-cheatsheet.pdf`) is licensed CC BY
+4.0; see
+[LICENSE.note](https://github.com/pjt222/putior/blob/main/LICENSE.note).
 
 ## Acknowledgments
 

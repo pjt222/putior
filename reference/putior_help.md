@@ -31,6 +31,8 @@ putior_help(topic = NULL)
 
   - "guide" - Show AI assistant guide reference
 
+  - "cheatsheet" - Show where to find the two-page cheatsheet (PDF)
+
 ## Value
 
 Invisibly returns NULL. Prints help content to the console.
@@ -61,6 +63,7 @@ putior_help()
 #>   putior_help("patterns")     - Auto-detection patterns
 #>   putior_help("examples")     - Quick usage examples
 #>   putior_help("guide")        - AI assistant guide reference
+#>   putior_help("cheatsheet")   - Two-page cheatsheet (PDF)
 #> 
 #> For full documentation, see: ?put, ?put_diagram, ?put_auto
 #> 
@@ -286,5 +289,22 @@ putior_help("guide")
 #> PROCEDURAL SKILLS:
 #>   For step-by-step procedures, see the agent-almanac repository:
 #>   https://github.com/pjt222/agent-almanac
+#> 
+
+# Show where the cheatsheet is
+putior_help("cheatsheet")
+#> 
+#> === putior Cheatsheet ===
+#> 
+#> Two pages (US Letter): annotation syntax, comment prefixes, node types,
+#> functions, diagram options and examples.
+#> 
+#> Installed with putior:
+#>   /home/runner/.cache/R/renv/library/putior-5a294858/linux-ubuntu-resolute/R-4.6/x86_64-pc-linux-gnu/putior/cheatsheet/putior-cheatsheet.pdf
+#> 
+#> Open it with: utils::browseURL(system.file("cheatsheet",
+#>   "putior-cheatsheet.pdf", package = "putior"))
+#> 
+#> Online: https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf
 #> 
 ```

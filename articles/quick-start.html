@@ -12,8 +12,8 @@
 <link rel="manifest" href="../site.webmanifest">
 <script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Fira_Sans-0.4.10/font.css" rel="stylesheet">
-<link href="../deps/Fira_Code-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Fira_Sans-0.5.0/font.css" rel="stylesheet">
+<link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
@@ -203,7 +203,7 @@
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../articles/ai-integration.html"><span class="fa fa-robot"></span> AI Integration</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/quick-reference.html"><span class="fa fa-file-alt"></span> Quick Ref</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf"><span class="fa fa-file-pdf"></span> Cheatsheet</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -326,13 +326,13 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    fa42dbaf_9b19_4408_b89f_b6903d686f42["Extract"]
-    node_56023cb7_ce26_4391_8a70_d401cf5dcdd8["Transform"]
-    e2d50af5_0710_4c9a_a3b4_b256b3775991["Load"]
+    c1a1878b_288e_47b5_820e_f0daea8e2154["Extract"]
+    node_4e46a01e_c9dc_46bc_94de_56d669eb28ee["Transform"]
+    node_75a06136_6f99_4b00_a714_4dc233660de5["Load"]
 
     %% Connections
-    fa42dbaf_9b19_4408_b89f_b6903d686f42 --&gt; node_56023cb7_ce26_4391_8a70_d401cf5dcdd8
-    node_56023cb7_ce26_4391_8a70_d401cf5dcdd8 --&gt; e2d50af5_0710_4c9a_a3b4_b256b3775991</code></pre>
+    c1a1878b_288e_47b5_820e_f0daea8e2154 --&gt; node_4e46a01e_c9dc_46bc_94de_56d669eb28ee
+    node_4e46a01e_c9dc_46bc_94de_56d669eb28ee --&gt; node_75a06136_6f99_4b00_a714_4dc233660de5</code></pre>
 <hr>
 </div>
 <div class="section level2">
@@ -476,7 +476,10 @@ flowchart TD
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, theme <span class="op">=</span> <span class="st">"github"</span>, direction <span class="op">=</span> <span class="st">"LR"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_artifacts <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Hide data files</span></span></code></pre></div>
 <p><strong>Need help?</strong> Run <code><a href="../reference/put.html">?put</a></code> or
-<code><a href="../reference/put_diagram.html">?put_diagram</a></code> for full documentation.</p>
+<code><a href="../reference/put_diagram.html">?put_diagram</a></code> for full documentation. For a two-page summary
+to print, open the <a href="https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf" class="external-link">cheatsheet
+(PDF)</a>, or run <code>putior_help("cheatsheet")</code> to find the
+copy installed with putior.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -513,10 +516,15 @@ flowchart TD
 <td>At-a-glance reference card</td>
 </tr>
 <tr class="even">
+<td><a href="https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf" class="external-link">Cheatsheet
+(PDF)</a></td>
+<td>Two pages to print</td>
+</tr>
+<tr class="odd">
 <td><a href="troubleshooting.html">Troubleshooting</a></td>
 <td>Common issues and solutions</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="ai-integration.html">AI Integration</a></td>
 <td>MCP/ACP integration guide</td>
 </tr>

@@ -404,7 +404,15 @@ versions of 0.2.0, not putior 0.1.0.
 - 8 comprehensive vignettes including quick-start, annotation guide,
   features tour, API reference, showcase, troubleshooting,
   quick-reference, and AI integration
-- Professional cheat sheet (`inst/cheatsheet/putior-cheatsheet.qmd`)
+- A two-page cheatsheet for US Letter
+  (`inst/cheatsheet/putior-cheatsheet.pdf`): annotation syntax, comment
+  prefixes, node types, functions, diagram options, themes and three
+  examples, with every diagram drawn from the example files shown next
+  to it. `putior_help("cheatsheet")` prints where it is installed. The
+  README, the site’s navigation bar and the quick-start vignette link
+  it. It is licensed CC BY 4.0 (see `LICENSE.note`); its source is a
+  Quarto document rendered through Typst (`inst/cheatsheet/README.md` in
+  the repository).
 - 20 example files in `inst/examples/`
 - [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md)
   and
