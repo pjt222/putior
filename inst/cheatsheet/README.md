@@ -74,8 +74,18 @@ Readers copy code from the PDF, so check its text after each render. From
 the package root:
 
 ```sh
-pdftotext -raw inst/cheatsheet/putior-cheatsheet.pdf sheet.txt
-Rscript dev/cheatsheet/check-pdf-text.R sheet.txt
+Rscript dev/cheatsheet/check-pdf-text.R
+```
+
+Without an argument the script runs `pdftotext -raw` itself, writing to a
+temporary file. Where R cannot find `pdftotext` (Windows R started from WSL,
+for example), extract the text first and pass the file, which should lie
+outside the repository:
+
+```sh
+sheet_text=$(mktemp)
+pdftotext -raw inst/cheatsheet/putior-cheatsheet.pdf "$sheet_text"
+Rscript dev/cheatsheet/check-pdf-text.R "$sheet_text"
 ```
 
 The script (in the repository, not in the package) checks that every example
