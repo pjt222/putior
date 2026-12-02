@@ -591,8 +591,8 @@ cat(
 )
 ```
 
-`put()` picks the prefix from the file extension; `Dockerfile` and
-`Makefile` need none.
+`put()` picks the prefix from the file extension, or from the name
+for `Dockerfile` and `Makefile`.
 
 ```{=typst}
   ],
