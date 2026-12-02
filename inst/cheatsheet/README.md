@@ -68,6 +68,22 @@ the Quarto recipe are shown but not run.
 `tests/mermaid/generate-corpus.R` sources `examples.R` too, so the example
 diagrams are checked on every Mermaid version the package is tested with.
 
+## Check the PDF
+
+Readers copy code from the PDF, so check its text after each render. From
+the package root:
+
+```sh
+pdftotext -raw inst/cheatsheet/putior-cheatsheet.pdf sheet.txt
+Rscript dev/cheatsheet/check-pdf-text.R sheet.txt
+```
+
+The script (in the repository, not in the package) checks that every example
+file is in the text as written, that the examples copied from it draw the
+diagrams on the sheet, that every annotation on the sheet scans without
+warnings and loses no continued line, and that no typographic quote has
+slipped into the code. `pdftotext` is part of poppler-utils.
+
 ## Layout
 
 The sheet follows Posit's cheatsheet guide
