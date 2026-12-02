@@ -217,7 +217,8 @@ cat(
   flipped: true,
   footer-descent: 30%,
   footer: text(size: 7pt, fill: muted)[
-    #link("https://pjt222.github.io/putior/")[pjt222.github.io/putior]
+    #link("https://creativecommons.org/licenses/by-sa/4.0/")[CC BY-SA 4.0] Philipp Thoss
+    #h(0.8em)·#h(0.8em) #link("https://pjt222.github.io/putior/")[pjt222.github.io/putior]
     #h(0.8em)·#h(0.8em) Made with Quarto and Typst
     #h(1fr) putior #putior-version #h(0.8em)·#h(0.8em) Updated #render-date
   ],

@@ -265,7 +265,7 @@ Rscript -e "devtools::check()"
 
 ## License
 
-This project is licensed under the MIT License -- see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License -- see the [LICENSE](LICENSE) file for details. The cheatsheet (`inst/cheatsheet/putior-cheatsheet.pdf`) is licensed CC BY-SA 4.0; see [LICENSE.note](LICENSE.note).
 
 ## Acknowledgments
 
