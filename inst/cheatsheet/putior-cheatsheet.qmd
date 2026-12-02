@@ -268,9 +268,18 @@ cat(
   circle(radius: 4.4pt, fill: accent, inset: 0pt,
          align(center + horizon, text(size: 6.5pt, fill: white, weight: "bold", str(number)))),
 )
-#let mark(number, body) = box(
-  fill: accent-tint, outset: (y: 1.6pt), radius: 1.5pt, code-text(body),
-) + h(1.5pt) + callout(number)
+// A highlighted part of an annotation; it adds no width, so code columns stay aligned
+#let token(body) = box(fill: accent-tint, outset: (y: 1.6pt), radius: 1.5pt, code-text(body))
+// A row of callouts above a code line, each centred on a column of the code
+// (in characters, from the start of the line). The callouts are not part of
+// the code's text, so copying the code from the PDF gives it as written.
+#let callout-row(..centres) = context {
+  let char-width = measure(code-text("x")).width
+  block(width: 100%, height: 8.8pt, above: 0pt, below: 3.5pt,
+    for (number, column) in centres.pos().enumerate(start: 1) {
+      place(dx: column * char-width - 4.4pt, callout(number))
+    })
+}
 #let note(body) = block(
   width: 100%, fill: accent-tint, inset: (x: 5pt, y: 4pt), radius: 2pt, above: 5pt, below: 5pt,
   body,
@@ -355,7 +364,9 @@ another's input become **edges**.
 ```{=typst}
 #block(fill: code-fill, stroke: 0.5pt + hairline, inset: (x: 4pt, y: 5pt), radius: 2pt, width: 100%, {
   set par(leading: 0.62em)
-  mark(1, "# put") + code-text(" ") + mark(2, "label:\"Clean Data\"") + code-text(", ") + mark(3, "\\") + linebreak()
+  // Centres, in characters: "# put" is columns 0 to 4, label:"Clean Data" 6 to 23, the backslash 26
+  callout-row(2.5, 15, 26.5)
+  token("# put") + code-text(" ") + token("label:\"Clean Data\"") + code-text(", ") + token("\\") + linebreak()
   code-text("#     input:\"sales.csv\", \\") + linebreak()
   code-text("#     output:\"clean.csv\"")
 })
@@ -380,7 +391,7 @@ another's input become **edges**.
 | `id`        | Unique node name            | generated              |
 
 List several files in one value: `input:"a.csv, b.csv"`. Any other
-`key:"value"` is kept as a column of `put()`'s result.
+`key:"value"` is kept as a column of `` `put()`’s ``{=typst} result.
 
 ```{=typst}
 #note[An edge joins a step to every step whose `input` names a file in its `output`, *exactly as written*: `"data/x.csv"` and `"x.csv"` do not match.]
