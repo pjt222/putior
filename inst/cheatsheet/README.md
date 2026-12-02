@@ -105,4 +105,4 @@ that led to this layout is in `dev/cheatsheet/` in the repository.
 
 ## Licence
 
-The cheatsheet is licensed CC BY-SA 4.0; see `LICENSE.note` in the package root.
+The cheatsheet is licensed CC BY 4.0; see `LICENSE.note` in the package root.

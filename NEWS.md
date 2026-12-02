@@ -294,7 +294,7 @@ versions of 0.2.0, not putior 0.1.0.
   themes and three examples, with every diagram drawn from the example files
   shown next to it. `putior_help("cheatsheet")` prints where it is installed.
   The README, the site's navigation bar and the quick-start vignette link it.
-  It is licensed CC BY-SA 4.0 (see `LICENSE.note`); its source is a Quarto
+  It is licensed CC BY 4.0 (see `LICENSE.note`); its source is a Quarto
   document rendered through Typst (`inst/cheatsheet/README.md` in the
   repository).
 * 20 example files in `inst/examples/`
