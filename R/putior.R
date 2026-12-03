@@ -285,7 +285,7 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
       # above. It ends the annotation without a warning, as before: joining
       # it in would make the steps after this one fail on its bytes.
       if (grepl(comment_pattern, continuation_line, useBytes = TRUE)) break
-      lost_is_blank <- grepl("^\\s*$", continuation_line)
+      lost_is_blank <- grepl("^\\s*$", continuation_line, useBytes = TRUE)
       if (!lost_is_blank ||
           property_after_blank(lines, current_idx, escaped_prefix, put_pattern)) {
         lost_line <- current_idx
