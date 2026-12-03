@@ -336,15 +336,21 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
 #'   \code{# Note: "x"} does not count.
 #' @noRd
 property_after_blank <- function(lines, blank_idx, escaped_prefix, put_pattern) {
+  # useBytes: sub() fails on a line that is not valid UTF-8 (a Latin-1
+  # script), and the failure would drop every annotation in the file
   next_idx <- blank_idx + 1L
-  while (next_idx <= length(lines) && grepl("^\\s*$", lines[next_idx])) {
+  while (next_idx <= length(lines) &&
+         grepl("^\\s*$", lines[next_idx], useBytes = TRUE)) {
     next_idx <- next_idx + 1L
   }
-  if (next_idx > length(lines) || grepl(put_pattern, lines[next_idx])) {
+  if (next_idx > length(lines) ||
+      grepl(put_pattern, lines[next_idx], useBytes = TRUE)) {
     return(FALSE)
   }
-  candidate <- sub(sprintf("^\\s*%s", escaped_prefix), "", lines[next_idx])
-  grepl("^\\s*,?\\s*[^\\s,:\"']+\\s*:\\s*[\"']", candidate, perl = TRUE)
+  candidate <- sub(sprintf("^\\s*%s", escaped_prefix), "", lines[next_idx],
+                   useBytes = TRUE)
+  grepl("^\\s*,?\\s*[^\\s,:\"']+\\s*:\\s*[\"']", candidate, perl = TRUE,
+        useBytes = TRUE)
 }
 
 #' Describe a continued line that lost its comment prefix

@@ -784,6 +784,41 @@ test_that("each annotation gets its own lost-prefix check", {
   expect_setequal(result$label, c("A", "B", "C", "D"))
 })
 
+test_that("a line that is not valid UTF-8 after a blank line keeps the file", {
+  test_dir <- tempfile("putior_lost_prefix_bytes_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  newline <- charToRaw("\n")
+  write_lines_raw <- function(file_name, ...) {
+    line_bytes <- lapply(list(...), function(x) if (is.raw(x)) x else charToRaw(x))
+    writeBin(unlist(lapply(line_bytes, c, newline)), file.path(test_dir, file_name))
+  }
+  # A Latin-1 "é" (byte E9) is not valid UTF-8
+  latin1_code <- c(charToRaw('x <- "caf'), as.raw(0xe9), charToRaw('"'))
+  latin1_property <- c(charToRaw('    label:"caf'), as.raw(0xe9), charToRaw('"'))
+  write_lines_raw("code.R", '# put id:"a", label:"A" \\', "", latin1_code,
+                  '# put id:"b", label:"B"')
+  write_lines_raw("property.R", '# put id:"c", \\', "", latin1_property,
+                  '# put id:"d", label:"D"')
+
+  warnings_seen <- character()
+  result <- withCallingHandlers(
+    put(test_dir),
+    warning = function(w) {
+      warnings_seen <<- c(warnings_seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_setequal(result$id, c("a", "b", "c", "d"))
+  expect_false(any(grepl("Error", warnings_seen, fixed = TRUE)))
+  # Code after the blank line loses nothing; a property line does. (R's own
+  # warnings about the invalid bytes come from scanning the file, as before.)
+  lost_warnings <- warnings_seen[grepl("continues the annotation", warnings_seen, fixed = TRUE)]
+  expect_length(lost_warnings, 1)
+  expect_match(lost_warnings, "property.R line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 is blank",
+               fixed = TRUE)
+})
+
 test_that("validate = FALSE silences the lost-prefix warning, not the cut", {
   test_dir <- tempfile("putior_lost_prefix_novalidate_")
   dir.create(test_dir)
