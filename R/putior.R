@@ -279,6 +279,10 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     # (key:"value", with or without the prefix) comes next, not when code, a
     # comment, the next annotation or the end of the file does.
     if (!grepl(comment_pattern, continuation_line)) {
+      # A line that has the prefix but is not valid UTF-8 fails the test
+      # above. It ends the annotation without a warning, as before: joining
+      # it in would make the steps after this one fail on its bytes.
+      if (grepl(comment_pattern, continuation_line, useBytes = TRUE)) break
       lost_is_blank <- grepl("^\\s*$", continuation_line)
       if (!lost_is_blank ||
           property_after_blank(lines, current_idx, escaped_prefix, put_pattern)) {

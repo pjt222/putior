@@ -784,7 +784,7 @@ test_that("each annotation gets its own lost-prefix check", {
   expect_setequal(result$label, c("A", "B", "C", "D"))
 })
 
-test_that("a line that is not valid UTF-8 after a blank line keeps the file", {
+test_that("lines that are not valid UTF-8 do not break the lost-prefix check", {
   test_dir <- tempfile("putior_lost_prefix_bytes_")
   dir.create(test_dir)
   on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
@@ -800,6 +800,11 @@ test_that("a line that is not valid UTF-8 after a blank line keeps the file", {
                   '# put id:"b", label:"B"')
   write_lines_raw("property.R", '# put id:"c", \\', "", latin1_property,
                   '# put id:"d", label:"D"')
+  # A continued line with the prefix but invalid bytes ends the annotation
+  # without a warning, as before; it does not lack the prefix
+  latin1_prefixed <- c(charToRaw('#   label:"caf'), as.raw(0xe9), charToRaw('"'))
+  write_lines_raw("prefixed.R", '# put id:"e", \\', latin1_prefixed,
+                  '# put id:"f", label:"F"')
 
   warnings_seen <- character()
   result <- withCallingHandlers(
@@ -809,7 +814,7 @@ test_that("a line that is not valid UTF-8 after a blank line keeps the file", {
       invokeRestart("muffleWarning")
     }
   )
-  expect_setequal(result$id, c("a", "b", "c", "d"))
+  expect_setequal(result$id, c("a", "b", "c", "d", "e", "f"))
   expect_false(any(grepl("Error", warnings_seen, fixed = TRUE)))
   # Code after the blank line loses nothing; a property line does. (R's own
   # warnings about the invalid bytes come from scanning the file, as before.)
