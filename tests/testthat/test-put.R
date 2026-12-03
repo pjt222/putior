@@ -677,6 +677,84 @@ test_that("the lost-prefix warning names the backslash past an empty comment lin
   expect_equal(result$output, "passthrough.R")
 })
 
+test_that("the lost-prefix warning names the last backslash read", {
+  test_dir <- tempfile("putior_lost_prefix_later_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  # A backslash on a continued line
+  create_test_file(c(
+    '# put id:"a", \\',
+    '#   label:"L", \\',
+    '    output:"o.csv"'
+  ), "continued.R", test_dir)
+  # A backslash on a line that is only a comment
+  create_test_file(c(
+    '# put id:"b", label:"M", \\',
+    "#   # a note \\",
+    "x <- 1"
+  ), "comment.R", test_dir)
+
+  warnings_seen <- character()
+  result <- withCallingHandlers(
+    put(test_dir),
+    warning = function(w) {
+      warnings_seen <<- c(warnings_seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings_seen, 2)
+  for (file_name in c("continued.R", "comment.R")) {
+    file_warning <- warnings_seen[grepl(file_name, warnings_seen, fixed = TRUE)]
+    expect_length(file_warning, 1)
+    expect_match(
+      file_warning,
+      "The `\\` at the end of line 2 continues the annotation, but line 3 does not start with `#`",
+      fixed = TRUE
+    )
+  }
+  expect_setequal(result$label, c("L", "M"))
+})
+
+test_that("each annotation gets its own lost-prefix check", {
+  test_dir <- tempfile("putior_lost_prefix_block_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  # The block-comment annotation after the lost line has no backslash, so
+  # it must not repeat the first annotation's warning
+  create_test_file(c(
+    '// put id:"a", label:"A", \\',
+    "f();",
+    '/** put id:"b", label:"B" */'
+  ), "reset.js", test_dir)
+  # A block-comment annotation right after a backslash does not start with
+  # `//`: it warns, and both annotations are read
+  create_test_file(c(
+    '// put id:"c", label:"C" \\',
+    '/* put id:"d", label:"D" */'
+  ), "block_next.js", test_dir)
+
+  warnings_seen <- character()
+  result <- withCallingHandlers(
+    put(test_dir),
+    warning = function(w) {
+      warnings_seen <<- c(warnings_seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings_seen, 2)
+  expect_match(
+    warnings_seen[grepl("reset.js", warnings_seen, fixed = TRUE)],
+    "reset.js line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 does not start with `//`",
+    fixed = TRUE
+  )
+  expect_match(
+    warnings_seen[grepl("block_next.js", warnings_seen, fixed = TRUE)],
+    "block_next.js line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 does not start with `//`",
+    fixed = TRUE
+  )
+  expect_setequal(result$label, c("A", "B", "C", "D"))
+})
+
 test_that("validate = FALSE silences the lost-prefix warning, not the cut", {
   test_dir <- tempfile("putior_lost_prefix_novalidate_")
   dir.create(test_dir)
