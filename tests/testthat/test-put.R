@@ -651,6 +651,24 @@ test_that("a blank line before a property line without the prefix warns", {
   expect_equal(c(result$label, result$output), c("L", "blank_bare.R"))
 })
 
+test_that("a property line that starts with a comma counts after a blank line", {
+  test_dir <- tempfile("putior_lost_prefix_blank_comma_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '# put id:"a", label:"L" \\',
+    "",
+    '#   , output:"o.csv"'
+  ), "blank_comma.R", test_dir)
+
+  expect_warning(
+    result <- put(test_dir),
+    "The `\\` at the end of line 1 continues the annotation, but line 2 is blank",
+    fixed = TRUE
+  )
+  expect_equal(result$output, "blank_comma.R")
+})
+
 test_that("a blank line after a backslash is silent unless a property follows", {
   test_dir <- tempfile("putior_blank_silent_")
   dir.create(test_dir)
