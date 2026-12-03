@@ -358,8 +358,9 @@ versions of 0.2.0, not putior 0.1.0.
   comment. In a multiline annotation, a comment may also come before the
   continuation `\` of a line. (#91)
 * `put()` now warns when a continuation `\` is followed by a line that
-  does not start with the file's comment prefix, a blank line included
-  (with `validate = TRUE`, the default). Such a line ends the annotation,
+  does not start with the file's comment prefix (with `validate = TRUE`,
+  the default). A blank line counts only when a line with the prefix, not a
+  new annotation, comes after it. Such a line ends the annotation,
   as before, so it and the continued lines after it are not read as part
   of the annotation; until now they were dropped without a warning. The
   warning names the line with the `\` and the line without the prefix. A

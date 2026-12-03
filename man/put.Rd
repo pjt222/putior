@@ -98,8 +98,9 @@ The comment prefix is determined automatically by file extension.
 \itemize{
 \item End lines with backslash (\\) to continue
 \item Each continuation line must start with the appropriate comment marker;
-a line without it (a blank line too) ends the annotation, and \code{put()}
-warns (with \code{validate = TRUE})
+a line without it ends the annotation, and \code{put()} warns (with
+\code{validate = TRUE}). A blank line ends it too, with a warning only
+when a line with the marker (not a new annotation) comes after it
 \item Properties are automatically joined with proper comma separation
 \item Works with all PUT formats: prefix+put, prefix + put, prefix+put|, prefix+put:
 }

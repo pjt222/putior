@@ -73,8 +73,9 @@
 #' \itemize{
 #'   \item End lines with backslash (\\) to continue
 #'   \item Each continuation line must start with the appropriate comment marker;
-#'     a line without it (a blank line too) ends the annotation, and \code{put()}
-#'     warns (with \code{validate = TRUE})
+#'     a line without it ends the annotation, and \code{put()} warns (with
+#'     \code{validate = TRUE}). A blank line ends it too, with a warning only
+#'     when a line with the marker (not a new annotation) comes after it
 #'   \item Properties are automatically joined with proper comma separation
 #'   \item Works with all PUT formats: prefix+put, prefix + put, prefix+put|, prefix+put:
 #' }
@@ -268,11 +269,16 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     if (grepl(put_pattern, lines[current_idx])) break
 
     continuation_line <- lines[current_idx]
-    # A line without the comment prefix (a blank one too) ends the
-    # annotation; the caller warns, because it and any continued lines after
-    # it are lost
+    # A line without the comment prefix ends the annotation; the caller
+    # warns, because it and any continued lines after it are lost. A blank
+    # line loses something only when a line with the prefix comes next (not
+    # a new annotation): after a blank line that code or the end of the file
+    # follows, nothing was meant to continue.
     if (!grepl(comment_pattern, continuation_line)) {
-      lost_line <- current_idx
+      if (!grepl("^\\s*$", continuation_line) ||
+          continued_after_blank(lines, current_idx, comment_pattern, put_pattern)) {
+        lost_line <- current_idx
+      }
       break
     }
 
@@ -311,6 +317,23 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
        backslash_line = backslash_line)
 }
 
+#' Does a line with the comment prefix follow a blank line?
+#'
+#' @param lines Character vector of all file lines
+#' @param blank_idx Index of a blank line that follows a continuation
+#'   backslash
+#' @param comment_pattern Regex matching a line with the comment prefix
+#' @param put_pattern Regex matching a PUT annotation line
+#' @return TRUE when the next non-blank line has the comment prefix and does
+#'   not start a new annotation
+#' @noRd
+continued_after_blank <- function(lines, blank_idx, comment_pattern, put_pattern) {
+  later_lines <- lines[-seq_len(blank_idx)]
+  next_filled <- later_lines[!grepl("^\\s*$", later_lines)][1]
+  !is.na(next_filled) && grepl(comment_pattern, next_filled) &&
+    !grepl(put_pattern, next_filled)
+}
+
 #' Describe a continued line that lost its comment prefix
 #'
 #' @param lost_line Index of the line without the comment prefix that ended
@@ -318,19 +341,28 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
 #' @param backslash_line Index of the line whose continuation backslash
 #'   reached it
 #' @param comment_prefix The file's comment prefix, as written (e.g. "#")
+#' @param lost_is_blank TRUE when the lost line is blank
 #' @return A validation issue (one string), or \code{character()} for
 #'   \code{NA}
 #' @noRd
-lost_continuation_issue <- function(lost_line, backslash_line, comment_prefix) {
+lost_continuation_issue <- function(lost_line, backslash_line, comment_prefix,
+                                    lost_is_blank = FALSE) {
   if (is.na(lost_line)) {
     return(character())
   }
+  if (lost_is_blank) {
+    problem <- paste0("line ", lost_line, " is blank")
+    remedy <- paste0("Remove the blank line or start it with `", comment_prefix,
+                     "`, or remove that `\\`.")
+  } else {
+    problem <- paste0("line ", lost_line, " does not start with `", comment_prefix, "`")
+    remedy <- paste0("Start each continued line with `", comment_prefix,
+                     "`, or remove that `\\`.")
+  }
   paste0(
     "The `\\` at the end of line ", backslash_line, " continues the annotation, ",
-    "but line ", lost_line, " does not start with `", comment_prefix, "`, so ",
-    "the annotation ends before it: line ", lost_line, " and the lines after ",
-    "it are not read as part of the annotation. Start each continued line ",
-    "with `", comment_prefix, "`, or remove that `\\`."
+    "but ", problem, ", so the annotation ends before it: line ", lost_line,
+    " and the lines after it are not read as part of the annotation. ", remedy
   )
 }
 
@@ -489,7 +521,9 @@ process_single_file <- function(file, include_line_numbers, validate) {
           )
           full_content <- collected$content
           lost_issue <- lost_continuation_issue(
-            collected$lost_line, collected$backslash_line, comment_prefix
+            collected$lost_line, collected$backslash_line, comment_prefix,
+            lost_is_blank = !is.na(collected$lost_line) &&
+              grepl("^\\s*$", lines[collected$lost_line])
           )
         }
 

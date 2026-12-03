@@ -470,11 +470,12 @@ test_that("put() handles edge cases in multiline annotations", {
   
   test_file <- create_test_file(edge_case_content, "edge_cases.R", test_dir)
 
-  # edge1's backslash is followed by a blank line, which has no comment
-  # prefix: the annotation ends there, with a warning
+  # edge1's backslash is followed by a blank line and then a comment line,
+  # which it would have continued into: the annotation ends at the blank
+  # line, with a warning
   expect_warning(
     result <- put(test_dir),
-    "The `\\` at the end of line 2 continues the annotation, but line 3 does not start with `#`",
+    "The `\\` at the end of line 2 continues the annotation, but line 3 is blank",
     fixed = TRUE
   )
   
@@ -611,22 +612,50 @@ test_that("the lost-prefix warning names the file's own comment prefix", {
   expect_setequal(result$output, c("query.sql", "handler.js"))
 })
 
-test_that("a blank line after a continuation backslash warns too", {
+test_that("a blank line before a continued line warns", {
   test_dir <- tempfile("putior_lost_prefix_blank_")
   dir.create(test_dir)
   on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
   create_test_file(c(
     '# put id:"a", label:"L", \\',
+    "   ",
     "",
     '#   output:"out.csv"'
   ), "blank.R", test_dir)
 
   expect_warning(
     result <- put(test_dir),
-    "The `\\` at the end of line 1 continues the annotation, but line 2 does not start with `#`",
+    paste0(
+      "The `\\` at the end of line 1 continues the annotation, but line 2 is ",
+      "blank, so the annotation ends before it: line 2 and the lines after it ",
+      "are not read as part of the annotation. Remove the blank line or start ",
+      "it with `#`, or remove that `\\`."
+    ),
     fixed = TRUE
   )
   expect_equal(result$output, "blank.R")
+})
+
+test_that("a blank line after a backslash is silent when nothing was cut off", {
+  test_dir <- tempfile("putior_blank_silent_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    # Code after the blank line
+    '# put id:"a", label:"A" \\',
+    "",
+    "x <- 1",
+    # The next annotation after the blank line
+    '# put id:"b", label:"B" \\',
+    "",
+    '# put id:"c", label:"C" \\',
+    # The end of the file after the blank lines
+    "",
+    ""
+  ), "blank_silent.R", test_dir)
+
+  expect_no_warning(result <- put(test_dir))
+  expect_equal(result$label, c("A", "B", "C"))
 })
 
 test_that("the lost-prefix warning names the backslash past an empty comment line", {
