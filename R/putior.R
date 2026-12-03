@@ -336,8 +336,9 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
 #' @param put_pattern Regex matching a PUT annotation line
 #' @return TRUE when the next non-blank line, with or without the comment
 #'   prefix, starts with a key:"value" pair and does not start a new
-#'   annotation. The key is a word without spaces, so that prose such as
-#'   \code{# Note: "x"} does not count.
+#'   annotation. The key is a word without spaces: a phrase before the
+#'   colon, as in \code{# Next step: "clean"}, does not count, but a single
+#'   word followed by a colon and a quote, as in \code{# Note: "x"}, does.
 #' @noRd
 property_after_blank <- function(lines, blank_idx, escaped_prefix, put_pattern) {
   # useBytes: sub() fails on a line that is not valid UTF-8 (a Latin-1
