@@ -72,7 +72,9 @@
 #' **Syntax rules:**
 #' \itemize{
 #'   \item End lines with backslash (\\) to continue
-#'   \item Each continuation line must start with the appropriate comment marker
+#'   \item Each continuation line must start with the appropriate comment marker;
+#'     a line without it (a blank line too) ends the annotation, and \code{put()}
+#'     warns (with \code{validate = TRUE})
 #'   \item Properties are automatically joined with proper comma separation
 #'   \item Works with all PUT formats: prefix+put, prefix + put, prefix+put|, prefix+put:
 #' }
@@ -235,15 +237,23 @@ put <- function(path,
 #' @param comment_pattern Regex matching any comment line
 #' @param put_pattern Regex matching a PUT annotation line
 #' @param file_label File name for log messages
-#' @return Assembled single-line annotation string
+#' @return A list: \code{content}, the assembled single-line annotation
+#'   string; \code{lost_line}, the index of a line without the comment
+#'   prefix that followed a continuation backslash and so ended the
+#'   annotation (\code{NA} when no such line ended it); and
+#'   \code{backslash_line}, the index of the last line read that ends with a
+#'   continuation backslash
 #' @noRd
 collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
                                          comment_pattern, put_pattern,
                                          file_label = "") {
   full_content <- strip_comment_before_continuation(lines[start_idx])
+  lost_line <- NA_integer_
+  backslash_line <- start_idx
 
   if (!grepl("\\\\\\s*$", full_content)) {
-    return(full_content)
+    return(list(content = full_content, lost_line = lost_line,
+                backslash_line = backslash_line))
   }
 
   putior_log("DEBUG", "Multiline annotation detected at line {start_idx} in {file_label}")
@@ -258,7 +268,13 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     if (grepl(put_pattern, lines[current_idx])) break
 
     continuation_line <- lines[current_idx]
-    if (!grepl(comment_pattern, continuation_line)) break
+    # A line without the comment prefix (a blank one too) ends the
+    # annotation; the caller warns, because it and any continued lines after
+    # it are lost
+    if (!grepl(comment_pattern, continuation_line)) {
+      lost_line <- current_idx
+      break
+    }
 
     continuation <- strip_comment_before_continuation(
       sub(sprintf("^\\s*%s\\s*", escaped_prefix), "", continuation_line),
@@ -269,6 +285,7 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     # comment that cuts every line after it.
     if (grepl("^\\s*(#|--|//|%)", continuation)) {
       if (!grepl("\\\\\\s*$", continuation_line)) break
+      backslash_line <- current_idx
       next
     }
 
@@ -283,11 +300,38 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     if (nchar(trimws(continuation)) > 0 || grepl("\\\\\\s*$", continuation_line)) {
       has_continuation <- grepl("\\\\\\s*$", continuation_line)
     }
+    # An empty comment line without a backslash passes the continuation on,
+    # so the backslash that reaches a lost line can be further up
+    if (grepl("\\\\\\s*$", continuation_line)) backslash_line <- current_idx
   }
 
   # A backslash on the file's last line continues into nothing; left in
   # place, it made the last property unreadable (#91)
-  sub("\\\\\\s*$", "", full_content)
+  list(content = sub("\\\\\\s*$", "", full_content), lost_line = lost_line,
+       backslash_line = backslash_line)
+}
+
+#' Describe a continued line that lost its comment prefix
+#'
+#' @param lost_line Index of the line without the comment prefix that ended
+#'   a multiline annotation, or \code{NA}
+#' @param backslash_line Index of the line whose continuation backslash
+#'   reached it
+#' @param comment_prefix The file's comment prefix, as written (e.g. "#")
+#' @return A validation issue (one string), or \code{character()} for
+#'   \code{NA}
+#' @noRd
+lost_continuation_issue <- function(lost_line, backslash_line, comment_prefix) {
+  if (is.na(lost_line)) {
+    return(character())
+  }
+  paste0(
+    "The `\\` at the end of line ", backslash_line, " continues the annotation, ",
+    "but line ", lost_line, " does not start with `", comment_prefix, "`, so ",
+    "the annotation ends before it: line ", lost_line, " and the lines after ",
+    "it are not read as part of the annotation. Start each continued line ",
+    "with `", comment_prefix, "`, or remove that `\\`."
+  )
 }
 
 #' Remove a comment between the values and the continuation backslash
@@ -435,12 +479,17 @@ process_single_file <- function(file, include_line_numbers, validate) {
 
         # Block-originated annotations: skip backslash continuation,
         # parse the single line directly
+        lost_issue <- character()
         if (line_idx %in% block_index_set) {
           full_content <- line_content
         } else {
-          full_content <- collect_multiline_annotation(
+          collected <- collect_multiline_annotation(
             lines, line_idx, escaped_prefix, comment_line_pattern, put_pattern,
             basename(file)
+          )
+          full_content <- collected$content
+          lost_issue <- lost_continuation_issue(
+            collected$lost_line, collected$backslash_line, comment_prefix
           )
         }
 
@@ -473,7 +522,8 @@ process_single_file <- function(file, include_line_numbers, validate) {
                   "its own, and only a comment (after whitespace) may follow it."
                 )
               },
-              validate_annotation(properties, full_content)
+              validate_annotation(properties, full_content),
+              lost_issue
             )
             if (length(validation_issues) > 0) {
               warning(
@@ -490,6 +540,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
             "Invalid PUT annotation syntax in ", basename(file), " line ", line_idx, ":\n",
             "  ", full_content, "\n",
             "Expected format: # put id:\"node_id\", label:\"Description\"\n",
+            if (length(lost_issue) > 0) paste0(lost_issue, "\n"),
             "See putior_help(\"annotation\") for syntax details.",
             call. = FALSE
           )

@@ -469,9 +469,14 @@ test_that("put() handles edge cases in multiline annotations", {
   )
   
   test_file <- create_test_file(edge_case_content, "edge_cases.R", test_dir)
-  
-  # Extract annotations
-  result <- put(test_dir)
+
+  # edge1's backslash is followed by a blank line, which has no comment
+  # prefix: the annotation ends there, with a warning
+  expect_warning(
+    result <- put(test_dir),
+    "The `\\` at the end of line 2 continues the annotation, but line 3 does not start with `#`",
+    fixed = TRUE
+  )
   
   # Should find all annotations (at least 4)
   expect_gte(nrow(result), 4)
@@ -543,6 +548,153 @@ test_that("a malformed pair before a comment loses only itself (#91)", {
 
   expect_warning(result <- put(test_dir), "Ignored `step:43`", fixed = TRUE)
   expect_equal(c(result$label, result$output), c("L", "o.csv"))
+})
+
+test_that("a continued line without the comment prefix ends the annotation with a warning", {
+  test_dir <- tempfile("putior_lost_prefix_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    "library(readr)",
+    '# put id:"a", label:"L", \\',
+    '    input:"raw.csv", \\',
+    '#   output:"out.csv"',
+    'raw <- read_csv("raw.csv")'
+  ), "lost_prefix.R", test_dir)
+
+  expect_warning(
+    result <- put(test_dir),
+    paste0(
+      "Validation issues in lost_prefix.R line 2:\n",
+      "The `\\` at the end of line 2 continues the annotation, but line 3 ",
+      "does not start with `#`, so the annotation ends before it: line 3 and ",
+      "the lines after it are not read as part of the annotation. Start each ",
+      "continued line with `#`, or remove that `\\`."
+    ),
+    fixed = TRUE
+  )
+  # What the warning is about: the properties on and after line 3 are lost
+  expect_equal(nrow(result), 1)
+  expect_equal(result$label, "L")
+  expect_false("input" %in% names(result) && !is.na(result$input))
+  expect_equal(result$output, "lost_prefix.R")
+})
+
+test_that("the lost-prefix warning names the file's own comment prefix", {
+  test_dir <- tempfile("putior_lost_prefix_langs_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '-- put id:"q", label:"Query", \\',
+    '   output:"customers.csv"',
+    "SELECT * FROM customers;"
+  ), "query.sql", test_dir)
+  create_test_file(c(
+    '// put id:"j", label:"Handler", \\',
+    '   output:"out.json"'
+  ), "handler.js", test_dir)
+
+  warnings_seen <- character()
+  result <- withCallingHandlers(
+    put(test_dir),
+    warning = function(w) {
+      warnings_seen <<- c(warnings_seen, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(warnings_seen, 2)
+  expect_true(any(grepl("query.sql line 1:", warnings_seen, fixed = TRUE) &
+    grepl("does not start with `--`", warnings_seen, fixed = TRUE)))
+  expect_true(any(grepl("handler.js line 1:", warnings_seen, fixed = TRUE) &
+    grepl("does not start with `//`", warnings_seen, fixed = TRUE)))
+  expect_setequal(result$label, c("Query", "Handler"))
+  expect_setequal(result$output, c("query.sql", "handler.js"))
+})
+
+test_that("a blank line after a continuation backslash warns too", {
+  test_dir <- tempfile("putior_lost_prefix_blank_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '# put id:"a", label:"L", \\',
+    "",
+    '#   output:"out.csv"'
+  ), "blank.R", test_dir)
+
+  expect_warning(
+    result <- put(test_dir),
+    "The `\\` at the end of line 1 continues the annotation, but line 2 does not start with `#`",
+    fixed = TRUE
+  )
+  expect_equal(result$output, "blank.R")
+})
+
+test_that("the lost-prefix warning names the backslash past an empty comment line", {
+  test_dir <- tempfile("putior_lost_prefix_passthrough_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  # An empty comment line without a backslash passes the continuation on
+  create_test_file(c(
+    '# put id:"a", label:"L", \\',
+    "#",
+    '    output:"out.csv"'
+  ), "passthrough.R", test_dir)
+
+  expect_warning(
+    result <- put(test_dir),
+    "The `\\` at the end of line 1 continues the annotation, but line 3 does not start with `#`",
+    fixed = TRUE
+  )
+  expect_equal(result$output, "passthrough.R")
+})
+
+test_that("validate = FALSE silences the lost-prefix warning, not the cut", {
+  test_dir <- tempfile("putior_lost_prefix_novalidate_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '# put id:"a", label:"L", \\',
+    '    output:"out.csv"'
+  ), "quiet.R", test_dir)
+
+  expect_no_warning(result <- put(test_dir, validate = FALSE))
+  expect_equal(c(result$label, result$output), c("L", "quiet.R"))
+})
+
+test_that("an annotation with nothing readable says it lost a continued line", {
+  test_dir <- tempfile("putior_lost_prefix_empty_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    "# put \\",
+    '    id:"a", label:"L"'
+  ), "empty.R", test_dir)
+
+  expect_warning(
+    put(test_dir),
+    "The `\\` at the end of line 1 continues the annotation, but line 2 does not start with `#`",
+    fixed = TRUE
+  )
+})
+
+test_that("the other ends of a multiline annotation stay silent", {
+  test_dir <- tempfile("putior_continuation_ends_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    # Ended by the next annotation
+    '# put id:"a", label:"A" \\',
+    '# put id:"b", label:"B"',
+    # Ended by a line that is only a comment, without a backslash (#91)
+    '# put id:"c", label:"C", \\',
+    "#   # a comment ends it",
+    "x <- 1",
+    # Ended by the end of the file (#91)
+    '# put id:"d", label:"D" \\'
+  ), "ends.R", test_dir)
+
+  expect_no_warning(result <- put(test_dir))
+  expect_equal(result$label, c("A", "B", "C", "D"))
 })
 
 test_that("put() preserves line numbers with multiline annotations", {
