@@ -470,14 +470,10 @@ test_that("put() handles edge cases in multiline annotations", {
   
   test_file <- create_test_file(edge_case_content, "edge_cases.R", test_dir)
 
-  # edge1's backslash is followed by a blank line and then a comment line,
-  # which it would have continued into: the annotation ends at the blank
-  # line, with a warning
-  expect_warning(
-    result <- put(test_dir),
-    "The `\\` at the end of line 2 continues the annotation, but line 3 is blank",
-    fixed = TRUE
-  )
+  # edge1's backslash is followed by a blank line and then a prose comment,
+  # not a property: nothing is lost, so the annotation ends without a
+  # warning
+  expect_no_warning(result <- put(test_dir))
   
   # Should find all annotations (at least 4)
   expect_gte(nrow(result), 4)
@@ -628,15 +624,34 @@ test_that("a blank line before a continued line warns", {
     paste0(
       "The `\\` at the end of line 1 continues the annotation, but line 2 is ",
       "blank, so the annotation ends before it: line 2 and the lines after it ",
-      "are not read as part of the annotation. Remove the blank line or start ",
-      "it with `#`, or remove that `\\`."
+      "are not read as part of the annotation. Remove the blank line and start ",
+      "each continued line with `#`, or remove that `\\`."
     ),
     fixed = TRUE
   )
   expect_equal(result$output, "blank.R")
 })
 
-test_that("a blank line after a backslash is silent when nothing was cut off", {
+test_that("a blank line before a property line without the prefix warns", {
+  test_dir <- tempfile("putior_lost_prefix_blank_bare_")
+  dir.create(test_dir)
+  on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '# put id:"a", label:"L", \\',
+    "",
+    '    input:"raw.csv", \\',
+    '#   output:"out.csv"'
+  ), "blank_bare.R", test_dir)
+
+  expect_warning(
+    result <- put(test_dir),
+    "The `\\` at the end of line 1 continues the annotation, but line 2 is blank",
+    fixed = TRUE
+  )
+  expect_equal(c(result$label, result$output), c("L", "blank_bare.R"))
+})
+
+test_that("a blank line after a backslash is silent unless a property follows", {
   test_dir <- tempfile("putior_blank_silent_")
   dir.create(test_dir)
   on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
@@ -645,17 +660,31 @@ test_that("a blank line after a backslash is silent when nothing was cut off", {
     '# put id:"a", label:"A" \\',
     "",
     "x <- 1",
-    # The next annotation after the blank line
+    # The next annotation after the blank line (in the `put|` form, whose
+    # first pair would otherwise read as a property)
     '# put id:"b", label:"B" \\',
     "",
-    '# put id:"c", label:"C" \\',
+    '#put|id:"c", label:"C" \\',
+    # A whitespace-only line, then code
+    '# put id:"d", label:"D" \\',
+    "   ",
+    "y <- 2",
+    # A prose comment, even one with a colon and a quote after a phrase
+    '# put id:"e", label:"E" \\',
+    "",
+    '# Next step: "clean" the data',
+    # A roxygen line
+    '# put id:"f", label:"F" \\',
+    "",
+    "#' @export",
     # The end of the file after the blank lines
+    '# put id:"g", label:"G" \\',
     "",
     ""
   ), "blank_silent.R", test_dir)
 
   expect_no_warning(result <- put(test_dir))
-  expect_equal(result$label, c("A", "B", "C"))
+  expect_equal(result$label, c("A", "B", "C", "D", "E", "F", "G"))
 })
 
 test_that("the lost-prefix warning names the backslash past an empty comment line", {

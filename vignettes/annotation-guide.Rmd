@@ -184,7 +184,7 @@ SELECT * FROM raw_customers;
 **Rules for multiline annotations:**
 
 1. End each line (except the last) with a backslash `\`
-2. Start continuation lines with the same comment prefix. A line without it ends the annotation: `put()` warns (with `validate = TRUE`, the default), and does not read that line or the ones after it as part of the annotation. A blank line ends it too, with a warning when a line with the prefix comes after it
+2. Start continuation lines with the same comment prefix. A line without it ends the annotation: `put()` warns (with `validate = TRUE`, the default), and does not read that line or the ones after it as part of the annotation. A blank line ends it too, with a warning when the next non-blank line starts with a property (`key:"value"`), with or without the prefix
 3. Continuation lines can have leading whitespace for readability
 4. Properties can span multiple lines
 5. Only whitespace may follow the backslash

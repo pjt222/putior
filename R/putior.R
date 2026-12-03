@@ -75,7 +75,8 @@
 #'   \item Each continuation line must start with the appropriate comment marker;
 #'     a line without it ends the annotation, and \code{put()} warns (with
 #'     \code{validate = TRUE}). A blank line ends it too, with a warning only
-#'     when a line with the marker (not a new annotation) comes after it
+#'     when the next non-blank line starts with a property (key:"value"),
+#'     with or without the marker
 #'   \item Properties are automatically joined with proper comma separation
 #'   \item Works with all PUT formats: prefix+put, prefix + put, prefix+put|, prefix+put:
 #' }
@@ -242,20 +243,22 @@ put <- function(path,
 #' @return A list: \code{content}, the assembled single-line annotation
 #'   string; \code{lost_line}, the index of a line without the comment
 #'   prefix that followed a continuation backslash and so ended the
-#'   annotation (\code{NA} when no such line ended it); and
-#'   \code{backslash_line}, the index of the last line read that ends with a
-#'   continuation backslash
+#'   annotation with something lost (\code{NA} otherwise, also for a blank
+#'   line that no property line follows); \code{lost_is_blank}, TRUE when
+#'   that line is blank; and \code{backslash_line}, the index of the last
+#'   line read that ends with a continuation backslash
 #' @noRd
 collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
                                          comment_pattern, put_pattern,
                                          file_label = "") {
   full_content <- strip_comment_before_continuation(lines[start_idx])
   lost_line <- NA_integer_
+  lost_is_blank <- FALSE
   backslash_line <- start_idx
 
   if (!grepl("\\\\\\s*$", full_content)) {
     return(list(content = full_content, lost_line = lost_line,
-                backslash_line = backslash_line))
+                lost_is_blank = lost_is_blank, backslash_line = backslash_line))
   }
 
   putior_log("DEBUG", "Multiline annotation detected at line {start_idx} in {file_label}")
@@ -272,12 +275,13 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     continuation_line <- lines[current_idx]
     # A line without the comment prefix ends the annotation; the caller
     # warns, because it and any continued lines after it are lost. A blank
-    # line loses something only when a line with the prefix comes next (not
-    # a new annotation): after a blank line that code or the end of the file
-    # follows, nothing was meant to continue.
+    # line ends it too, but loses something only when a property line
+    # (key:"value", with or without the prefix) comes next, not when code, a
+    # comment, the next annotation or the end of the file does.
     if (!grepl(comment_pattern, continuation_line)) {
-      if (!grepl("^\\s*$", continuation_line) ||
-          continued_after_blank(lines, current_idx, comment_pattern, put_pattern)) {
+      lost_is_blank <- grepl("^\\s*$", continuation_line)
+      if (!lost_is_blank ||
+          property_after_blank(lines, current_idx, escaped_prefix, put_pattern)) {
         lost_line <- current_idx
       }
       break
@@ -315,24 +319,32 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
   # A backslash on the file's last line continues into nothing; left in
   # place, it made the last property unreadable (#91)
   list(content = sub("\\\\\\s*$", "", full_content), lost_line = lost_line,
+       lost_is_blank = !is.na(lost_line) && lost_is_blank,
        backslash_line = backslash_line)
 }
 
-#' Does a line with the comment prefix follow a blank line?
+#' Does a property line follow a blank line?
 #'
 #' @param lines Character vector of all file lines
 #' @param blank_idx Index of a blank line that follows a continuation
 #'   backslash
-#' @param comment_pattern Regex matching a line with the comment prefix
+#' @param escaped_prefix Regex-escaped comment prefix
 #' @param put_pattern Regex matching a PUT annotation line
-#' @return TRUE when the next non-blank line has the comment prefix and does
-#'   not start a new annotation
+#' @return TRUE when the next non-blank line, with or without the comment
+#'   prefix, starts with a key:"value" pair and does not start a new
+#'   annotation. The key is a word without spaces, so that prose such as
+#'   \code{# Note: "x"} does not count.
 #' @noRd
-continued_after_blank <- function(lines, blank_idx, comment_pattern, put_pattern) {
-  later_lines <- lines[-seq_len(blank_idx)]
-  next_filled <- later_lines[!grepl("^\\s*$", later_lines)][1]
-  !is.na(next_filled) && grepl(comment_pattern, next_filled) &&
-    !grepl(put_pattern, next_filled)
+property_after_blank <- function(lines, blank_idx, escaped_prefix, put_pattern) {
+  next_idx <- blank_idx + 1L
+  while (next_idx <= length(lines) && grepl("^\\s*$", lines[next_idx])) {
+    next_idx <- next_idx + 1L
+  }
+  if (next_idx > length(lines) || grepl(put_pattern, lines[next_idx])) {
+    return(FALSE)
+  }
+  candidate <- sub(sprintf("^\\s*%s", escaped_prefix), "", lines[next_idx])
+  grepl("^\\s*,?\\s*[^\\s,:\"']+\\s*:\\s*[\"']", candidate, perl = TRUE)
 }
 
 #' Describe a continued line that lost its comment prefix
@@ -353,8 +365,8 @@ lost_continuation_issue <- function(lost_line, backslash_line, comment_prefix,
   }
   if (lost_is_blank) {
     problem <- paste0("line ", lost_line, " is blank")
-    remedy <- paste0("Remove the blank line or start it with `", comment_prefix,
-                     "`, or remove that `\\`.")
+    remedy <- paste0("Remove the blank line and start each continued line with `",
+                     comment_prefix, "`, or remove that `\\`.")
   } else {
     problem <- paste0("line ", lost_line, " does not start with `", comment_prefix, "`")
     remedy <- paste0("Start each continued line with `", comment_prefix,
@@ -523,8 +535,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
           full_content <- collected$content
           lost_issue <- lost_continuation_issue(
             collected$lost_line, collected$backslash_line, comment_prefix,
-            lost_is_blank = !is.na(collected$lost_line) &&
-              grepl("^\\s*$", lines[collected$lost_line])
+            lost_is_blank = collected$lost_is_blank
           )
         }
 

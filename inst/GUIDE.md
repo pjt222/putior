@@ -82,7 +82,7 @@ Use backslash for continuation:
 #     output:"combined.rds"
 ```
 
-Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line that a line with the prefix follows.
+Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line before a line that starts with a property (`key:"value"`), with or without the prefix.
 
 ### Block Comment Annotations
 

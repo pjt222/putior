@@ -359,15 +359,15 @@ versions of 0.2.0, not putior 0.1.0.
   continuation `\` of a line. (#91)
 * `put()` now warns when a continuation `\` is followed by a line that
   does not start with the file's comment prefix (with `validate = TRUE`,
-  the default). A blank line counts only when a line with the prefix, not a
-  new annotation, comes after it. Such a line ends the annotation,
-  as before, so it and the continued lines after it are not read as part
-  of the annotation; until now they were dropped without a warning. The
-  warning names the line with the `\` and the line without the prefix. A
-  `\` on the last line of the file, or one followed by the next
-  single-line annotation, still ends the annotation without a warning; one
-  followed by a block-comment annotation (`/* put ... */`) warns, and both
-  annotations are read.
+  the default). A blank line counts only when the next non-blank line
+  starts with a property (`key:"value"`), with or without the prefix. Such
+  a line ends the annotation, as before, so it and the continued lines
+  after it are not read as part of the annotation; until now they were
+  dropped without a warning. The warning names the line with the `\` and
+  the line without the prefix. A `\` on the last line of the file, or one
+  followed by the next single-line annotation, still ends the annotation
+  without a warning; one followed by a block-comment annotation
+  (`/* put ... */`) warns, and both annotations are read.
 * `put_diagram()` gives every node one Mermaid id and uses it in the node
   definition, edges, `class` lines and click directives. Before, edges to an
   artifact whose path has two punctuation characters in a row (such as
