@@ -528,6 +528,11 @@ warns about each property it cannot read.</p>
 <span><span class="co">#     label:"Multi-step Process", \</span></span>
 <span><span class="co">#     input:"file1.csv, file2.csv", \</span></span>
 <span><span class="co">#     output:"combined.rds"</span></span></code></pre></div>
+<p>Start every continued line with the comment prefix. A line without it
+ends the annotation, and <code><a href="../reference/put.html">put()</a></code> warns (with
+<code>validate = TRUE</code>); so does a blank line before a line that
+starts with a property (<code>key:"value"</code>), with or without the
+prefix.</p>
 </div>
 <div class="section level4">
 <h4 id="block-comment-annotations">Block Comment Annotations<a class="anchor" aria-label="anchor" href="#block-comment-annotations"></a>

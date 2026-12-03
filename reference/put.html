@@ -304,7 +304,11 @@ The comment prefix is determined automatically by file extension.</p>
 <li><p>Easier maintenance of long file lists</p></li>
 <li><p>Better code organization and documentation</p></li>
 </ul><p><strong>Syntax rules:</strong></p><ul><li><p>End lines with backslash (\) to continue</p></li>
-<li><p>Each continuation line must start with the appropriate comment marker</p></li>
+<li><p>Each continuation line must start with the appropriate comment marker;
+a line without it ends the annotation, and <code>put()</code> warns (with
+<code>validate = TRUE</code>). A blank line ends it too, with a warning only
+when the next non-blank line starts with a property (key:"value"),
+with or without the marker</p></li>
 <li><p>Properties are automatically joined with proper comma separation</p></li>
 <li><p>Works with all PUT formats: prefix+put, prefix + put, prefix+put|, prefix+put:</p></li>
 </ul></div>

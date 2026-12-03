@@ -180,6 +180,12 @@ Use backslash for continuation:
 #     output:"combined.rds"
 ```
 
+Start every continued line with the comment prefix. A line without it
+ends the annotation, and
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns (with
+`validate = TRUE`); so does a blank line before a line that starts with
+a property (`key:"value"`), with or without the prefix.
+
 #### Block Comment Annotations
 
 Languages using `//` comments also support PUT annotations inside

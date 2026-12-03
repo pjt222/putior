@@ -118,7 +118,11 @@ comment prefix is determined automatically by file extension.
 
 - End lines with backslash (\\ to continue
 
-- Each continuation line must start with the appropriate comment marker
+- Each continuation line must start with the appropriate comment marker;
+  a line without it ends the annotation, and `put()` warns (with
+  `validate = TRUE`). A blank line ends it too, with a warning only when
+  the next non-blank line starts with a property (key:"value"), with or
+  without the marker
 
 - Properties are automatically joined with proper comma separation
 
