@@ -230,7 +230,8 @@ put <- function(path,
 #' Collect a possibly multiline PUT annotation starting at a given line
 #'
 #' If the line ends with backslash, collects continuation lines following the
-#' same comment prefix. Returns the fully assembled annotation string.
+#' same comment prefix. Returns the fully assembled annotation string, with
+#' the line that ended it if that line lost its comment prefix.
 #'
 #' @param lines Character vector of all file lines
 #' @param start_idx Index of the PUT annotation line
