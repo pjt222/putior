@@ -14,10 +14,10 @@
 # 3. Every annotation in the text (a comment prefix, `put` and a property,
 #    with its `\` continuations) scans without warnings to one node that
 #    holds every key:"value" it writes, as written. A continued line that
-#    lost its comment prefix is dropped by put() without a warning, so the
-#    label alone does not show it. No property line is left outside an
-#    annotation: one with a comment prefix anywhere, or one without right
-#    after an annotation (both lost the `\` before them).
+#    lost its comment prefix ends the annotation: put() drops it and the
+#    lines after it, with a warning, which fails here. No property line is
+#    left outside an annotation: one with a comment prefix anywhere, or one
+#    without right after an annotation (both lost the `\` before them).
 # 4. No opening or double typographic quote (U+2018, U+201C, U+201D) is in
 #    the text: Typst turns a ' or " after inline code into one, and code
 #    copied with it does not run. The closing single quote (U+2019) is the
