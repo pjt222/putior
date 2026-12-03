@@ -823,6 +823,9 @@ test_that("lines that are not valid UTF-8 do not break the lost-prefix check", {
   latin1_prefixed <- c(charToRaw('#   label:"caf'), as.raw(0xe9), charToRaw('"'))
   write_lines_raw("prefixed.R", '# put id:"e", \\', latin1_prefixed,
                   '# put id:"f", label:"F"')
+  # One without the prefix right after the backslash lacks it, and warns
+  write_lines_raw("direct.R", '# put id:"g", label:"G" \\', latin1_code,
+                  '# put id:"h", label:"H"')
 
   warnings_seen <- character()
   result <- withCallingHandlers(
@@ -832,14 +835,23 @@ test_that("lines that are not valid UTF-8 do not break the lost-prefix check", {
       invokeRestart("muffleWarning")
     }
   )
-  expect_setequal(result$id, c("a", "b", "c", "d", "e", "f"))
+  expect_setequal(result$id, c("a", "b", "c", "d", "e", "f", "g", "h"))
   expect_false(any(grepl("Error", warnings_seen, fixed = TRUE)))
-  # Code after the blank line loses nothing; a property line does. (R's own
-  # warnings about the invalid bytes come from scanning the file, as before.)
+  # Code after the blank line loses nothing; a property line does. R's own
+  # warnings about the invalid bytes are not counted: their number depends
+  # on the locale.
   lost_warnings <- warnings_seen[grepl("continues the annotation", warnings_seen, fixed = TRUE)]
-  expect_length(lost_warnings, 1)
-  expect_match(lost_warnings, "property.R line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 is blank",
-               fixed = TRUE)
+  expect_length(lost_warnings, 2)
+  expect_match(
+    lost_warnings[grepl("property.R", lost_warnings, fixed = TRUE)],
+    "property.R line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 is blank",
+    fixed = TRUE
+  )
+  expect_match(
+    lost_warnings[grepl("direct.R", lost_warnings, fixed = TRUE)],
+    "direct.R line 1:\nThe `\\` at the end of line 1 continues the annotation, but line 2 does not start with `#`",
+    fixed = TRUE
+  )
 })
 
 test_that("validate = FALSE silences the lost-prefix warning, not the cut", {
