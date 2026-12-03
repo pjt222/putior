@@ -275,9 +275,11 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     continuation_line <- lines[current_idx]
     # A line without the comment prefix ends the annotation; the caller
     # warns, because it and any continued lines after it are lost. A blank
-    # line ends it too, but loses something only when a property line
-    # (key:"value", with or without the prefix) comes next, not when code, a
-    # comment, the next annotation or the end of the file does.
+    # line ends it too, with a warning only when the next non-blank line
+    # starts like a property (key:"value", with or without the prefix): a
+    # heuristic for a continued line that the blank line cut off. Code or a
+    # comment shaped like key:"value" warns too, and a property after a
+    # comment after the blank line is lost without a warning.
     if (!grepl(comment_pattern, continuation_line)) {
       # A line that has the prefix but is not valid UTF-8 fails the test
       # above. It ends the annotation without a warning, as before: joining
