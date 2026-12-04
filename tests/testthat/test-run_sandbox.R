@@ -611,17 +611,55 @@ test_that("sandbox scan says in its own words that put() found no file", {
   )
 
   # put() scans none of these names. Its own warning quotes the scratch
-  # folder and the file-name pattern.
-  for (file_name in c("notes.txt", ".hidden.py")) {
+  # folder and the file-name pattern. It does not list a name that starts
+  # with a dot, whatever its extension, and the note names the first of them.
+  expected_notes <- list(
+    "notes.txt" = no_file_note,
+    ".hidden.py" = paste(
+      no_file_note, "A name that starts with a dot, such as .hidden.py, is not scanned."
+    ),
+    ".gitlab-ci.yml" = paste(
+      no_file_note, "A name that starts with a dot, such as .gitlab-ci.yml, is not scanned."
+    )
+  )
+  for (file_name in names(expected_notes)) {
     code <- paste0("# ===== File: ", file_name, " =====\n# put id:\"a\", label:\"A\"\n")
     scan <- sandbox_env$scan_sandbox_files(
       sandbox_env$parse_code_to_files(code), tempfile("putior_sandbox_test_")
     )
 
     expect_equal(nrow(scan$workflow), 0)
-    expect_identical(scan$notes, no_file_note)
+    expect_identical(scan$notes, expected_notes[[file_name]])
     expect_identical(scan$warnings, character())
   }
+
+  # Two names with a dot next to one without: the first dot name is the example
+  mixed_code <- paste0(
+    "# ===== File: notes.txt =====\n# put id:\"a\"\n",
+    "# ===== File: .first.py =====\n# put id:\"b\"\n",
+    "# ===== File: .second.R =====\n# put id:\"c\"\n"
+  )
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(mixed_code), tempfile("putior_sandbox_test_")
+  )
+  expect_equal(nrow(scan$workflow), 0)
+  expect_identical(scan$notes, paste(
+    no_file_note, "A name that starts with a dot, such as .first.py, is not scanned."
+  ))
+  expect_identical(scan$warnings, character())
+
+  # A dot name next to a file that put() scans: no note, as for any other
+  # name that put() leaves out
+  scanned_code <- paste0(
+    "# ===== File: a.R =====\n# put id:\"a\", label:\"A\"\n",
+    "# ===== File: .hidden.py =====\n# put id:\"b\", label:\"B\"\n"
+  )
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(scanned_code), tempfile("putior_sandbox_test_")
+  )
+  expect_identical(scan$workflow$id, "a")
+  expect_identical(scan$notes, character())
+  expect_identical(scan$warnings, character())
 
   # A name that put() scans gives neither the note nor a warning
   for (file_name in c("a.R", "Dockerfile", "Makefile")) {

@@ -172,9 +172,12 @@ parse_code_to_files <- function(code) {
 # One warning becomes a note: when put() finds no file to scan, its warning
 # quotes the scratch folder and its whole file-name pattern. It is left out
 # without a note when no file could be written, because the notes on those
-# files already say why there is none.
+# files already say why there is none. The note adds that a name must not
+# start with a dot when one of the written names does: put() does not list
+# such files in a folder, whatever their extension.
 scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior_sandbox")) {
   write_notes <- character()
+  written_names <- character()
   scan_warnings <- character()
   on.exit(unlink(sandbox_dir, recursive = TRUE), add = TRUE)
 
@@ -196,7 +199,9 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
         )
         TRUE
       }, warning = function(w) FALSE, error = function(e) FALSE)
-      if (!written) {
+      if (written) {
+        written_names <- c(written_names, basename(f$name))
+      } else {
         write_notes <- c(write_notes, paste0(
           "File ", f$name, " could not be written and is left out."
         ))
@@ -219,11 +224,18 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
   found_no_file <- startsWith(scan_warnings, "No files matching pattern")
   scan_notes <- write_notes
   if (any(found_no_file) && length(write_notes) < length(files)) {
+    dot_names <- written_names[startsWith(written_names, ".")]
     scan_notes <- c(scan_notes, paste0(
       "put() found no file to scan. Name each file with a supported ",
       "extension, as in script.R, query.sql or app.py ",
       "(get_supported_extensions() lists them), or call it Dockerfile or ",
-      "Makefile."
+      "Makefile.",
+      if (length(dot_names) > 0) {
+        paste0(
+          " A name that starts with a dot, such as ", dot_names[1],
+          ", is not scanned."
+        )
+      }
     ))
   }
 
