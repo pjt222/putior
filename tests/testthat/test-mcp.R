@@ -1074,6 +1074,30 @@ test_that("MCP warnings over HTTP show the root as <root> (#111)", {
   expect_false(grepl(normalized_root, reply[[2]]@text, fixed = TRUE))
 })
 
+test_that("MCP put over HTTP names repeated ids by their path below the scanned folder (E12)", {
+  skip_if_not_installed("ellmer")
+  skip_if_not_installed("jsonlite")
+  root <- file.path(tempdir(), "putior_mcp_repeated_ids")
+  dir.create(file.path(root, "sub"), recursive = TRUE, showWarnings = FALSE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"a", label:"A"', file.path(root, "one.R"))
+  writeLines(c("x <- 1", '# put id:"a", label:"Again"'), file.path(root, "sub", "two.R"))
+  .mcp_state$root <- normalizePath(root, winslash = "/")
+  on.exit(.mcp_state$root <- NULL, add = TRUE)
+
+  reply <- putior_mcp_tools()$put(path = ".")
+  expect_length(reply, 2)
+  expect_match(reply[[2]]@text, "\n    a: one.R line 1, sub/two.R line 2\n", fixed = TRUE)
+  # Neither the root nor its placeholder: the places start below the folder
+  expect_false(grepl("<root>", reply[[2]]@text, fixed = TRUE))
+  expect_false(grepl("putior_mcp_repeated_ids", reply[[2]]@text, fixed = TRUE))
+
+  # A scan of the sub-folder names its files from there
+  writeLines('# put id:"a", label:"Third"', file.path(root, "sub", "three.R"))
+  reply <- putior_mcp_tools()$put(path = "sub")
+  expect_match(reply[[2]]@text, "\n    a: three.R line 1, two.R line 2\n", fixed = TRUE)
+})
+
 test_that("the installed mcptools passes putior's check of its settings (#111)", {
   # Uses mcptools internals, so only off CRAN
   skip_on_cran()
