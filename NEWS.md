@@ -335,6 +335,14 @@ versions of 0.2.0, not putior 0.1.0.
   (#56)
 * Standardized `output` parameter across `put_diagram()`, `put_generate()`, and
   `putior_guide()` -- all now support "raw"
+* `put()`'s warning about repeated ids says where they are. For each id it
+  lists every annotation that uses it, by file and line, as in
+  `load_data: load.R line 2, old/load.R line 2`; a file is named by its
+  path below the scanned folder. 0.1.0 named only the ids. A long list is
+  shortened, so that the advice at the end of the warning stays in view (R
+  prints the first 1,000 bytes of a warning unless `warning.length` is
+  changed): of one id's places the first five are listed, of the ids as
+  many as fit into 900 bytes, and the others are counted
 
 ## Bug Fixes
 
