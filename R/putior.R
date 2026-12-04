@@ -140,7 +140,9 @@ put <- function(path,
   validate_path_arg(path, "put")
 
   # Handle both files and directories
+  scan_root <- NULL
   if (dir.exists(path)) {
+    scan_root <- path
     files <- list.files(
       path = path,
       pattern = pattern,
@@ -205,16 +207,24 @@ put <- function(path,
 
     # Check for duplicate IDs if validation is enabled
     if (validate && "id" %in% names(df)) {
-      duplicate_ids <- df$id[duplicated(df$id) & !is.na(df$id)]
+      duplicate_ids <- unique(df$id[duplicated(df$id) & !is.na(df$id)])
       if (length(duplicate_ids) > 0) {
-        putior_log("WARN", "Duplicate node IDs found: {paste(unique(duplicate_ids), collapse=', ')}")
+        putior_log("WARN", "Duplicate node IDs found: {paste(duplicate_ids, collapse=', ')}")
+        # Where each annotation starts. The rows of df are in the order of
+        # results, which carry the lines.
+        annotation_places <- paste(
+          relative_scan_paths(df$file_path, scan_root), "line",
+          vapply(results, function(annotation) {
+            attr(annotation, "source_line") %||% NA_integer_
+          }, integer(1))
+        )
         warning(
-          "Duplicate node IDs found: ", paste(unique(duplicate_ids), collapse = ", "), "\n",
-          "Each node must have a unique ID within the workflow.\n",
-          "Solutions:\n",
-          "- Use unique 'id' values in your PUT annotations\n",
-          "- Omit 'id' to have one generated automatically\n",
-          "Use include_line_numbers = TRUE to locate duplicates.",
+          format_duplicate_id_warning(
+            duplicate_ids,
+            lapply(duplicate_ids, function(duplicate_id) {
+              annotation_places[!is.na(df$id) & df$id == duplicate_id]
+            })
+          ),
           call. = FALSE
         )
       }
@@ -226,6 +236,118 @@ put <- function(path,
     putior_log("INFO", "Scan complete: no PUT annotations found in {length(files)} file(s)")
     as_putior_workflow(empty_result_df(include_line_numbers))
   }
+}
+
+#' Name scanned files by their path below the scanned folder
+#'
+#' put()'s warning about repeated ids names files this way: two files with
+#' the same name in different folders can be told apart, and the path to the
+#' scanned folder, which the caller gave, is not repeated.
+#'
+#' @param file_paths File paths as \code{list.files(scan_root, full.names =
+#'   TRUE)} returns them: the folder as given (a leading tilde expanded), a
+#'   separator unless the folder ends in one, then the path below the folder
+#' @param scan_root The scanned folder as given to put(), or NULL when a
+#'   single file was scanned
+#' @param windows Read a backslash as a separator too, as Windows does
+#' @return For each file its path below \code{scan_root}, with "/" between
+#'   its parts; its base name when there is no scanned folder or the file is
+#'   not below it
+#' @noRd
+relative_scan_paths <- function(file_paths, scan_root = NULL,
+                                windows = .Platform$OS.type == "windows") {
+  separator <- if (windows) "[/\\\\]" else "/"
+  shown_paths <- sub(paste0("^.*", separator), "", file_paths)
+  if (is.null(scan_root)) {
+    return(shown_paths)
+  }
+
+  root <- sub(paste0(separator, "+$"), "", path.expand(scan_root))
+  below_root <- substring(file_paths, nchar(root) + 1L)
+  relative_paths <- sub(paste0("^", separator, "+"), "", below_root)
+  if (windows) {
+    relative_paths <- gsub("\\", "/", relative_paths, fixed = TRUE)
+  }
+  is_below_root <- startsWith(file_paths, root) &
+    grepl(paste0("^", separator), below_root) & nzchar(relative_paths)
+  shown_paths[is_below_root] <- relative_paths[is_below_root]
+  shown_paths
+}
+
+# The size put()'s warning about repeated ids aims at, in bytes. R prints at
+# most getOption("warning.length") bytes of a warning (1000 unless changed),
+# and the MCP and ACP servers cut each warning at 1,000 characters
+# (.MAX_WARNING_CHARACTERS), so a longer message loses its end: the advice.
+.DUPLICATE_ID_WARNING_BYTES <- 900L
+
+# The places listed for one repeated id; the others are counted
+.DUPLICATE_ID_MAX_PLACES <- 5L
+
+#' Word put()'s warning about repeated ids
+#'
+#' The first line names the ids, one line for each id lists where it is used,
+#' and the advice follows. To stay within \code{.DUPLICATE_ID_WARNING_BYTES},
+#' the ids that do not fit are counted on the first line instead of listed,
+#' and so are an id's places beyond \code{.DUPLICATE_ID_MAX_PLACES}. The first
+#' id is always listed, with at least two of its places, so one very long id
+#' or path still makes the message longer than that.
+#'
+#' @param duplicate_ids The repeated ids, each once
+#' @param places_by_id For each id, in the same order, where it is used (each
+#'   place as "<file> line <n>")
+#' @return The warning message (one string)
+#' @noRd
+format_duplicate_id_warning <- function(duplicate_ids, places_by_id) {
+  place_line <- function(id_index, max_places = .DUPLICATE_ID_MAX_PLACES) {
+    places <- places_by_id[[id_index]]
+    shown_places <- utils::head(places, max_places)
+    hidden_count <- length(places) - length(shown_places)
+    paste0(
+      "  ", duplicate_ids[id_index], ": ", paste(shown_places, collapse = ", "),
+      if (hidden_count > 0) {
+        paste0(", and ", hidden_count, if (hidden_count == 1L) " more place" else " more places")
+      }
+    )
+  }
+  # The message for the first ids, as many as there are place lines
+  build_message <- function(place_lines) {
+    hidden_count <- length(duplicate_ids) - length(place_lines)
+    paste(c(
+      paste0(
+        "Duplicate node IDs found: ",
+        paste(duplicate_ids[seq_along(place_lines)], collapse = ", "),
+        if (hidden_count > 0) paste0(", and ", hidden_count, " more")
+      ),
+      place_lines,
+      "Each node must have a unique ID within the workflow.",
+      "Solutions:",
+      "- Use unique 'id' values in your PUT annotations",
+      "- Omit 'id' to have one generated automatically"
+    ), collapse = "\n")
+  }
+  fits <- function(place_lines) {
+    nchar(build_message(place_lines), type = "bytes") <= .DUPLICATE_ID_WARNING_BYTES
+  }
+
+  place_lines <- vapply(seq_along(duplicate_ids), place_line, character(1))
+  if (fits(place_lines)) {
+    return(build_message(place_lines))
+  }
+
+  # Each further id makes the message longer, so the first that does not fit
+  # ends the list
+  shown_count <- 1L
+  while (shown_count < length(duplicate_ids) && fits(place_lines[seq_len(shown_count + 1L)])) {
+    shown_count <- shown_count + 1L
+  }
+  place_lines <- place_lines[seq_len(shown_count)]
+
+  max_places <- .DUPLICATE_ID_MAX_PLACES
+  while (shown_count == 1L && max_places > 2L && !fits(place_lines)) {
+    max_places <- max_places - 1L
+    place_lines <- place_line(1L, max_places)
+  }
+  build_message(place_lines)
 }
 
 #' Collect a possibly multiline PUT annotation starting at a given line
@@ -561,6 +683,10 @@ process_single_file <- function(file, include_line_numbers, validate) {
           properties$file_name <- basename(file)
           properties$file_path <- file
           properties$file_type <- file_ext
+          # The line the annotation starts on, for put()'s warning about
+          # repeated ids. An attribute, so that it adds no column to the
+          # result and leaves a property called line_number alone.
+          attr(properties, "source_line") <- line_idx
 
           if (include_line_numbers) {
             properties$line_number <- line_idx
