@@ -185,6 +185,11 @@ versions of 0.2.0, not putior 0.1.0.
   - Now supports `output = "raw"` for programmatic access
 * Added `put_merge()` for combining manual and auto-detected annotations
   - Three merge strategies: "manual_priority", "supplement", "union"
+  - Like `put()`, it warns about issues in the manual annotations, such as an
+    unknown node type, a continued line that lost its comment prefix or a
+    repeated id; `validate = FALSE` turns these warnings off. The MCP
+    `put_merge` tool has the argument too, and the MCP `put_diagram` tool with
+    `source = "merge"` and the ACP merge operation report the warnings
 
 ### Colorblind-Safe Themes
 * Added 4 viridis family themes for accessibility:

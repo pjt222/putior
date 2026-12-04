@@ -510,6 +510,8 @@ workflow <- put_merge("./src/", merge_strategy = "supplement")
 workflow <- put_merge("./src/", merge_strategy = "union")
 ```
 
+`put_merge()` validates its manual annotations as `put()` does (`validate = TRUE`, also an argument of the MCP `put_merge` tool); auto-detected nodes are not validated.
+
 #### `get_detection_patterns()` - View/customize patterns
 ```r
 # Get all R patterns
