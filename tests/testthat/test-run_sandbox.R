@@ -700,6 +700,22 @@ test_that("sandbox scan gives no advice on file names when no file could be writ
   expect_identical(scan$notes[1], write_note)
   expect_match(scan$notes[2], "^put\\(\\) found no file to scan\\.")
   expect_identical(scan$warnings, character())
+
+  # A dot name that could not be written is not the note's example of one
+  dot_long_name <- paste0(".", long_name)
+  with_dot_unwritable <- paste0(
+    "# ===== File: ", dot_long_name, " =====\n# put id:\"a\"\n",
+    "# ===== File: notes.txt =====\n# put id:\"b\"\n"
+  )
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(with_dot_unwritable), tempfile("putior_sandbox_test_")
+  )
+  expect_length(scan$notes, 2)
+  expect_identical(
+    scan$notes[1], paste0("File ", dot_long_name, " could not be written and is left out.")
+  )
+  expect_match(scan$notes[2], "^put\\(\\) found no file to scan\\.")
+  expect_false(grepl("starts with a dot", scan$notes[2], fixed = TRUE))
 })
 
 test_that("sandbox scan keeps the warnings put() gave before it failed", {
