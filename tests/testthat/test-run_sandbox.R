@@ -660,6 +660,11 @@ test_that("sandbox lists warnings under a heading, with further lines indented",
       "- only line"
     )
   )
+  # A warning without a message still gets its item
+  expect_identical(
+    sandbox_env$format_scan_warnings(""),
+    c("Warnings from put() (1), with the editor's line numbers:", "- (no message)")
+  )
 })
 
 test_that("sandbox lists at most ten warnings and counts the others", {
