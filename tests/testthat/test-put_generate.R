@@ -565,3 +565,60 @@ test_that("annotation_property() picks quotes that put() can read (#91)", {
   )
 })
 
+# Validation warnings for the manual annotations (cheatsheet review, E11)
+test_that("put_merge() gives put()'s validation warnings for the manual annotations", {
+  merge_dir <- create_merge_validation_project("putior_merge_validate")
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+  scan_pattern <- "\\.R$"
+
+  # The fixture makes put() warn about a node type, a lost comment prefix and
+  # a repeated id, and gives put_auto() nothing to warn about
+  put_warnings <- raised_warnings(put(merge_dir, pattern = scan_pattern))
+  expect_length(put_warnings, 3)
+  expect_no_warning(put_auto(merge_dir, pattern = scan_pattern))
+
+  expect_identical(raised_warnings(put_merge(merge_dir, pattern = scan_pattern)), put_warnings)
+  # The default pattern reads the same files here
+  expect_identical(raised_warnings(put_merge(merge_dir)), put_warnings)
+  expect_identical(raised_warnings(put_merge(merge_dir, validate = TRUE)), put_warnings)
+  for (merge_strategy in c("manual_priority", "supplement", "union")) {
+    expect_identical(
+      raised_warnings(put_merge(merge_dir, merge_strategy = merge_strategy)),
+      put_warnings,
+      label = merge_strategy
+    )
+  }
+})
+
+test_that("put_merge(validate = FALSE) gives no validation warning and the same workflow", {
+  merge_dir <- create_merge_validation_project("putior_merge_no_validate")
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+
+  expect_no_warning(quiet_workflow <- put_merge(merge_dir, validate = FALSE))
+  expect_identical(suppressWarnings(put_merge(merge_dir)), quiet_workflow)
+  expect_setequal(basename(quiet_workflow$file_name), c("again.R", "clean.R", "load.R", "plain.R"))
+})
+
+test_that("put_merge() has put()'s validate argument, in put()'s place", {
+  expect_identical(formals(put_merge)$validate, formals(put)$validate)
+  expect_identical(
+    names(formals(put_merge)),
+    c("path", "pattern", "recursive", "merge_strategy", "include_line_numbers",
+      "validate", "exclude", "log_level")
+  )
+})
+
+test_that("put_merge() gives no warning for annotations without issues", {
+  merge_dir <- file.path(tempdir(), "putior_merge_clean")
+  unlink(merge_dir, recursive = TRUE)
+  dir.create(merge_dir)
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+  create_test_file(c(
+    '# put id:"load", label:"Load", output:"data.csv"',
+    'write.csv(read.csv("source.csv"), "data.csv")'
+  ), "load.R", merge_dir)
+  create_test_file('model <- readRDS("model.rds")', "plain.R", merge_dir)
+
+  expect_no_warning(merged <- put_merge(merge_dir))
+  expect_equal(nrow(merged), 2)
+})

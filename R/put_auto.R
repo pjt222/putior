@@ -344,6 +344,9 @@ put_generate <- function(path,
 #'   }
 #' @param include_line_numbers Logical. Should line numbers be included?
 #'   Default: FALSE
+#' @param validate Logical. Should the manual annotations be validated for
+#'   common issues, with the warnings that \code{\link{put}()} gives for
+#'   them? Auto-detected nodes are not validated. Default: TRUE
 #' @param exclude Character vector of regex patterns. Files whose full path
 #'   matches any pattern are excluded. Default: NULL (no exclusion).
 #' @param log_level Character string specifying log verbosity for this call.
@@ -376,6 +379,7 @@ put_merge <- function(path,
                       recursive = TRUE,
                       merge_strategy = "manual_priority",
                       include_line_numbers = FALSE,
+                      validate = TRUE,
                       exclude = NULL,
                       log_level = NULL) {
   # Default pattern covers languages with detection support
@@ -404,7 +408,7 @@ put_merge <- function(path,
     pattern = pattern,
     recursive = recursive,
     include_line_numbers = include_line_numbers,
-    validate = FALSE,
+    validate = validate,
     exclude = exclude
   )
 

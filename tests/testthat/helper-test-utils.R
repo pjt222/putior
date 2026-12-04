@@ -11,3 +11,47 @@ create_test_file <- function(content, filename, dir) {
   writeLines(content, filepath)
   return(filepath)
 }
+
+#' Run code and return the messages of the warnings it raises
+#'
+#' Unlike collect_warnings(), it drops none of them.
+#' @param code Code to run
+#' @return Character vector of warning messages, in the order raised
+raised_warnings <- function(code) {
+  warning_messages <- character()
+  withCallingHandlers(code, warning = function(warning_condition) {
+    warning_messages <<- c(warning_messages, conditionMessage(warning_condition))
+    invokeRestart("muffleWarning")
+  })
+  warning_messages
+}
+
+#' Create a project whose manual annotations make put() warn
+#'
+#' load.R has a node type put() does not know, clean.R a continued line
+#' without its comment prefix, and plain.R no annotation at all. With
+#' \code{with_duplicate_id}, again.R repeats load.R's id.
+#' @param dir_name Name of the folder to create in tempdir()
+#' @param with_duplicate_id Whether to add the file that repeats an id
+#' @return Path to the created folder
+create_merge_validation_project <- function(dir_name, with_duplicate_id = TRUE) {
+  project_dir <- file.path(tempdir(), dir_name)
+  unlink(project_dir, recursive = TRUE)
+  dir.create(project_dir)
+  create_test_file(c(
+    '# put id:"load", label:"Load", node_type:"oops", output:"data.csv"',
+    'data <- read.csv("source.csv")',
+    'write.csv(data, "data.csv")'
+  ), "load.R", project_dir)
+  create_test_file(c(
+    '# put id:"clean", label:"Clean", input:"data.csv", \\',
+    '  output:"clean.csv"',
+    'clean <- read.csv("data.csv")',
+    'write.csv(clean, "clean.csv")'
+  ), "clean.R", project_dir)
+  create_test_file('model <- readRDS("model.rds")', "plain.R", project_dir)
+  if (with_duplicate_id) {
+    create_test_file('# put id:"load", label:"Load again"', "again.R", project_dir)
+  }
+  project_dir
+}

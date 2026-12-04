@@ -741,6 +741,26 @@ test_that("ACP runs return R's warnings as a second part", {
   expect_length(putior:::format_acp_output("result")[[1]]$parts, 1)
 })
 
+test_that("an ACP merge run returns put()'s validation warnings as a second part (E11)", {
+  merge_dir <- create_merge_validation_project("putior_acp_merge_validate")
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+  restore_root <- set_acp_root(merge_dir)
+  on.exit(restore_root(), add = TRUE)
+  run_parts <- function(request) {
+    body <- list(input = list(list(role = "user", parts = list(list(
+      content = paste0(request, " '", merge_dir, "'"), content_type = "text/plain"
+    )))))
+    expect_no_warning(result <- putior:::acp_create_run_handler(body))
+    result$output[[1]]$parts
+  }
+  scan_parts <- run_parts("scan for annotations in")
+  expect_length(scan_parts, 2)
+  merge_parts <- run_parts("merge annotations in")
+  expect_length(merge_parts, 2)
+  expect_identical(merge_parts[[2]]$content, scan_parts[[2]]$content)
+  expect_match(merge_parts[[1]]$content, "Found 4 workflow node", fixed = TRUE)
+})
+
 test_that("sanitize_acp_path handles NULL, empty, and invalid input", {
   expect_equal(putior:::sanitize_acp_path(NULL), ".")
   expect_equal(putior:::sanitize_acp_path(""), ".")
