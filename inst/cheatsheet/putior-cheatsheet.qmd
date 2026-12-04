@@ -79,17 +79,19 @@ expect_default(put_diagram, "mermaid_config", "classic")
 expect_default(put_diagram, "click_protocol", "vscode")
 expect_default(put_generate, "style", "multiline")
 expect_default(put_merge, "merge_strategy", "manual_priority")
+expect_default(put_merge, "validate", TRUE)
 expect_default(put_diagram, "accessibility", TRUE)
 stopifnot(
   all(c("pattern", "recursive", "exclude", "validate", "log_level") %in% names(formals(put))),
   all(c("detect_inputs", "detect_outputs", "detect_dependencies") %in% names(formals(put_auto))),
   all(c("output", "style") %in% names(formals(put_generate))),
-  # The three take put()'s arguments except validate (the sheet says so)
+  # The three take put()'s arguments, and of them only put_merge() takes
+  # validate (the sheet says so)
   all(vapply(list(put_auto, put_generate, put_merge), function(scan_function) {
-    argument_names <- names(formals(scan_function))
-    all(c("pattern", "recursive", "exclude", "log_level") %in% argument_names) &&
-      !"validate" %in% argument_names
+    all(c("pattern", "recursive", "exclude", "log_level") %in% names(formals(scan_function)))
   }, logical(1))),
+  !"validate" %in% names(formals(put_auto)),
+  !"validate" %in% names(formals(put_generate)),
   all(c("direction", "theme", "palette", "show_artifacts", "show_files",
         "show_source_info", "source_info_style", "enable_clicks", "click_protocol",
         "title", "node_labels", "show_workflow_boundaries", "style_nodes", "output",
@@ -701,7 +703,7 @@ show_example_file("linear", "03_report.R")
 | `log_level`  | `"DEBUG"` shows what is read, file by file (needs logger)   |
 
 The three functions below take `pattern`, `recursive`, `exclude` and
-`log_level` too, but not `validate`.
+`log_level` too; only `put_merge()` takes `validate`.
 
 ### `put_auto(path)`: read the code
 
