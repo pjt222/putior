@@ -874,5 +874,8 @@ test_that("sandbox status line wraps, so that a long warning stays in view", {
   # Every string of the page, among them its style rules
   page_strings <- paste(unlist(app_env$ui, use.names = FALSE), collapse = "\n")
 
-  expect_match(page_strings, "#status \\{\\s*white-space: pre-wrap;")
+  expect_match(
+    page_strings,
+    "#status \\{\\s*white-space: pre-wrap;\\s*word-break: normal;\\s*overflow-wrap: anywhere;\\s*\\}"
+  )
 })
