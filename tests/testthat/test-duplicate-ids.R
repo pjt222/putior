@@ -264,6 +264,7 @@ test_that("relative_scan_paths() reads backslashes as separators on Windows only
   # Elsewhere a backslash is a character of the name
   expect_identical(relative_scan_paths("proj/odd\\name.R", "proj", windows = FALSE), "odd\\name.R")
   expect_identical(relative_scan_paths("proj\\/step.R", "proj\\", windows = FALSE), "step.R")
+  expect_identical(relative_scan_paths("some/odd\\name.R", NULL, windows = FALSE), "odd\\name.R")
 })
 
 test_that("relative_scan_paths() falls back to the base name", {
@@ -273,6 +274,8 @@ test_that("relative_scan_paths() falls back to the base name", {
     # A file that is not below the folder, or only shares its first letters
     expect_identical(relative_scan_paths("other/sub/step.R", "proj", windows), "step.R")
     expect_identical(relative_scan_paths("proj2/sub/step.R", "proj", windows), "step.R")
+    # A folder with another name of the same length
+    expect_identical(relative_scan_paths("else/sub/step.R", "proj", windows), "step.R")
   }
   expect_identical(relative_scan_paths("some\\where\\single.R", NULL, windows = TRUE), "single.R")
 })
