@@ -665,6 +665,32 @@ test_that("sandbox scan keeps the warnings put() gave before it failed", {
   expect_false(dir.exists(scan_dir))
 })
 
+test_that("sandbox scan does not list a warning about its scratch folder as put()'s", {
+  # How a folder is refused where a file is depends on the file system
+  skip_on_cran()
+  sandbox_env <- load_sandbox_scan()
+  # A file where the scratch folder should be: the folder cannot be made, and
+  # R warns about that before put() runs. The message is in the session's
+  # language, so the test does not read it.
+  blocked_path <- tempfile("putior_sandbox_test_")
+  file.create(blocked_path)
+  on.exit(unlink(blocked_path), add = TRUE)
+
+  outside_warnings <- character()
+  scan <- withCallingHandlers(
+    sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files("# put id:\"a\", label:\"A\"\n"), blocked_path
+    ),
+    warning = function(warning_condition) {
+      outside_warnings <<- c(outside_warnings, conditionMessage(warning_condition))
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  expect_length(outside_warnings, 1)
+  expect_false(any(outside_warnings %in% scan$warnings))
+})
+
 test_that("sandbox lists warnings under a heading, with further lines indented", {
   sandbox_env <- load_sandbox_definitions("format_scan_warnings")
 
