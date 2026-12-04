@@ -8,6 +8,11 @@ library(putior)
 has_shinyAce <- requireNamespace("shinyAce", quietly = TRUE)
 
 # Sample code for users to try
+sample_empty <- '# put label:"My Step"
+
+# Your code here
+'
+
 sample_r_code <- '# Example R script with PUT annotations
 # put label:"Load Data", node_type:"input", output:"data.csv"
 
@@ -76,6 +81,11 @@ rmarkdown::render("template.Rmd", output_file = "report.html")
 # repeats an earlier one (ignoring case, as Windows and macOS do), so that the
 # server writes both files and put(), which scans subfolders, finds both under
 # their own names. The "notes" attribute lists these cases for the status line.
+#
+# Each file also gets `first_line`, the line of the editor text that its
+# content starts on. The server writes that many lines minus one as blank
+# lines before the content, so that the line numbers in put()'s warnings are
+# the editor's and not the simulated file's.
 parse_code_to_files <- function(code) {
   code_lines <- strsplit(code, "\r\n|\r|\n")[[1]]
   marker_pattern <- "^[ \t]*#[ \t]*={3,}[ \t]*File:[ \t]*(.+?)(?:[ \t]*=+)?[ \t]*$"
@@ -91,7 +101,7 @@ parse_code_to_files <- function(code) {
 
   if (length(marker_rows) == 0) {
     # No file markers, treat as single file
-    return(list(list(name = "script.R", folder = "", content = code)))
+    return(list(list(name = "script.R", folder = "", content = code, first_line = 1L)))
   }
 
   notes <- character()
@@ -102,10 +112,13 @@ parse_code_to_files <- function(code) {
   last_rows <- c(marker_rows[-1] - 1, length(code_lines))
   files <- lapply(seq_along(marker_rows), function(file_index) {
     body_rows <- marker_rows[file_index] + seq_len(last_rows[file_index] - marker_rows[file_index])
+    # trimws() drops the leading lines that hold only spaces and tabs
+    content_rows <- body_rows[grepl("[^ \t]", code_lines[body_rows])]
     list(
       name = marker_names[marker_rows[file_index]],
       folder = "",
-      content = trimws(paste(code_lines[body_rows], collapse = "\n"))
+      content = trimws(paste(code_lines[body_rows], collapse = "\n")),
+      first_line = if (length(content_rows) > 0) content_rows[1] else marker_rows[file_index] + 1L
     )
   })
 
@@ -143,6 +156,109 @@ parse_code_to_files <- function(code) {
 
   attr(files, "notes") <- notes
   files
+}
+
+# Write the simulated files into a scratch folder, scan them with put() and
+# remove the folder again. A file that cannot be written (a name or path that
+# the file system rejects) is left out with a note, instead of emptying the
+# whole workflow.
+#
+# Returns the workflow (NULL when the scan failed), notes in the sandbox's own
+# words, and the warnings put() gave, as put() worded them. The warnings are
+# held back here, because the status line shows them: without that they would
+# only reach the R console that started the app. Those raised before an error
+# are kept.
+#
+# One warning becomes a note: when put() finds no file to scan, its warning
+# quotes the scratch folder and its whole file-name pattern. It is left out
+# without a note when no file could be written, because the notes on those
+# files already say why there is none.
+scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior_sandbox")) {
+  write_notes <- character()
+  scan_warnings <- character()
+  on.exit(unlink(sandbox_dir, recursive = TRUE), add = TRUE)
+
+  workflow <- tryCatch({
+    if (dir.exists(sandbox_dir)) {
+      unlink(sandbox_dir, recursive = TRUE)
+    }
+    dir.create(sandbox_dir)
+
+    # Write each file. Names are base names and folders are copy_<n>, so
+    # nothing is written outside sandbox_dir.
+    for (f in files) {
+      written <- tryCatch({
+        file_dir <- file.path(sandbox_dir, f$folder)
+        dir.create(file_dir, showWarnings = FALSE, recursive = TRUE)
+        writeLines(
+          c(rep("", f$first_line - 1L), f$content),
+          file.path(file_dir, basename(f$name))
+        )
+        TRUE
+      }, warning = function(w) FALSE, error = function(e) FALSE)
+      if (!written) {
+        write_notes <- c(write_notes, paste0(
+          "File ", f$name, " could not be written and is left out."
+        ))
+      }
+    }
+
+    # Around put() only: a warning from the steps above (a scratch folder
+    # that could not be replaced, say) is not one about the annotations
+    withCallingHandlers(
+      put(sandbox_dir),
+      warning = function(warning_condition) {
+        scan_warnings <<- c(scan_warnings, conditionMessage(warning_condition))
+        invokeRestart("muffleWarning")
+      }
+    )
+  }, error = function(e) {
+    NULL
+  })
+
+  found_no_file <- startsWith(scan_warnings, "No files matching pattern")
+  scan_notes <- write_notes
+  if (any(found_no_file) && length(write_notes) < length(files)) {
+    scan_notes <- c(scan_notes, paste0(
+      "put() found no file to scan. Name each file with a supported ",
+      "extension, as in script.R, query.sql or app.py ",
+      "(get_supported_extensions() lists them), or call it Dockerfile or ",
+      "Makefile."
+    ))
+  }
+
+  list(workflow = workflow, notes = scan_notes, warnings = scan_warnings[!found_no_file])
+}
+
+# The warnings as lines for the status line: a heading with their number,
+# then each warning as a list item with its further lines indented. At most
+# `max_shown` warnings are listed, and a last item counts the others.
+format_scan_warnings <- function(scan_warnings, max_shown = 10L) {
+  if (length(scan_warnings) == 0) {
+    return(character())
+  }
+  shown_warnings <- scan_warnings[seq_len(min(length(scan_warnings), max_shown))]
+  item_lines <- unlist(lapply(
+    strsplit(shown_warnings, "\n", fixed = TRUE),
+    function(warning_lines) {
+      if (length(warning_lines) == 0) {
+        return("- (no message)")
+      }
+      c(
+        paste0("- ", warning_lines[1]),
+        # paste0() on no lines would add one of two spaces
+        if (length(warning_lines) > 1) paste0("  ", warning_lines[-1])
+      )
+    }
+  ))
+  hidden_count <- length(scan_warnings) - length(shown_warnings)
+  c(
+    paste0(
+      "Warnings from put() (", length(scan_warnings), "), with the editor's line numbers:"
+    ),
+    item_lines,
+    if (hidden_count > 0) paste0("- ... and ", hidden_count, " more")
+  )
 }
 
 ui <- fluidPage(
@@ -187,6 +303,13 @@ ui <- fluidPage(
         color: #666;
         font-size: 12px;
         margin-top: 5px;
+      }
+      /* The status line wraps: a warning from put() can be one long line,
+         and without this its end is out of view */
+      #status {
+        white-space: pre-wrap;
+        word-break: normal;
+        overflow-wrap: anywhere;
       }
     ")),
     # Include Mermaid.js. Keep this pin and its integrity hash in sync with
@@ -495,7 +618,7 @@ server <- function(input, output, session) {
   # Template loader
   observeEvent(input$template, {
     code <- switch(input$template,
-      "empty" = "# put label:\"My Step\"\n\n# Your code here\n",
+      "empty" = sample_empty,
       "r_simple" = sample_r_code,
       "python" = sample_python_code,
       "multi" = sample_multi_file
@@ -514,52 +637,8 @@ server <- function(input, output, session) {
     parse_code_to_files(input$code)
   })
 
-  # Write the simulated files and scan them. A file that cannot be written
-  # (a name or path that the file system rejects) is left out with a note,
-  # instead of emptying the whole workflow.
-  workflow_result <- reactive({
-    files <- parsed_files()
-    write_notes <- character()
-
-    workflow <- tryCatch({
-
-      # Create temp directory with files
-      temp_dir <- tempdir()
-      sandbox_dir <- file.path(temp_dir, "putior_sandbox")
-      if (dir.exists(sandbox_dir)) {
-        unlink(sandbox_dir, recursive = TRUE)
-      }
-      dir.create(sandbox_dir)
-
-      # Write each file. Names are base names and folders are copy_<n>, so
-      # nothing is written outside sandbox_dir.
-      for (f in files) {
-        written <- tryCatch({
-          file_dir <- file.path(sandbox_dir, f$folder)
-          dir.create(file_dir, showWarnings = FALSE, recursive = TRUE)
-          writeLines(f$content, file.path(file_dir, basename(f$name)))
-          TRUE
-        }, warning = function(w) FALSE, error = function(e) FALSE)
-        if (!written) {
-          write_notes <- c(write_notes, paste0(
-            "File ", f$name, " could not be written and is left out."
-          ))
-        }
-      }
-
-      # Extract workflow
-      scanned_workflow <- put(sandbox_dir, validate = FALSE)
-
-      # Cleanup
-      unlink(sandbox_dir, recursive = TRUE)
-
-      scanned_workflow
-    }, error = function(e) {
-      NULL
-    })
-
-    list(workflow = workflow, notes = write_notes)
-  })
+  # Write the simulated files and scan them
+  workflow_result <- reactive(scan_sandbox_files(parsed_files()))
   workflow_data <- reactive(workflow_result()$workflow)
 
   # Generate mermaid code. Keep the error message, if there is one, so the
@@ -610,12 +689,13 @@ server <- function(input, output, session) {
         status <- paste0(status, ", but the diagram could not be drawn:\n", diagram_error)
       }
     }
-    # Repeated, renamed or unwritable file names (#53)
+    # Repeated, renamed or unwritable file names (#53), then what put() warned
+    # about, such as an annotation it could not read in full
     file_notes <- c(attr(parsed_files(), "notes"), workflow_result()$notes)
-    if (length(file_notes) > 0) {
-      status <- paste(c(status, file_notes), collapse = "\n")
-    }
-    status
+    paste(
+      c(status, file_notes, format_scan_warnings(workflow_result()$warnings)),
+      collapse = "\n"
+    )
   })
 
   # Mermaid code output

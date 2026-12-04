@@ -44,6 +44,17 @@ file_field <- function(files, field_name) {
   vapply(files, function(file_entry) file_entry[[field_name]], character(1))
 }
 
+# The definitions that scan sandbox text, with put() bound next to them: the
+# environment above sees only base R, and the app gets put() from
+# library(putior).
+load_sandbox_scan <- function(object_names = character()) {
+  sandbox_env <- load_sandbox_definitions(
+    c("parse_code_to_files", "scan_sandbox_files", object_names)
+  )
+  sandbox_env$put <- put
+  sandbox_env
+}
+
 test_that("sandbox parser is defined at the top level of app.R", {
   sandbox_env <- load_sandbox_definitions("parse_code_to_files")
   expect_true(is.function(sandbox_env$parse_code_to_files))
@@ -214,25 +225,22 @@ test_that("sandbox parser notes text before the first marker", {
 })
 
 test_that("default multi-file example yields all four workflow nodes", {
-  sandbox_env <- load_sandbox_definitions(
-    c("parse_code_to_files", "sample_multi_file")
-  )
+  sandbox_env <- load_sandbox_scan("sample_multi_file")
   files <- sandbox_env$parse_code_to_files(sandbox_env$sample_multi_file)
 
-  # Mirror the app's server: write the simulated files, then scan them.
+  # The function the app's server calls: it writes the simulated files and
+  # scans them
   sandbox_dir <- tempfile("putior_sandbox_test_")
-  dir.create(sandbox_dir)
-  on.exit(unlink(sandbox_dir, recursive = TRUE), add = TRUE)
-  for (file_entry in files) {
-    writeLines(file_entry$content, file.path(sandbox_dir, basename(file_entry$name)))
-  }
-  workflow <- put(sandbox_dir, validate = FALSE)
+  scan <- sandbox_env$scan_sandbox_files(files, sandbox_dir)
 
-  expect_equal(nrow(workflow), 4)
+  expect_equal(nrow(scan$workflow), 4)
   expect_setequal(
-    workflow$label,
+    scan$workflow$label,
     c("Fetch Data", "Clean Data", "Analyze", "Generate Report")
   )
+  expect_identical(scan$notes, character())
+  expect_identical(scan$warnings, character())
+  expect_false(dir.exists(sandbox_dir))
 })
 
 test_that("sandbox renders once on load and does not re-render while idle", {
@@ -369,4 +377,452 @@ test_that("sandbox leaves out a file it cannot write and keeps the others", {
     expect_match(output$status, "Found 1 workflow node(s)", fixed = TRUE)
     expect_match(output$status, "could not be written and is left out", fixed = TRUE)
   })
+})
+
+# Validation warnings in the status line (E10) --------------------------------
+
+# The app's objects, as sys.source() defines them, for shiny::testServer()
+load_sandbox_app <- function() {
+  app_file <- system.file("shiny", "putior-sandbox", "app.R", package = "putior")
+  app_env <- new.env()
+  sys.source(app_file, envir = app_env)
+  app_env
+}
+
+# Settings every server test sets, with the text to scan
+set_sandbox_inputs <- function(session, code) {
+  session$setInputs(
+    template = "multi", code = code,
+    direction = "TD", theme = "github", show_artifacts = FALSE,
+    show_files = FALSE, style_nodes = TRUE, show_boundaries = TRUE
+  )
+}
+
+# Two files; the annotation on line 8 of the text continues onto line 9, which
+# has lost its comment prefix
+broken_second_file <- paste0(
+  "# ===== File: one.R =====\n",
+  "# put id:\"a\", label:\"A\", output:\"x.csv\"\n",
+  "\n",
+  "# ===== File: two.R =====\n",
+  "\n",
+  "\n",
+  "# comment\n",
+  "# put id:\"b\", label:\"B\", \\\n",
+  "   input:\"x.csv\"\n"
+)
+
+test_that("sandbox parser records the editor line each file's content starts on", {
+  sandbox_env <- load_sandbox_definitions("parse_code_to_files")
+
+  single_file <- sandbox_env$parse_code_to_files("\n\n# put id:\"a\"\n")
+  expect_equal(single_file[[1]]$first_line, 1L)
+
+  code_lines <- c(
+    "ignored",
+    "# ===== File: one.R =====",
+    "x <- 1",
+    "# ===== File: two.R =====",
+    "",
+    "   ",
+    "\t",
+    "  y <- 2",
+    "z <- 3",
+    "# ===== File: empty.R =====",
+    "",
+    "# ===== File: feed.R =====",
+    "\f",
+    "w <- 4",
+    "# ===== File: last.R ====="
+  )
+  first_lines <- function(files) {
+    vapply(files, function(file_entry) as.integer(file_entry$first_line), integer(1))
+  }
+  files <- sandbox_env$parse_code_to_files(paste(code_lines, collapse = "\n"))
+
+  expect_equal(file_field(files, "name"), c("one.R", "two.R", "empty.R", "feed.R", "last.R"))
+  # two.R starts after an empty line, a line of spaces and a line with a tab.
+  # empty.R and last.R have no content. A form feed is content: trimws()
+  # keeps it.
+  expect_equal(first_lines(files), c(3L, 8L, 11L, 13L, 16L))
+
+  # Every line of a file's content is the line of the text that first_line
+  # counts to
+  for (file_entry in files[nzchar(file_field(files, "content"))]) {
+    content_lines <- strsplit(file_entry$content, "\n", fixed = TRUE)[[1]]
+    text_lines <- code_lines[file_entry$first_line + seq_along(content_lines) - 1L]
+    expect_equal(trimws(content_lines), trimws(text_lines))
+  }
+
+  # Other line endings count the same lines
+  for (line_ending in c("\r\n", "\r")) {
+    other_files <- sandbox_env$parse_code_to_files(paste(code_lines, collapse = line_ending))
+    expect_equal(first_lines(other_files), first_lines(files))
+  }
+})
+
+test_that("sandbox scan returns put()'s warnings with the editor's line numbers", {
+  sandbox_env <- load_sandbox_scan()
+  sandbox_dir <- tempfile("putior_sandbox_test_")
+
+  # No warning may pass the scan: it holds them back for the status line
+  expect_no_warning(
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files(broken_second_file), sandbox_dir
+    )
+  )
+
+  expect_equal(scan$workflow$id, c("a", "b"))
+  expect_identical(scan$notes, character())
+  expect_length(scan$warnings, 1)
+  expect_match(scan$warnings, "^Validation issues in two\\.R line 8:")
+  expect_match(scan$warnings, "at the end of line 8 ", fixed = TRUE)
+  expect_match(scan$warnings, " line 9 ", fixed = TRUE)
+  expect_false(dir.exists(sandbox_dir))
+})
+
+test_that("sandbox scan returns every warning, as put() worded it", {
+  sandbox_env <- load_sandbox_scan()
+  code <- paste0(
+    "# put id:\"a\", label:\"A\", input:data.csv\n",
+    "# put id:\"a\", label:\"B\", node_type:\"banana\"\n",
+    "# put this is not an annotation\n"
+  )
+  files <- sandbox_env$parse_code_to_files(code)
+  scan <- sandbox_env$scan_sandbox_files(files, tempfile("putior_sandbox_test_"))
+
+  # What put() says about the same file
+  plain_dir <- tempfile("putior_sandbox_plain_")
+  dir.create(plain_dir)
+  on.exit(unlink(plain_dir, recursive = TRUE), add = TRUE)
+  writeLines(code, file.path(plain_dir, "script.R"))
+  put_warnings <- character()
+  withCallingHandlers(
+    put(plain_dir),
+    warning = function(warning_condition) {
+      put_warnings <<- c(put_warnings, conditionMessage(warning_condition))
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  expect_equal(nrow(scan$workflow), 2)
+  expect_length(put_warnings, 4)
+  expect_identical(scan$warnings, put_warnings)
+  expect_match(scan$warnings[1], "Ignored `input:data.csv`", fixed = TRUE)
+  expect_match(scan$warnings[2], "^Validation issues in script\\.R line 2:")
+  expect_match(scan$warnings[3], "^Invalid PUT annotation syntax in script\\.R line 3:")
+  expect_match(scan$warnings[4], "^Duplicate node IDs found: a")
+})
+
+test_that("sandbox scan reads the same workflow as put() on the files as typed", {
+  sandbox_env <- load_sandbox_scan()
+  code <- paste0(
+    "# ===== File: one.R =====\n",
+    "\n",
+    "# put id:\"a\", label:\"A\", \\\n",
+    "#   output:\"x.csv\"\n",
+    "# ===== File: two.py =====\n",
+    "\n",
+    "\n",
+    "# put id:\"b\", label:\"B\", input:\"x.csv\"\n"
+  )
+  files <- sandbox_env$parse_code_to_files(code)
+  scan <- sandbox_env$scan_sandbox_files(files, tempfile("putior_sandbox_test_"))
+
+  # The same files without the blank lines that put the content on its
+  # editor line
+  plain_dir <- tempfile("putior_sandbox_plain_")
+  dir.create(plain_dir)
+  on.exit(unlink(plain_dir, recursive = TRUE), add = TRUE)
+  for (file_entry in files) {
+    writeLines(file_entry$content, file.path(plain_dir, file_entry$name))
+  }
+  plain_workflow <- put(plain_dir)
+
+  workflow_columns <- c("file_name", "id", "label", "input", "output")
+  expect_equal(nrow(scan$workflow), 2)
+  expect_equal(
+    as.data.frame(scan$workflow)[workflow_columns],
+    as.data.frame(plain_workflow)[workflow_columns]
+  )
+  expect_identical(scan$warnings, character())
+})
+
+test_that("sandbox scan gives no warning for the templates", {
+  sandbox_env <- load_sandbox_scan(
+    c("sample_empty", "sample_r_code", "sample_python_code", "sample_multi_file")
+  )
+  templates <- list(
+    list(code = sandbox_env$sample_empty, nodes = 1),
+    list(code = sandbox_env$sample_r_code, nodes = 1),
+    list(code = sandbox_env$sample_python_code, nodes = 1),
+    list(code = sandbox_env$sample_multi_file, nodes = 4)
+  )
+  for (template in templates) {
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files(template$code), tempfile("putior_sandbox_test_")
+    )
+    expect_equal(nrow(scan$workflow), template$nodes)
+    expect_identical(scan$notes, character())
+    expect_identical(scan$warnings, character())
+  }
+})
+
+test_that("sandbox scan keeps repeated file names apart", {
+  sandbox_env <- load_sandbox_scan()
+  code <- paste0(
+    "# ===== File: a.R =====\n# put id:\"one\", label:\"One\", node_type:\"banana\"\n",
+    "# ===== File: a.R =====\n# put id:\"two\", label:\"Two\", node_type:\"banana\"\n"
+  )
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(code), tempfile("putior_sandbox_test_")
+  )
+
+  expect_setequal(scan$workflow$id, c("one", "two"))
+  expect_length(scan$warnings, 2)
+  expect_match(scan$warnings[1], "^Validation issues in a\\.R line 2:")
+  expect_match(scan$warnings[2], "^Validation issues in a\\.R line 4:")
+})
+
+test_that("sandbox scan says in its own words that put() found no file", {
+  sandbox_env <- load_sandbox_scan()
+  no_file_note <- paste0(
+    "put() found no file to scan. Name each file with a supported extension, ",
+    "as in script.R, query.sql or app.py (get_supported_extensions() lists ",
+    "them), or call it Dockerfile or Makefile."
+  )
+
+  # put() scans none of these names. Its own warning quotes the scratch
+  # folder and the file-name pattern.
+  for (file_name in c("notes.txt", ".hidden.py")) {
+    code <- paste0("# ===== File: ", file_name, " =====\n# put id:\"a\", label:\"A\"\n")
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files(code), tempfile("putior_sandbox_test_")
+    )
+
+    expect_equal(nrow(scan$workflow), 0)
+    expect_identical(scan$notes, no_file_note)
+    expect_identical(scan$warnings, character())
+  }
+
+  # A name that put() scans gives neither the note nor a warning
+  for (file_name in c("a.R", "Dockerfile", "Makefile")) {
+    code <- paste0("# ===== File: ", file_name, " =====\n# put id:\"a\", label:\"A\"\n")
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files(code), tempfile("putior_sandbox_test_")
+    )
+
+    expect_equal(nrow(scan$workflow), 1)
+    expect_identical(scan$notes, character())
+    expect_identical(scan$warnings, character())
+  }
+})
+
+test_that("sandbox scan gives no advice on file names when no file could be written", {
+  # Whether a name is too long depends on the file system
+  skip_on_cran()
+  sandbox_env <- load_sandbox_scan()
+  long_name <- paste0(strrep("x", 300), ".R")
+  write_note <- paste0("File ", long_name, " could not be written and is left out.")
+
+  only_unwritable <- paste0("# ===== File: ", long_name, " =====\n# put id:\"a\", label:\"A\"\n")
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(only_unwritable), tempfile("putior_sandbox_test_")
+  )
+  expect_equal(nrow(scan$workflow), 0)
+  expect_identical(scan$notes, write_note)
+  expect_identical(scan$warnings, character())
+
+  # With a second file that was written but is not scanned, the advice
+  # applies to that file
+  with_unscanned <- paste0(only_unwritable, "# ===== File: notes.txt =====\n# put id:\"b\"\n")
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files(with_unscanned), tempfile("putior_sandbox_test_")
+  )
+  expect_equal(nrow(scan$workflow), 0)
+  expect_length(scan$notes, 2)
+  expect_identical(scan$notes[1], write_note)
+  expect_match(scan$notes[2], "^put\\(\\) found no file to scan\\.")
+  expect_identical(scan$warnings, character())
+})
+
+test_that("sandbox lists warnings under a heading, with further lines indented", {
+  sandbox_env <- load_sandbox_definitions("format_scan_warnings")
+
+  expect_identical(sandbox_env$format_scan_warnings(character()), character())
+  expect_identical(
+    sandbox_env$format_scan_warnings(c("first\nsecond line\n  third line", "only line")),
+    c(
+      "Warnings from put() (2), with the editor's line numbers:",
+      "- first",
+      "  second line",
+      "    third line",
+      "- only line"
+    )
+  )
+})
+
+test_that("sandbox lists at most ten warnings and counts the others", {
+  sandbox_env <- load_sandbox_definitions("format_scan_warnings")
+  numbered_warnings <- function(warning_count) paste("warning", seq_len(warning_count))
+
+  ten_lines <- sandbox_env$format_scan_warnings(numbered_warnings(10))
+  expect_identical(ten_lines, c(
+    "Warnings from put() (10), with the editor's line numbers:",
+    paste("- warning", 1:10)
+  ))
+
+  eleven_lines <- sandbox_env$format_scan_warnings(numbered_warnings(11))
+  expect_identical(eleven_lines, c(
+    "Warnings from put() (11), with the editor's line numbers:",
+    paste("- warning", 1:10),
+    "- ... and 1 more"
+  ))
+
+  many_lines <- sandbox_env$format_scan_warnings(numbered_warnings(25))
+  expect_identical(many_lines[c(1, 12)], c(
+    "Warnings from put() (25), with the editor's line numbers:",
+    "- ... and 15 more"
+  ))
+  expect_length(many_lines, 12)
+})
+
+test_that("sandbox status lists the count, the notes, then the warnings", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+  # The server finds put() through app_env first. This stand-in adds two
+  # warnings with known texts to the real scan.
+  app_env$put <- function(...) {
+    warning("stand-in warning one\nwith a second line", call. = FALSE)
+    warning("stand-in warning two", call. = FALSE)
+    putior::put(...)
+  }
+
+  shiny::testServer(app_env$server, {
+    set_sandbox_inputs(session, paste0(
+      "ignored text\n",
+      "# ===== File: a.R =====\n# put id:\"one\", label:\"One\", output:\"x.csv\"\n",
+      "# ===== File: b.R =====\n# put id:\"two\", label:\"Two\", input:\"x.csv\"\n"
+    ))
+
+    expect_equal(output$status, paste(
+      "Found 2 workflow node(s)",
+      "Text before the first file marker is ignored.",
+      "Warnings from put() (2), with the editor's line numbers:",
+      "- stand-in warning one",
+      "  with a second line",
+      "- stand-in warning two",
+      sep = "\n"
+    ))
+  })
+})
+
+test_that("sandbox status shows put()'s warnings and drops them once the text is fixed", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+
+  shiny::testServer(app_env$server, {
+    # The warnings go to the status line, not past the server
+    expect_no_warning(set_sandbox_inputs(session, broken_second_file))
+
+    expect_match(output$status, "^Found 2 workflow node\\(s\\)\n")
+    expect_match(
+      output$status,
+      "\nWarnings from put() (1), with the editor's line numbers:\n- Validation issues in two.R line 8:\n  The `",
+      fixed = TRUE
+    )
+    expect_match(output$status, " line 9 ", fixed = TRUE)
+
+    session$setInputs(code = sub("   input:", "#   input:", broken_second_file, fixed = TRUE))
+    expect_equal(output$status, "Found 2 workflow node(s)")
+  })
+})
+
+test_that("sandbox status shows the warning for text that is no annotation", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+
+  shiny::testServer(app_env$server, {
+    set_sandbox_inputs(session, "# put this is not an annotation")
+
+    expect_match(output$status, "^Found 0 workflow node\\(s\\)\n")
+    expect_match(output$status, "- Invalid PUT annotation syntax in script.R line 1:", fixed = TRUE)
+  })
+})
+
+test_that("sandbox status shows the duplicate id and the unreadable pair warnings", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+
+  shiny::testServer(app_env$server, {
+    set_sandbox_inputs(session, paste0(
+      "# put id:\"a\", label:\"A\", input:data.csv\n",
+      "# put id:\"a\", label:\"B\"\n"
+    ))
+
+    expect_match(output$status, "^Found 2 workflow node\\(s\\)\n")
+    expect_match(output$status, "Warnings from put() (2)", fixed = TRUE)
+    expect_match(output$status, "\n  Ignored `input:data.csv`", fixed = TRUE)
+    expect_match(output$status, "\n- Duplicate node IDs found: a\n", fixed = TRUE)
+  })
+})
+
+test_that("sandbox status says that put() found no file, without the scratch folder", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+
+  shiny::testServer(app_env$server, {
+    expect_no_warning(
+      set_sandbox_inputs(session, "# ===== File: notes.txt =====\n# put id:\"a\", label:\"A\"\n")
+    )
+
+    expect_equal(output$status, paste0(
+      "Found 0 workflow node(s)\n",
+      "put() found no file to scan. Name each file with a supported extension, ",
+      "as in script.R, query.sql or app.py (get_supported_extensions() lists ",
+      "them), or call it Dockerfile or Makefile."
+    ))
+  })
+})
+
+test_that("sandbox status has no warning for the templates", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+  templates <- list(
+    list(code = app_env$sample_empty, status = "Found 1 workflow node(s)"),
+    list(code = app_env$sample_r_code, status = "Found 1 workflow node(s)"),
+    list(code = app_env$sample_python_code, status = "Found 1 workflow node(s)"),
+    list(code = app_env$sample_multi_file, status = "Found 4 workflow node(s)")
+  )
+
+  for (template in templates) {
+    shiny::testServer(app_env$server, {
+      set_sandbox_inputs(session, template$code)
+
+      expect_equal(output$status, template$status)
+    })
+  }
+})
+
+test_that("sandbox status line wraps, so that a long warning stays in view", {
+  skip_on_cran()
+  skip_if_not_installed("shiny")
+
+  app_env <- load_sandbox_app()
+  # Every string of the page, among them its style rules
+  page_strings <- paste(unlist(app_env$ui, use.names = FALSE), collapse = "\n")
+
+  expect_match(page_strings, "#status \\{\\s*white-space: pre-wrap;")
 })
