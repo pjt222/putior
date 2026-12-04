@@ -71,7 +71,11 @@
 #'
 #' **Syntax rules:**
 #' \itemize{
-#'   \item End lines with backslash (\\) to continue
+#'   \item End lines with backslash (\\) to continue. A line without one
+#'     ends the annotation, and \code{put()} warns (with
+#'     \code{validate = TRUE}) when the next non-blank line has the comment
+#'     marker and starts with a property (key:"value"): that line is not
+#'     read as part of the annotation
 #'   \item Each continuation line must start with the appropriate comment marker;
 #'     a line without it ends the annotation, and \code{put()} warns (with
 #'     \code{validate = TRUE}). A blank line ends it too, with a warning only
@@ -366,8 +370,13 @@ format_duplicate_id_warning <- function(duplicate_ids, places_by_id) {
 #'   prefix that followed a continuation backslash and so ended the
 #'   annotation with something lost (\code{NA} otherwise, also for a blank
 #'   line that no property line follows); \code{lost_is_blank}, TRUE when
-#'   that line is blank; and \code{backslash_line}, the index of the last
-#'   line read that ends with a continuation backslash
+#'   that line is blank; \code{backslash_line}, the index of the last
+#'   line read that ends with a continuation backslash; and
+#'   \code{closing_line}, the index of the annotation's last line when that
+#'   line does not end with a continuation backslash (\code{NA} when the
+#'   annotation ended another way: at the next annotation, at a line without
+#'   the comment prefix, at a line that is not valid UTF-8, or at the end of
+#'   the file)
 #' @noRd
 collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
                                          comment_pattern, put_pattern,
@@ -376,10 +385,12 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
   lost_line <- NA_integer_
   lost_is_blank <- FALSE
   backslash_line <- start_idx
+  closing_line <- NA_integer_
 
   if (!grepl("\\\\\\s*$", full_content)) {
     return(list(content = full_content, lost_line = lost_line,
-                lost_is_blank = lost_is_blank, backslash_line = backslash_line))
+                lost_is_blank = lost_is_blank, backslash_line = backslash_line,
+                closing_line = start_idx))
   }
 
   putior_log("DEBUG", "Multiline annotation detected at line {start_idx} in {file_label}")
@@ -408,7 +419,7 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
       if (grepl(comment_pattern, continuation_line, useBytes = TRUE)) break
       lost_is_blank <- grepl("^\\s*$", continuation_line, useBytes = TRUE)
       if (!lost_is_blank ||
-          property_after_blank(lines, current_idx, escaped_prefix, put_pattern)) {
+          !is.na(next_property_line(lines, current_idx, escaped_prefix, put_pattern))) {
         lost_line <- current_idx
       }
       break
@@ -422,7 +433,10 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     # the annotation otherwise, as before (#91). Joined in, it would start a
     # comment that cuts every line after it.
     if (grepl("^\\s*(#|--|//|%)", continuation)) {
-      if (!grepl("\\\\\\s*$", continuation_line)) break
+      if (!grepl("\\\\\\s*$", continuation_line)) {
+        closing_line <- current_idx
+        break
+      }
       backslash_line <- current_idx
       next
     }
@@ -437,6 +451,7 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
 
     if (nchar(trimws(continuation)) > 0 || grepl("\\\\\\s*$", continuation_line)) {
       has_continuation <- grepl("\\\\\\s*$", continuation_line)
+      if (!has_continuation) closing_line <- current_idx
     }
     # An empty comment line without a backslash passes the continuation on,
     # so the backslash that reaches a lost line can be further up
@@ -447,38 +462,87 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
   # place, it made the last property unreadable (#91)
   list(content = sub("\\\\\\s*$", "", full_content), lost_line = lost_line,
        lost_is_blank = !is.na(lost_line) && lost_is_blank,
-       backslash_line = backslash_line)
+       backslash_line = backslash_line, closing_line = closing_line)
 }
 
-#' Does a property line follow a blank line?
+#' Find the property line that follows a line
 #'
 #' @param lines Character vector of all file lines
-#' @param blank_idx Index of a blank line that follows a continuation
-#'   backslash
+#' @param after_idx Index of the line to look after: a blank line that
+#'   follows a continuation backslash, or the last line of an annotation
 #' @param escaped_prefix Regex-escaped comment prefix
 #' @param put_pattern Regex matching a PUT annotation line
-#' @return TRUE when the next non-blank line, with or without the comment
-#'   prefix, starts with a key:"value" pair and does not start a new
-#'   annotation. The key is a word without spaces: a phrase before the
+#' @param prefix_required TRUE when only a line with the comment prefix
+#'   counts
+#' @return The index of the next non-blank line after \code{after_idx} when
+#'   that line, with or without the comment prefix, starts with a
+#'   key:"value" pair and does not start a new annotation; \code{NA}
+#'   otherwise. The key is a word without spaces: a phrase before the
 #'   colon, as in \code{# Next step: "clean"}, does not count, but a single
 #'   word followed by a colon and a quote, as in \code{# Note: "x"}, does.
 #' @noRd
-property_after_blank <- function(lines, blank_idx, escaped_prefix, put_pattern) {
+next_property_line <- function(lines, after_idx, escaped_prefix, put_pattern,
+                               prefix_required = FALSE) {
   # useBytes: sub() fails on a line that is not valid UTF-8 (a Latin-1
   # script), and the failure would drop every annotation in the file
-  next_idx <- blank_idx + 1L
+  next_idx <- as.integer(after_idx) + 1L
   while (next_idx <= length(lines) &&
          grepl("^\\s*$", lines[next_idx], useBytes = TRUE)) {
     next_idx <- next_idx + 1L
   }
   if (next_idx > length(lines) ||
       grepl(put_pattern, lines[next_idx], useBytes = TRUE)) {
-    return(FALSE)
+    return(NA_integer_)
   }
-  candidate <- sub(sprintf("^\\s*%s", escaped_prefix), "", lines[next_idx],
-                   useBytes = TRUE)
-  grepl("^\\s*,?\\s*[^\\s,:\"']+\\s*:\\s*[\"']", candidate, perl = TRUE,
-        useBytes = TRUE)
+  prefix_pattern <- sprintf("^\\s*%s", escaped_prefix)
+  if (prefix_required &&
+      !grepl(prefix_pattern, lines[next_idx], useBytes = TRUE)) {
+    return(NA_integer_)
+  }
+  candidate <- sub(prefix_pattern, "", lines[next_idx], useBytes = TRUE)
+  is_property <- grepl("^\\s*,?\\s*[^\\s,:\"']+\\s*:\\s*[\"']", candidate,
+                       perl = TRUE, useBytes = TRUE)
+  if (is_property) next_idx else NA_integer_
+}
+
+#' Describe a property line that follows a finished annotation
+#'
+#' An annotation ends at the first of its lines without a continuation
+#' backslash. When the next non-blank line has the comment prefix and starts
+#' with a key:"value" pair, the backslash was probably forgotten: that line
+#' and the lines after it are not read. A comment that is shaped like a
+#' property gets the same issue, because the two cannot be told apart.
+#'
+#' @param lines Character vector of all file lines
+#' @param closing_line Index of the annotation's last line when it does not
+#'   end with a continuation backslash, or \code{NA}
+#' @param escaped_prefix Regex-escaped comment prefix
+#' @param put_pattern Regex matching a PUT annotation line
+#' @param comment_prefix The file's comment prefix, as written (e.g. "#")
+#' @return A validation issue (one string), or \code{character()} when no
+#'   property line follows
+#' @noRd
+missing_backslash_issue <- function(lines, closing_line, escaped_prefix,
+                                    put_pattern, comment_prefix) {
+  if (is.na(closing_line)) {
+    return(character())
+  }
+  property_line <- next_property_line(lines, closing_line, escaped_prefix,
+                                      put_pattern, prefix_required = TRUE)
+  if (is.na(property_line)) {
+    return(character())
+  }
+  blank_count <- property_line - closing_line - 1L
+  paste0(
+    "Line ", closing_line, " does not end with `\\`, so the annotation ends ",
+    "there, but line ", property_line, " starts with `", comment_prefix,
+    "` and a property (key:\"value\"): line ", property_line, " and the ",
+    "lines after it are not read as part of the annotation. End line ",
+    closing_line, " with `\\`",
+    if (blank_count == 1L) " and remove the blank line between them",
+    if (blank_count > 1L) " and remove the blank lines between them",
+    " if line ", property_line, " belongs to the annotation."
+  )
 }
 
 #' Describe a continued line that lost its comment prefix
@@ -658,7 +722,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
 
         # Block-originated annotations: skip backslash continuation,
         # parse the single line directly
-        lost_issue <- character()
+        continuation_issue <- character()
         if (line_idx %in% block_index_set) {
           full_content <- line_content
         } else {
@@ -667,9 +731,17 @@ process_single_file <- function(file, include_line_numbers, validate) {
             basename(file)
           )
           full_content <- collected$content
-          lost_issue <- lost_continuation_issue(
-            collected$lost_line, collected$backslash_line, comment_prefix,
-            lost_is_blank = collected$lost_is_blank
+          # At most one of the two: the first is about an annotation that
+          # ended after a backslash, the second about one that ended without
+          continuation_issue <- c(
+            lost_continuation_issue(
+              collected$lost_line, collected$backslash_line, comment_prefix,
+              lost_is_blank = collected$lost_is_blank
+            ),
+            missing_backslash_issue(
+              lines, collected$closing_line, escaped_prefix, put_pattern,
+              comment_prefix
+            )
           )
         }
 
@@ -707,7 +779,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
                 )
               },
               validate_annotation(properties, full_content),
-              lost_issue
+              continuation_issue
             )
             if (length(validation_issues) > 0) {
               warning(
@@ -724,7 +796,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
             "Invalid PUT annotation syntax in ", basename(file), " line ", line_idx, ":\n",
             "  ", full_content, "\n",
             "Expected format: # put id:\"node_id\", label:\"Description\"\n",
-            if (length(lost_issue) > 0) paste0(lost_issue, "\n"),
+            if (length(continuation_issue) > 0) paste0(continuation_issue, "\n"),
             "See putior_help(\"annotation\") for syntax details.",
             call. = FALSE
           )
