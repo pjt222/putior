@@ -481,6 +481,24 @@ test_that("sandbox scan returns put()'s warnings with the editor's line numbers"
   expect_false(dir.exists(sandbox_dir))
 })
 
+test_that("sandbox scan numbers lines as the editor does for CRLF and CR text", {
+  sandbox_env <- load_sandbox_scan()
+  # Without a marker the text is written as typed, line endings included. The
+  # annotation on line 3 continues onto line 4, which has lost its prefix.
+  text_lines <- c("# one", "# two", "# put id:\"a\", \\", "label:\"A\"")
+
+  for (line_ending in c("\n", "\r\n", "\r")) {
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files(paste(text_lines, collapse = line_ending)),
+      tempfile("putior_sandbox_test_")
+    )
+
+    expect_equal(nrow(scan$workflow), 1)
+    expect_length(scan$warnings, 1)
+    expect_match(scan$warnings, "^Validation issues in script\\.R line 3:")
+  }
+})
+
 test_that("sandbox scan returns every warning, as put() worded it", {
   sandbox_env <- load_sandbox_scan()
   code <- paste0(
