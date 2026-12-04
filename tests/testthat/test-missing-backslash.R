@@ -375,3 +375,17 @@ test_that("a property line that is not valid UTF-8 does not break the missing-ba
   expect_match(missing_warnings, "latin1.R line 1:\nLine 1 does not end with `\\`", fixed = TRUE)
   expect_match(missing_warnings, "but line 2 starts with `#` and a property", fixed = TRUE)
 })
+
+test_that("the missing-backslash warning shows the comment prefix as written, not as the pattern escapes it", {
+  # No registered prefix (#, --, //, %) has a character that the pattern
+  # escapes, so a scan cannot tell the two apart; "*" has one
+  issue <- missing_backslash_issue(
+    lines = c('* put id:"a", label:"A"', '*   output:"a.csv"'),
+    closing_line = 1L,
+    escaped_prefix = "\\*",
+    put_pattern = "^\\s*\\*\\s*put(\\||\\s+|:)",
+    comment_prefix = "*"
+  )
+  expect_length(issue, 1)
+  expect_match(issue, "but line 2 starts with `*` and a property", fixed = TRUE)
+})
