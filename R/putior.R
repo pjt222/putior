@@ -268,8 +268,7 @@ relative_scan_paths <- function(file_paths, scan_root = NULL,
   if (windows) {
     relative_paths <- gsub("\\", "/", relative_paths, fixed = TRUE)
   }
-  is_below_root <- startsWith(file_paths, root) &
-    grepl(paste0("^", separator), below_root) & nzchar(relative_paths)
+  is_below_root <- startsWith(file_paths, root) & grepl(paste0("^", separator), below_root)
   shown_paths[is_below_root] <- relative_paths[is_below_root]
   shown_paths
 }
@@ -330,10 +329,6 @@ format_duplicate_id_warning <- function(duplicate_ids, places_by_id) {
   }
 
   place_lines <- vapply(seq_along(duplicate_ids), place_line, character(1))
-  if (fits(place_lines)) {
-    return(build_message(place_lines))
-  }
-
   # Each further id makes the message longer, so the first that does not fit
   # ends the list
   shown_count <- 1L
@@ -342,6 +337,7 @@ format_duplicate_id_warning <- function(duplicate_ids, places_by_id) {
   }
   place_lines <- place_lines[seq_len(shown_count)]
 
+  # The first id alone can be too long: then fewer of its places are listed
   max_places <- .DUPLICATE_ID_MAX_PLACES
   while (shown_count == 1L && max_places > 2L && !fits(place_lines)) {
     max_places <- max_places - 1L
