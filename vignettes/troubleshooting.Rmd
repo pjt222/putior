@@ -349,6 +349,11 @@ Solutions:
     input:"data.csv"
 ```
 
+In the first case the annotation ends at its first line, because that line
+has no `\`, and the line after it is not read. In the third it ends before
+the line without `#`. With `validate = TRUE` (the default), `put()` warns in
+both cases and names the lines.
+
 **Solution**: Use proper multiline syntax.
 
 ```r
