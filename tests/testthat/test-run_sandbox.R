@@ -646,6 +646,25 @@ test_that("sandbox scan gives no advice on file names when no file could be writ
   expect_identical(scan$warnings, character())
 })
 
+test_that("sandbox scan keeps the warnings put() gave before it failed", {
+  sandbox_env <- load_sandbox_scan()
+  sandbox_env$put <- function(...) {
+    warning("stand-in warning before the failure", call. = FALSE)
+    stop("stand-in scan failure")
+  }
+  scan_dir <- tempfile("putior_sandbox_test_")
+
+  expect_no_warning(
+    scan <- sandbox_env$scan_sandbox_files(
+      sandbox_env$parse_code_to_files("# put id:\"a\", label:\"A\"\n"), scan_dir
+    )
+  )
+  expect_null(scan$workflow)
+  expect_identical(scan$notes, character())
+  expect_identical(scan$warnings, "stand-in warning before the failure")
+  expect_false(dir.exists(scan_dir))
+})
+
 test_that("sandbox lists warnings under a heading, with further lines indented", {
   sandbox_env <- load_sandbox_definitions("format_scan_warnings")
 
