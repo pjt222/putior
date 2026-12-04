@@ -221,6 +221,27 @@ test_that("put() compares ids exactly and prints them as written", {
   )
 })
 
+test_that("a file that cannot be read does not shift the places of the files after it", {
+  scan_dir <- make_scan_dir("putior_duplicate_ids_unreadable")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c("x <- 1", annotation_line("a")), file.path(scan_dir, "a.R"))
+  # A folder with a file's name: put() lists it when it does not scan
+  # sub-folders, and reading it fails
+  dir.create(file.path(scan_dir, "b.R"))
+  writeLines(c(annotation_line("z"), "y <- 2", "", annotation_line("a")), file.path(scan_dir, "c.R"))
+
+  # R's own warnings about the folder differ between platforms
+  put_warnings <- collect_put_warnings(put(scan_dir, recursive = FALSE))
+  skip_if_not(any(startsWith(put_warnings, "Errors processing files:\nError processing b.R")),
+              "reading a folder as a file gave no error")
+  duplicate_warning <- put_warnings[startsWith(put_warnings, "Duplicate node IDs found")]
+  expect_identical(duplicate_warning, paste(c(
+    "Duplicate node IDs found: a",
+    "  a: a.R line 2, c.R line 4",
+    duplicate_id_advice
+  ), collapse = "\n"))
+})
+
 # relative_scan_paths() --------------------------------------------------------
 
 test_that("relative_scan_paths() gives the path below the scanned folder", {
