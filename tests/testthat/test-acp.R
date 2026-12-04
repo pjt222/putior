@@ -761,6 +761,28 @@ test_that("an ACP merge run returns put()'s validation warnings as a second part
   expect_match(merge_parts[[1]]$content, "Found 4 workflow node", fixed = TRUE)
 })
 
+test_that("an ACP run names repeated ids by their path below the scanned folder (E12)", {
+  root <- file.path(tempdir(), "putior_acp_repeated_ids")
+  unlink(root, recursive = TRUE)
+  dir.create(file.path(root, "sub"), recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"a", label:"A"', file.path(root, "one.R"))
+  writeLines(c("x <- 1", '# put id:"a", label:"Again"'), file.path(root, "sub", "two.R"))
+  restore_root <- set_acp_root(normalizePath(root, winslash = "/"))
+  on.exit(restore_root(), add = TRUE)
+  body <- list(input = list(list(role = "user", parts = list(list(
+    content = "scan './' for annotations", content_type = "text/plain"
+  )))))
+  parts <- putior:::acp_create_run_handler(body)$output[[1]]$parts
+  expect_length(parts, 2)
+  expect_match(parts[[2]]$content, "^putior warnings \\(1\\), not part of the result above:\n- Duplicate node IDs found: a\n")
+  # The further lines of a warning are indented by two spaces in the list
+  expect_match(parts[[2]]$content, "\n    a: one.R line 1, sub/two.R line 2\n", fixed = TRUE)
+  # Neither the root nor its placeholder: the places start below the folder
+  expect_false(grepl("<root>", parts[[2]]$content, fixed = TRUE))
+  expect_false(grepl("putior_acp_repeated_ids", parts[[2]]$content, fixed = TRUE))
+})
+
 test_that("sanitize_acp_path handles NULL, empty, and invalid input", {
   expect_equal(putior:::sanitize_acp_path(NULL), ".")
   expect_equal(putior:::sanitize_acp_path(""), ".")
