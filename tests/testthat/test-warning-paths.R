@@ -153,7 +153,7 @@ test_that("labels follow the files that are left after exclude", {
   writeLines(banana_line("in_r"), file.path(scan_dir, "R", "utils.R"))
   writeLines(c("", banana_line("in_tests")), file.path(scan_dir, "tests", "utils.R"))
 
-  scan_warnings <- collect_scan_warnings(put(scan_dir, exclude = "aaa"))
+  scan_warnings <- collect_scan_warnings(put(scan_dir, exclude = "/aaa/"))
   expect_identical(sub("\n.*", "", scan_warnings), c(
     "Validation issues in R/utils.R line 1:",
     "Validation issues in tests/utils.R line 2:"
@@ -225,8 +225,19 @@ test_that("put_generate(insert = TRUE) names the files it changes by their path 
   writeLines(c('# put id:"done", label:"Done"', 'y <- read.csv("other.csv")'),
              file.path(scan_dir, "sub", "done.R"))
   writeLines('x <- read.csv("data.csv")', file.path(scan_dir, "sub", "new.R"))
+  # A file that cannot be read sorts first and gives no annotation, so a
+  # label taken by the count of annotated files would be one place off
+  writeLines('z <- read.csv("lost.csv")', file.path(scan_dir, "sub", "aaa_broken.R"))
+  real_resolve <- resolve_language_from_file
+  local_mocked_bindings(resolve_language_from_file = function(file_path) {
+    if (basename(file_path) == "aaa_broken.R") stop("cannot read it", call. = FALSE)
+    real_resolve(file_path)
+  })
 
-  insert_messages <- collect_scan_messages(put_generate(scan_dir, output = "raw", insert = TRUE))
+  insert_warnings <- collect_scan_warnings(
+    insert_messages <- collect_scan_messages(put_generate(scan_dir, output = "raw", insert = TRUE))
+  )
+  expect_identical(insert_warnings, "Error processing sub/aaa_broken.R: cannot read it")
   expect_identical(insert_messages, c(
     "Skipping sub/done.R - already has PUT annotation\n",
     "Inserted annotation into: sub/new.R\n"
@@ -260,3 +271,22 @@ test_that("the log names a file by its path below the folder too", {
     expect_true(any(grepl(log_text, logged, fixed = TRUE)), label = log_text)
   }
 })
+
+test_that("put_auto() gives each file that cannot be read its own label", {
+  scan_dir <- make_paths_dir("putior_paths_auto_two", c("a", "b"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines('x <- read.csv("one.csv")', file.path(scan_dir, "a", "broken.R"))
+  writeLines('x <- read.csv("two.csv")', file.path(scan_dir, "b", "broken.R"))
+  real_resolve <- resolve_language_from_file
+  local_mocked_bindings(resolve_language_from_file = function(file_path) {
+    if (basename(file_path) == "broken.R") stop("cannot read it", call. = FALSE)
+    real_resolve(file_path)
+  })
+  # Neither gives a result, so a label taken by the count of results would
+  # name a/broken.R twice
+  expect_identical(collect_scan_warnings(put_auto(scan_dir)), c(
+    "Error processing a/broken.R: cannot read it",
+    "Error processing b/broken.R: cannot read it"
+  ))
+})
+
