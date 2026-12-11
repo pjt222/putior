@@ -394,3 +394,16 @@ test_that("the missing-backslash warning shows the comment prefix as written, no
   expect_length(issue, 1)
   expect_match(issue, "but line 2 starts with `*` and a property", fixed = TRUE)
 })
+
+test_that("line numbers in the continuation warnings are written in full", {
+  filler <- rep("x <- 1", 99998)
+  # The annotation closes at line 100000, which R would print as 1e+05 if
+  # it were not a whole number
+  closed <- scan_lines(c(filler, '# put id:"a", \\', '#   label:"L"', '#   output:"o.csv"'))
+  expect_length(closed$warnings, 1)
+  expect_match(closed$warnings, "Line 100000 does not end with", fixed = TRUE)
+
+  lost <- scan_lines(c(filler, '# put id:"a", \\', '    label:"L"'))
+  expect_length(lost$warnings, 1)
+  expect_match(lost$warnings, "but line 100000 does not start with `#`", fixed = TRUE)
+})

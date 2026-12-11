@@ -399,7 +399,7 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
 
   while (has_continuation && current_idx < length(lines)) {
     full_content <- sub("\\\\\\s*$", " ", full_content)
-    current_idx <- current_idx + 1
+    current_idx <- current_idx + 1L
 
     if (current_idx > length(lines)) break
     if (grepl(put_pattern, lines[current_idx])) break
