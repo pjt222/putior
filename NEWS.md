@@ -353,7 +353,9 @@ versions of 0.2.0, not putior 0.1.0.
   folder, as the warning about repeated ids does, so that `R/utils.R` and
   `tests/utils.R` can be told apart now that `recursive = TRUE` is the
   default. 0.1.0 named the file by its base name. A file in the scanned
-  folder itself, and a single scanned file, keep their base name
+  folder itself, and a single scanned file, keep their base name, and so
+  does a file whose path is not valid in the session's encoding (such as
+  a folder named in Latin-1 on a UTF-8 system)
 
 ## Bug Fixes
 
@@ -486,6 +488,14 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* `put_auto()` and `put_generate()` name a file as `put()` does, by its
+  path below the scanned folder: in `put_auto()`'s warning
+  `Error processing <file>` (which `put_generate()` gives too) and in
+  `put_generate(insert = TRUE)`'s messages `Skipping <file> - already has
+  PUT annotation` and `Inserted annotation into: <file>` and its warning
+  `Failed to insert annotation into <file>`. They named it by its base
+  name, so a file that `put_merge()` could not read showed up under two
+  names in one call.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
