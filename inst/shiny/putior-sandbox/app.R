@@ -241,8 +241,8 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
 
   # put() and R name a file by the path put() was given, so a warning can
   # show the scratch folder (when a file stands where the folder should be,
-  # say). It is shown as <sandbox>, as the MCP and ACP servers show their
-  # root as <root>.
+  # say). That spelling of it is shown as <sandbox>, much as the MCP and ACP
+  # servers show their root as <root>; they also replace other spellings.
   redacted_warnings <- gsub(sandbox_dir, "<sandbox>", scan_warnings[!found_no_file], fixed = TRUE)
   list(workflow = workflow, notes = scan_notes, warnings = redacted_warnings)
 }
