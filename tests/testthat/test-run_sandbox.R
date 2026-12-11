@@ -602,6 +602,23 @@ test_that("sandbox scan keeps repeated file names apart", {
   expect_match(scan$warnings[2], "^Validation issues in a\\.R line 4:")
 })
 
+test_that("sandbox scan names repeated ids by the editor's lines and the copy folder (E12)", {
+  sandbox_env <- load_sandbox_scan()
+  sandbox_dir <- tempfile("putior_sandbox_test_")
+  code <- paste0(
+    "# ===== File: a.R =====\n# put id:\"one\", label:\"One\"\n",
+    "# ===== File: a.R =====\nx <- 1\n# put id:\"one\", label:\"Again\"\n"
+  )
+  scan <- sandbox_env$scan_sandbox_files(sandbox_env$parse_code_to_files(code), sandbox_dir)
+
+  expect_length(scan$warnings, 1)
+  # Lines 2 and 5 of the editor text; the later a.R is kept as copy_2/a.R
+  expect_match(scan$warnings, "^Duplicate node IDs found: one\n  one: a\\.R line 2, copy_2/a\\.R line 5\n")
+  # The places start below the scratch folder, so there is nothing to replace
+  expect_false(grepl("<sandbox>", scan$warnings, fixed = TRUE))
+  expect_false(grepl(basename(sandbox_dir), scan$warnings, fixed = TRUE))
+})
+
 test_that("sandbox scan says in its own words that put() found no file", {
   sandbox_env <- load_sandbox_scan()
   no_file_note <- paste0(
