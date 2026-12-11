@@ -359,14 +359,21 @@ path below the scanned folder, as in `import/file2.R line 2`.
 # put id:"step1", label:"Process",
 #     input:"data.csv", output:"results.csv"
 
-# WRONG - Backslash not at end of line
-# put id:"step1", label:"Process", \
+# WRONG - Backslash not at end of line (a comment follows it)
+# put id:"step1", label:"Process", \  # wrapped
 #     input:"data.csv"
 
 # WRONG - Missing comment prefix on continuation
 # put id:"step1", label:"Process", \
     input:"data.csv"
 ```
+
+In the first two cases the annotation ends at its first line, because
+that line does not end with `\`, and the line after it is not read. In
+the third it ends before the line without `#`. With `validate = TRUE`
+(the default),
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns in all
+three cases and names the lines.
 
 **Solution**: Use proper multiline syntax.
 

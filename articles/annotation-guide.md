@@ -199,7 +199,14 @@ SELECT * FROM raw_customers;
 
 **Rules for multiline annotations:**
 
-1.  End each line (except the last) with a backslash `\`
+1.  End each line (except the last) with a backslash `\`. A line without
+    one (other than an empty comment line) ends the annotation: when the
+    next non-blank line has the comment prefix and starts with a
+    property (`key:"value"`),
+    [`put()`](https://pjt222.github.io/putior/reference/put.md) warns
+    (with `validate = TRUE`, the default) and does not read that line as
+    part of the annotation. A comment that is shaped like a property
+    gets the warning too
 2.  Start continuation lines with the same comment prefix. A line
     without it ends the annotation:
     [`put()`](https://pjt222.github.io/putior/reference/put.md) warns
@@ -232,6 +239,8 @@ SELECT * FROM raw_customers;
 >
 > - **Backslash**: Only whitespace may follow it; a comment goes before
 >   it
+> - **Missing backslash**: A line without `\` ends the annotation; the
+>   property lines after it are not read
 > - **Missing prefix**: Each continuation line needs the comment prefix
 >   (`#`, `--`, `//`)
 > - **Fallback**: If multiline fails, use a single long line -

@@ -184,7 +184,11 @@ Start every continued line with the comment prefix. A line without it
 ends the annotation, and
 [`put()`](https://pjt222.github.io/putior/reference/put.md) warns (with
 `validate = TRUE`); so does a blank line before a line that starts with
-a property (`key:"value"`), with or without the prefix.
+a property (`key:"value"`), with or without the prefix. End every line
+but the last with `\`: a line without one (other than an empty comment
+line) ends the annotation, and
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns when
+the next non-blank line has the prefix and starts with a property.
 
 #### Block Comment Annotations
 

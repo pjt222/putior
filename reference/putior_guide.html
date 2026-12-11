@@ -330,7 +330,7 @@ which provides 6 skills for the complete putior workflow.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> #     output:"combined.rds"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ```</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line before a line that starts with a property (`key:"value"`), with or without the prefix.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line before a line that starts with a property (`key:"value"`), with or without the prefix. End every line but the last with `\`: a line without one (other than an empty comment line) ends the annotation, and `put()` warns when the next non-blank line has the prefix and starts with a property.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### Block Comment Annotations</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

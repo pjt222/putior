@@ -431,8 +431,13 @@ about each property it cannot read.</p>
 <span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">//    output:"response.json"</span></span></code></pre></div>
 <p><strong>Rules for multiline annotations:</strong></p>
 <ol style="list-style-type: decimal">
-<li>End each line (except the last) with a backslash <code>\</code>
-</li>
+<li>End each line (except the last) with a backslash <code>\</code>. A
+line without one (other than an empty comment line) ends the annotation:
+when the next non-blank line has the comment prefix and starts with a
+property (<code>key:"value"</code>), <code><a href="../reference/put.html">put()</a></code> warns (with
+<code>validate = TRUE</code>, the default) and does not read that line
+as part of the annotation. A comment that is shaped like a property gets
+the warning too</li>
 <li>Start continuation lines with the same comment prefix. A line
 without it ends the annotation: <code><a href="../reference/put.html">put()</a></code> warns (with
 <code>validate = TRUE</code>, the default), and does not read that line
@@ -463,6 +468,9 @@ too, with a warning when the next non-blank line starts with a property
 <li>
 <strong>Backslash</strong>: Only whitespace may follow it; a comment
 goes before it</li>
+<li>
+<strong>Missing backslash</strong>: A line without <code>\</code>
+ends the annotation; the property lines after it are not read</li>
 <li>
 <strong>Missing prefix</strong>: Each continuation line needs the
 comment prefix (<code>#</code>, <code>--</code>, <code>//</code>)</li>

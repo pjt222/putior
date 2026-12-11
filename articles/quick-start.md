@@ -107,13 +107,13 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    e767f010_c28e_4310_911c_ab8ffe4795c2["Extract"]
-    f9422ef2_68af_47ce_9e62_f2ecf6528c55["Transform"]
-    node_02e8f5b9_c96a_48b9_b6a8_89f73985c72a["Load"]
+    node_071df23d_bdfa_43ea_a2e2_b027ee787006["Extract"]
+    node_3de70684_3a3c_4ab1_b0dd_6976d6c612c4["Transform"]
+    node_207a2c8f_a916_4909_a01b_f4525f7edec6["Load"]
 
     %% Connections
-    e767f010_c28e_4310_911c_ab8ffe4795c2 --> f9422ef2_68af_47ce_9e62_f2ecf6528c55
-    f9422ef2_68af_47ce_9e62_f2ecf6528c55 --> node_02e8f5b9_c96a_48b9_b6a8_89f73985c72a
+    node_071df23d_bdfa_43ea_a2e2_b027ee787006 --> node_3de70684_3a3c_4ab1_b0dd_6976d6c612c4
+    node_3de70684_3a3c_4ab1_b0dd_6976d6c612c4 --> node_207a2c8f_a916_4909_a01b_f4525f7edec6
 ```
 
 ------------------------------------------------------------------------

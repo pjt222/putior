@@ -116,7 +116,11 @@ comment prefix is determined automatically by file extension.
 
 **Syntax rules:**
 
-- End lines with backslash (\\ to continue
+- End lines with backslash (\\ to continue. A line without one (other
+  than an empty comment line) ends the annotation, and `put()` warns
+  (with `validate = TRUE`) when the next non-blank line has the comment
+  marker and starts with a property (key:"value"): that line is not read
+  as part of the annotation
 
 - Each continuation line must start with the appropriate comment marker;
   a line without it ends the annotation, and `put()` warns (with

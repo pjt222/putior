@@ -130,7 +130,7 @@ putior_guide()
 #> #     output:"combined.rds"
 #> ```
 #> 
-#> Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line before a line that starts with a property (`key:"value"`), with or without the prefix.
+#> Start every continued line with the comment prefix. A line without it ends the annotation, and `put()` warns (with `validate = TRUE`); so does a blank line before a line that starts with a property (`key:"value"`), with or without the prefix. End every line but the last with `\`: a line without one (other than an empty comment line) ends the annotation, and `put()` warns when the next non-blank line has the prefix and starts with a property.
 #> 
 #> ### Block Comment Annotations
 #> 

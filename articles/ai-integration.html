@@ -532,7 +532,10 @@ warns about each property it cannot read.</p>
 ends the annotation, and <code><a href="../reference/put.html">put()</a></code> warns (with
 <code>validate = TRUE</code>); so does a blank line before a line that
 starts with a property (<code>key:"value"</code>), with or without the
-prefix.</p>
+prefix. End every line but the last with <code>\</code>: a line without
+one (other than an empty comment line) ends the annotation, and
+<code><a href="../reference/put.html">put()</a></code> warns when the next non-blank line has the prefix and
+starts with a property.</p>
 </div>
 <div class="section level4">
 <h4 id="block-comment-annotations">Block Comment Annotations<a class="anchor" aria-label="anchor" href="#block-comment-annotations"></a>

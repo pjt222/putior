@@ -562,13 +562,18 @@ correctly.</p>
 <span><span class="co"># put id:"step1", label:"Process",</span></span>
 <span><span class="co">#     input:"data.csv", output:"results.csv"</span></span>
 <span></span>
-<span><span class="co"># WRONG - Backslash not at end of line</span></span>
-<span><span class="co"># put id:"step1", label:"Process", \</span></span>
+<span><span class="co"># WRONG - Backslash not at end of line (a comment follows it)</span></span>
+<span><span class="co"># put id:"step1", label:"Process", \  # wrapped</span></span>
 <span><span class="co">#     input:"data.csv"</span></span>
 <span></span>
 <span><span class="co"># WRONG - Missing comment prefix on continuation</span></span>
 <span><span class="co"># put id:"step1", label:"Process", \</span></span>
 <span>    <span class="va">input</span><span class="op">:</span><span class="st">"data.csv"</span></span></code></pre></div>
+<p>In the first two cases the annotation ends at its first line, because
+that line does not end with <code>\</code>, and the line after it is not
+read. In the third it ends before the line without <code>#</code>. With
+<code>validate = TRUE</code> (the default), <code><a href="../reference/put.html">put()</a></code> warns in
+all three cases and names the lines.</p>
 <p><strong>Solution</strong>: Use proper multiline syntax.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># CORRECT - Backslash at end, comment prefix on each line</span></span>
