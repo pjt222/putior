@@ -13,6 +13,7 @@ put_merge(
   recursive = TRUE,
   merge_strategy = "manual_priority",
   include_line_numbers = FALSE,
+  validate = TRUE,
   exclude = NULL,
   log_level = NULL
 )
@@ -46,6 +47,13 @@ put_merge(
 - include_line_numbers:
 
   Logical. Should line numbers be included? Default: FALSE
+
+- validate:
+
+  Logical. Should the manual annotations be validated for common issues,
+  with the warnings that
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) gives for
+  them? Auto-detected nodes are not validated. Default: TRUE
 
 - exclude:
 

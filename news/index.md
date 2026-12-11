@@ -245,6 +245,13 @@ versions of 0.2.0, not putior 0.1.0.
   [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
   for combining manual and auto-detected annotations
   - Three merge strategies: “manual_priority”, “supplement”, “union”
+  - Like [`put()`](https://pjt222.github.io/putior/reference/put.md), it
+    warns about issues in the manual annotations, such as an unknown
+    node type, a continued line that lost its comment prefix or a
+    repeated id; `validate = FALSE` turns these warnings off. The MCP
+    `put_merge` tool has the argument too, and the MCP `put_diagram`
+    tool with `source = "merge"` and the ACP merge operation report the
+    warnings
 
 #### Colorblind-Safe Themes
 
@@ -675,6 +682,11 @@ development version.
   `merge_strategy = "supplement"` or `"union"` no longer takes the
   inputs and outputs detected in the other file.
   ([\#74](https://github.com/pjt222/putior/issues/74))
+- [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)’s
+  new `validate` argument comes after `include_line_numbers`, as in
+  [`put()`](https://pjt222.github.io/putior/reference/put.md), so
+  `exclude` moves from sixth to seventh place: a call that passed
+  `exclude` by position now has to name it.
 - With `source_info_style = "subgraph"`, subgraph ids are now
   `file_<name>` and never equal a node id. Before, a file `load.R` with
   a node `id:"load"` failed to render (“would create a cycle”) on

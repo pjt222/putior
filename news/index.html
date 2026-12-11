@@ -262,6 +262,7 @@
 </ul></li>
 <li>Added <code><a href="../reference/put_merge.html">put_merge()</a></code> for combining manual and auto-detected annotations
 <ul><li>Three merge strategies: “manual_priority”, “supplement”, “union”</li>
+<li>Like <code><a href="../reference/put.html">put()</a></code>, it warns about issues in the manual annotations, such as an unknown node type, a continued line that lost its comment prefix or a repeated id; <code>validate = FALSE</code> turns these warnings off. The MCP <code>put_merge</code> tool has the argument too, and the MCP <code>put_diagram</code> tool with <code>source = "merge"</code> and the ACP merge operation report the warnings</li>
 </ul></li>
 </ul></div>
 <div class="section level4">
@@ -403,6 +404,8 @@
 <li>Fixed single-line block comment annotations (<code>/* put ... */</code>) silently losing their last property, which could drop an output and its edge. (<a href="https://github.com/pjt222/putior/issues/72" class="external-link">#72</a>)</li>
 <li>
 <code><a href="../reference/put_merge.html">put_merge()</a></code> no longer merges a manual annotation and an auto-detected file into one node when their ids meet: auto-detected rows get a suffix when their id (also in its Mermaid form, where <code>1</code> is <code>node_1</code>) is already used, so an unannotated <code>node_1.R</code> next to an annotation with the fallback id <code>node_1</code> stays separate. It also matches manual and auto-detected rows by file path, so an annotated <code>x/load.R</code> no longer hides an unannotated <code>y/load.R</code>, and with <code>merge_strategy = "supplement"</code> or <code>"union"</code> no longer takes the inputs and outputs detected in the other file. (<a href="https://github.com/pjt222/putior/issues/74" class="external-link">#74</a>)</li>
+<li>
+<code><a href="../reference/put_merge.html">put_merge()</a></code>’s new <code>validate</code> argument comes after <code>include_line_numbers</code>, as in <code><a href="../reference/put.html">put()</a></code>, so <code>exclude</code> moves from sixth to seventh place: a call that passed <code>exclude</code> by position now has to name it.</li>
 <li>With <code>source_info_style = "subgraph"</code>, subgraph ids are now <code>file_&lt;name&gt;</code> and never equal a node id. Before, a file <code>load.R</code> with a node <code>id:"load"</code> failed to render (“would create a cycle”) on Mermaid 11, and on Mermaid 12, which GitHub uses, the node silently disappeared. Files with the same name in different folders now get one subgraph each instead of sharing one, and the subgraph label then includes as much of the folder path as it takes to tell them apart (<code>x/load.R</code>, <code>a/x/load.R</code>). (<a href="https://github.com/pjt222/putior/issues/45" class="external-link">#45</a>, <a href="https://github.com/pjt222/putior/issues/46" class="external-link">#46</a>)</li>
 <li>Fixed ACP <code><a href="../reference/put_generate.html">put_generate()</a></code> called with invalid <code>output = "raw"</code> (now supported)</li>
 <li>Fixed MCP theme enum missing viridis family themes</li>

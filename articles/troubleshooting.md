@@ -1037,6 +1037,9 @@ print(workflow$priority)  # "high"
 # Suppress all validation warnings
 workflow <- put("./src/", validate = FALSE)
 
+# put_merge() takes the same argument
+workflow <- put_merge("./src/", validate = FALSE)
+
 # Or suppress specific warnings with suppressWarnings()
 workflow <- suppressWarnings(put("./src/"))
 ```

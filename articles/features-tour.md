@@ -222,6 +222,11 @@ workflow <- put_merge("./src/", merge_strategy = "supplement")
 workflow <- put_merge("./src/", merge_strategy = "union")
 ```
 
+Like [`put()`](https://pjt222.github.io/putior/reference/put.md),
+[`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
+warns about issues in the manual annotations it reads;
+`validate = FALSE` turns these warnings off.
+
 **When to Use Each Strategy:**
 
 | Strategy          | Use Case                                             |

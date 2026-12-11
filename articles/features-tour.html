@@ -508,6 +508,9 @@ docs</a>)</em></p>
 <span></span>
 <span><span class="co"># Combine all I/O from both sources</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put_merge.html">put_merge</a></span><span class="op">(</span><span class="st">"./src/"</span>, merge_strategy <span class="op">=</span> <span class="st">"union"</span><span class="op">)</span></span></code></pre></div>
+<p>Like <code><a href="../reference/put.html">put()</a></code>, <code><a href="../reference/put_merge.html">put_merge()</a></code> warns about issues
+in the manual annotations it reads; <code>validate = FALSE</code> turns
+these warnings off.</p>
 <p><strong>When to Use Each Strategy:</strong></p>
 <table class="table">
 <colgroup>

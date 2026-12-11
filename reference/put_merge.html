@@ -210,6 +210,7 @@ allowing flexible strategies for handling conflicts and supplementing informatio
 <span>  recursive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  merge_strategy <span class="op">=</span> <span class="st">"manual_priority"</span>,</span>
 <span>  include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -242,6 +243,12 @@ Default: TRUE</p></dd>
 <dt id="arg-include-line-numbers">include_line_numbers<a class="anchor" aria-label="anchor" href="#arg-include-line-numbers"></a></dt>
 <dd><p>Logical. Should line numbers be included?
 Default: FALSE</p></dd>
+
+
+<dt id="arg-validate">validate<a class="anchor" aria-label="anchor" href="#arg-validate"></a></dt>
+<dd><p>Logical. Should the manual annotations be validated for
+common issues, with the warnings that <code><a href="put.html">put()</a></code> gives for
+them? Auto-detected nodes are not validated. Default: TRUE</p></dd>
 
 
 <dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>

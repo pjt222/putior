@@ -966,6 +966,8 @@ configurable merge strategies.</p>
 <span>  pattern <span class="op">=</span> <span class="st">"\\.(R|r|py|sql|sh|jl)$"</span>,</span>
 <span>  recursive <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  merge_strategy <span class="op">=</span> <span class="st">"manual_priority"</span>,</span>
+<span>  include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -1007,6 +1009,18 @@ configurable merge strategies.</p>
 <td>character</td>
 <td><code>"manual_priority"</code></td>
 <td>Merge strategy (see below)</td>
+</tr>
+<tr class="odd">
+<td><code>include_line_numbers</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>Include line numbers in output</td>
+</tr>
+<tr class="even">
+<td><code>validate</code></td>
+<td>logical</td>
+<td><code>TRUE</code></td>
+<td>Show validation warnings for the manual annotations</td>
 </tr>
 <tr class="odd">
 <td><code>exclude</code></td>
