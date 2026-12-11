@@ -84,7 +84,9 @@ put_auto <- function(path,
   validate_path_arg(path, "put_auto")
 
   # Handle both files and directories
+  scan_root <- NULL
   if (dir.exists(path)) {
+    scan_root <- path
     files <- list.files(
       path = path,
       pattern = pattern,
@@ -114,14 +116,17 @@ put_auto <- function(path,
   # Process each file
   results <- list()
 
-  for (file in files) {
-    putior_log("DEBUG", "Auto-detecting workflow elements in: {basename(file)}")
+  # Warnings name a file by its path below the scanned folder, as put()'s do
+  file_labels <- relative_scan_paths(files, scan_root)
+  for (file_index in seq_along(files)) {
+    putior_log("DEBUG", "Auto-detecting workflow elements in: {file_labels[file_index]}")
     file_result <- detect_workflow_elements(
-      file,
+      files[file_index],
       detect_inputs = detect_inputs,
       detect_outputs = detect_outputs,
       detect_dependencies = detect_dependencies,
-      include_line_numbers = include_line_numbers
+      include_line_numbers = include_line_numbers,
+      file_label = file_labels[file_index]
     )
 
     if (!is.null(file_result)) {
@@ -244,7 +249,9 @@ put_generate <- function(path,
   }
 
   # Handle both files and directories
+  scan_root <- NULL
   if (dir.exists(path)) {
+    scan_root <- path
     files <- list.files(
       path = path,
       pattern = pattern,
@@ -271,7 +278,12 @@ put_generate <- function(path,
   # Detect each file once. Number only the files that give an annotation,
   # as put_auto() does, so both suggest the same ids, and keep the ids
   # distinct in their Mermaid form too (a--b and a_b would merge there)
-  elements_by_file <- lapply(files, detect_workflow_elements, include_line_numbers = FALSE)
+  # Warnings and messages name a file by its path below the scanned folder
+  file_labels <- relative_scan_paths(files, scan_root)
+  elements_by_file <- lapply(seq_along(files), function(file_index) {
+    detect_workflow_elements(files[file_index], include_line_numbers = FALSE,
+                             file_label = file_labels[file_index])
+  })
   has_elements <- !vapply(elements_by_file, is.null, logical(1))
   node_ids <- rep(NA_character_, length(files))
   node_ids[has_elements] <- make_unique_ids(
@@ -292,7 +304,7 @@ put_generate <- function(path,
       annotated_files <- c(annotated_files, file)
 
       if (insert) {
-        insert_annotation_into_file(file, annotation)
+        insert_annotation_into_file(file, annotation, file_label = file_labels[file_index])
       }
     }
   }
@@ -449,13 +461,16 @@ put_merge <- function(path,
 #' @param detect_outputs Whether to detect outputs
 #' @param detect_dependencies Whether to detect dependencies
 #' @param include_line_numbers Whether to include line numbers
+#' @param file_label How the warning and the log name the file: put_auto()
+#'   and put_generate() give its path below the scanned folder
 #' @return Named list with workflow elements
 #' @keywords internal
 detect_workflow_elements <- function(file,
                                      detect_inputs = TRUE,
                                      detect_outputs = TRUE,
                                      detect_dependencies = TRUE,
-                                     include_line_numbers = FALSE) {
+                                     include_line_numbers = FALSE,
+                                     file_label = basename(file)) {
   tryCatch({
     # Read file content
     lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
@@ -467,11 +482,11 @@ detect_workflow_elements <- function(file,
     language <- resolved$language
 
     if (is.null(language)) {
-      putior_log("DEBUG", "Unsupported file extension '{file_ext}' for {basename(file)}")
+      putior_log("DEBUG", "Unsupported file extension '{file_ext}' for {file_label}")
       return(NULL)
     }
 
-    putior_log("DEBUG", "Detected language '{language}' for {basename(file)}")
+    putior_log("DEBUG", "Detected language '{language}' for {file_label}")
 
     # Get detection patterns
     patterns <- get_detection_patterns(language)
@@ -488,7 +503,7 @@ detect_workflow_elements <- function(file,
       inputs <- input_result$files
       input_lines <- input_result$lines
       if (length(inputs) > 0) {
-        putior_log("DEBUG", "Detected {length(inputs)} input(s) in {basename(file)}: {paste(inputs, collapse=', ')}")
+        putior_log("DEBUG", "Detected {length(inputs)} input(s) in {file_label}: {paste(inputs, collapse=', ')}")
       }
     }
 
@@ -497,7 +512,7 @@ detect_workflow_elements <- function(file,
       outputs <- output_result$files
       output_lines <- output_result$lines
       if (length(outputs) > 0) {
-        putior_log("DEBUG", "Detected {length(outputs)} output(s) in {basename(file)}: {paste(outputs, collapse=', ')}")
+        putior_log("DEBUG", "Detected {length(outputs)} output(s) in {file_label}: {paste(outputs, collapse=', ')}")
       }
     }
 
@@ -505,7 +520,7 @@ detect_workflow_elements <- function(file,
       dep_result <- detect_files_from_patterns(content, lines, patterns$dependency)
       dependencies <- dep_result$files
       if (length(dependencies) > 0) {
-        putior_log("DEBUG", "Detected {length(dependencies)} dependency(ies) in {basename(file)}")
+        putior_log("DEBUG", "Detected {length(dependencies)} dependency(ies) in {file_label}")
       }
     }
 
@@ -537,7 +552,7 @@ detect_workflow_elements <- function(file,
     return(result)
 
   }, error = function(e) {
-    warning("Error processing ", basename(file), ": ", e$message, call. = FALSE)
+    warning("Error processing ", file_label, ": ", e$message, call. = FALSE)
     return(NULL)
   })
 }
@@ -753,8 +768,10 @@ annotation_property <- function(key, value, file_name) {
 #' Insert annotation at top of file
 #' @param file Path to source file
 #' @param annotation Annotation text to insert
+#' @param file_label How the messages and the warning name the file:
+#'   put_generate() gives its path below the scanned folder
 #' @keywords internal
-insert_annotation_into_file <- function(file, annotation) {
+insert_annotation_into_file <- function(file, annotation, file_label = basename(file)) {
   tryCatch({
     # Read existing content
     content <- readLines(file, warn = FALSE, encoding = "UTF-8")
@@ -769,7 +786,7 @@ insert_annotation_into_file <- function(file, annotation) {
     has_put <- any(grepl(put_pattern, content, ignore.case = FALSE))
 
     if (has_put) {
-      message("Skipping ", basename(file), " - already has PUT annotation")
+      message("Skipping ", file_label, " - already has PUT annotation")
       return(invisible(NULL))
     }
 
@@ -800,10 +817,10 @@ insert_annotation_into_file <- function(file, annotation) {
 
     # Write back
     writeLines(new_content, file)
-    message("Inserted annotation into: ", basename(file))
+    message("Inserted annotation into: ", file_label)
 
   }, error = function(e) {
-    warning("Failed to insert annotation into ", basename(file), ": ", e$message, call. = FALSE)
+    warning("Failed to insert annotation into ", file_label, ": ", e$message, call. = FALSE)
   })
 }
 

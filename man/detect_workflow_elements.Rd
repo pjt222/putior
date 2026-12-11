@@ -9,7 +9,8 @@ detect_workflow_elements(
   detect_inputs = TRUE,
   detect_outputs = TRUE,
   detect_dependencies = TRUE,
-  include_line_numbers = FALSE
+  include_line_numbers = FALSE,
+  file_label = basename(file)
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ detect_workflow_elements(
 \item{detect_dependencies}{Whether to detect dependencies}
 
 \item{include_line_numbers}{Whether to include line numbers}
+
+\item{file_label}{How the warning and the log name the file: put_auto()
+and put_generate() give its path below the scanned folder}
 }
 \value{
 Named list with workflow elements

@@ -153,3 +153,82 @@ test_that("labels follow the files that are left after exclude", {
     "Validation issues in tests/utils.R line 2:"
   ))
 })
+
+# put_auto() and put_generate() name files the same way
+
+# Every message (message()) that `code` raises, in order
+collect_scan_messages <- function(code) {
+  messages <- character()
+  withCallingHandlers(
+    code,
+    message = function(message_condition) {
+      messages <<- c(messages, conditionMessage(message_condition))
+      invokeRestart("muffleMessage")
+    }
+  )
+  messages
+}
+
+test_that("detect_workflow_elements() names a file by the label it is given", {
+  missing_file <- file.path(tempdir(), "putior_paths_missing", "gone.R")
+  read_warnings <- collect_scan_warnings(
+    detect_workflow_elements(missing_file, file_label = "sub/gone.R")
+  )
+  expect_true(any(startsWith(read_warnings, "Error processing sub/gone.R: ")))
+  # Without a label, by its base name, as before
+  read_warnings <- collect_scan_warnings(detect_workflow_elements(missing_file))
+  expect_true(any(startsWith(read_warnings, "Error processing gone.R: ")))
+})
+
+test_that("insert_annotation_into_file() names a file by the label it is given", {
+  missing_file <- file.path(tempdir(), "putior_paths_missing", "gone.R")
+  insert_warnings <- collect_scan_warnings(
+    insert_annotation_into_file(missing_file, '# put id:"a"', file_label = "sub/gone.R")
+  )
+  expect_true(any(startsWith(insert_warnings, "Failed to insert annotation into sub/gone.R: ")))
+  insert_warnings <- collect_scan_warnings(insert_annotation_into_file(missing_file, '# put id:"a"'))
+  expect_true(any(startsWith(insert_warnings, "Failed to insert annotation into gone.R: ")))
+})
+
+test_that("put_auto(), put_generate() and put_merge() name a file they cannot read by its path below the folder", {
+  scan_dir <- make_paths_dir("putior_paths_auto", "sub")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines('y <- read.csv("other.csv")', file.path(scan_dir, "ok.R"))
+  writeLines('x <- read.csv("data.csv")', file.path(scan_dir, "sub", "broken.R"))
+  # Reading sub/broken.R fails, in every function that scans it
+  real_resolve <- resolve_language_from_file
+  local_mocked_bindings(resolve_language_from_file = function(file_path) {
+    if (basename(file_path) == "broken.R") stop("cannot read it", call. = FALSE)
+    real_resolve(file_path)
+  })
+
+  expect_identical(collect_scan_warnings(put_auto(scan_dir)),
+                   "Error processing sub/broken.R: cannot read it")
+  expect_identical(collect_scan_warnings(put_generate(scan_dir, output = "raw")),
+                   "Error processing sub/broken.R: cannot read it")
+  # put_merge() scans with put() and put_auto(): both name the file the same way
+  merge_warnings <- collect_scan_warnings(put_merge(scan_dir))
+  expect_true("Error processing sub/broken.R: cannot read it" %in% merge_warnings)
+  expect_true("Errors processing files:\nError processing sub/broken.R : cannot read it" %in% merge_warnings)
+  expect_false(any(grepl("(^|\n)Error processing broken\\.R", merge_warnings)))
+})
+
+test_that("put_generate(insert = TRUE) names the files it changes by their path below the folder", {
+  scan_dir <- make_paths_dir("putior_paths_insert", "sub")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c('# put id:"done", label:"Done"', 'y <- read.csv("other.csv")'),
+             file.path(scan_dir, "sub", "done.R"))
+  writeLines('x <- read.csv("data.csv")', file.path(scan_dir, "sub", "new.R"))
+
+  insert_messages <- collect_scan_messages(put_generate(scan_dir, output = "raw", insert = TRUE))
+  expect_identical(insert_messages, c(
+    "Skipping sub/done.R - already has PUT annotation\n",
+    "Inserted annotation into: sub/new.R\n"
+  ))
+  # A single file keeps its base name
+  writeLines('z <- read.csv("more.csv")', file.path(scan_dir, "sub", "single.R"))
+  expect_identical(
+    collect_scan_messages(put_generate(file.path(scan_dir, "sub", "single.R"), output = "raw", insert = TRUE)),
+    "Inserted annotation into: single.R\n"
+  )
+})
