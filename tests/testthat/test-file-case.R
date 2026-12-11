@@ -29,13 +29,39 @@ make_case_dir <- function(dir_name, files) {
 
 python_lines <- c('# put id:"py", label:"Load", output:"out.csv"', 'x = pd.read_csv("data.csv")')
 
-test_that("pattern_ignores_case() is TRUE only for the two default patterns", {
-  expect_true(pattern_ignores_case(build_file_pattern(detection_only = FALSE)))
-  expect_true(pattern_ignores_case(build_file_pattern(detection_only = TRUE)))
+test_that("pattern_ignores_case() is TRUE only for a default that putior built", {
+  expect_true(pattern_ignores_case(default_file_pattern(detection_only = FALSE)))
+  expect_true(pattern_ignores_case(default_file_pattern(detection_only = TRUE)))
+  # The same strings passed by hand are matched as written
+  expect_false(pattern_ignores_case(build_file_pattern(detection_only = FALSE)))
+  expect_false(pattern_ignores_case(build_file_pattern(detection_only = TRUE)))
   expect_false(pattern_ignores_case("\\.py$"))
   expect_false(pattern_ignores_case(NULL))
   expect_false(pattern_ignores_case(NA_character_))
-  expect_false(pattern_ignores_case(rep(build_file_pattern(), 2)))
+  # The string itself is the one that build_file_pattern() gives
+  expect_identical(as.vector(default_file_pattern(detection_only = TRUE)),
+                   build_file_pattern(detection_only = TRUE))
+})
+
+test_that("a copy of the default pattern passed by hand is matched as written", {
+  scan_dir <- make_case_dir("putior_case_copy", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+
+  for (scan_function in list(
+    function(pattern) put(scan_dir, pattern = pattern),
+    function(pattern) put_auto(scan_dir, pattern = pattern),
+    function(pattern) put_generate(scan_dir, pattern = pattern, output = "raw"),
+    function(pattern) put_merge(scan_dir, pattern = pattern)
+  )) {
+    expect_match(
+      collect_case_warnings(scan_function(build_file_pattern(detection_only = TRUE)))$warnings,
+      "^No files matching pattern", all = FALSE
+    )
+  }
+  expect_match(
+    collect_case_warnings(put(scan_dir, pattern = build_file_pattern(detection_only = FALSE)))$warnings,
+    "^No files matching pattern", all = FALSE
+  )
 })
 
 test_that("put() scans upper-case extensions and lower-case makefile and dockerfile by default", {

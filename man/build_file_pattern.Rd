@@ -16,7 +16,7 @@ Character string regular expression pattern
 \description{
 Builds a regular expression pattern to match all supported file extensions.
 Useful for the default pattern parameter in \code{\link{put}} and
-\code{\link{put_auto}}, which match it without regard to case
-(see \code{pattern_ignores_case()}).
+\code{\link{put_auto}}, which match it ignoring case when they build it
+themselves (see \code{default_file_pattern()}).
 }
 \keyword{internal}

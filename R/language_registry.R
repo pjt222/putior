@@ -191,7 +191,8 @@ get_supported_extensions <- function() {
   "tex" = "latex"
 )
 
-# Exact filename to language mapping for extensionless files (e.g., Dockerfile)
+# Filename to language mapping for extensionless files (e.g., Dockerfile),
+# looked up ignoring case
 .FILENAME_MAP <- list(
   "Dockerfile" = "dockerfile",
   "Makefile" = "makefile",
@@ -227,8 +228,8 @@ ext_to_language <- function(ext) {
 
 #' Resolve Language from File Path
 #'
-#' Tries file extension first, then falls back to exact filename matching
-#' for extensionless files like Dockerfile.
+#' Tries file extension first, then falls back to filename matching, ignoring
+#' case, for extensionless files like Dockerfile.
 #'
 #' @param file_path Path to the file
 #' @return Named list with language, ext, and comment_prefix
@@ -287,22 +288,27 @@ is_mapped_filename <- function(file_names) {
   tolower(file_names) %in% tolower(names(.FILENAME_MAP))
 }
 
-# Whether a file-name pattern is one of the defaults, which are matched
-# without regard to case: APP.PY, query.SQL and makefile are scanned. A
-# pattern the user passes is matched as written. put_merge() hands its
-# default on to put() and put_auto(), so the default is known by its value.
+# The default file-name pattern of a scan without `pattern`, marked so that
+# it is matched ignoring case: APP.PY, query.SQL and makefile are scanned.
+# Only a pattern built here carries the mark, so a pattern the user passes is
+# matched as written, even a copy of this one. put_merge() hands its default
+# on to put() and put_auto(), and the mark goes with it.
+default_file_pattern <- function(detection_only) {
+  structure(build_file_pattern(detection_only = detection_only),
+            putior_ignore_case = TRUE)
+}
+
+# Whether a file-name pattern is a default built by default_file_pattern()
 pattern_ignores_case <- function(pattern) {
-  is.character(pattern) && length(pattern) == 1L &&
-    pattern %in% c(build_file_pattern(detection_only = FALSE),
-                   build_file_pattern(detection_only = TRUE))
+  isTRUE(attr(pattern, "putior_ignore_case", exact = TRUE))
 }
 
 #' Build File Pattern for Supported Extensions
 #'
 #' Builds a regular expression pattern to match all supported file extensions.
 #' Useful for the default pattern parameter in \code{\link{put}} and
-#' \code{\link{put_auto}}, which match it without regard to case
-#' (see \code{pattern_ignores_case()}).
+#' \code{\link{put_auto}}, which match it ignoring case when they build it
+#' themselves (see \code{default_file_pattern()}).
 #'
 #' @param detection_only Logical. If TRUE, only include extensions with
 #'   detection pattern support (R, Python, SQL, Shell, Julia). Default: FALSE
@@ -326,7 +332,7 @@ build_file_pattern <- function(detection_only = FALSE) {
 
   ext_pattern <- paste0("\\.(", paste(exts, collapse = "|"), ")$")
 
-  # Add exact filename patterns for extensionless files
+  # Add filename patterns for extensionless files
   filenames <- names(.FILENAME_MAP)
   if (length(filenames) > 0) {
     fn_pattern <- paste0("(^", paste(filenames, collapse = "$|^"), "$)")

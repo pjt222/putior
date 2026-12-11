@@ -77,8 +77,8 @@ put_auto <- function(path,
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
 
-  # Default pattern covers languages with detection support, in any case
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
   ignore_case <- pattern_ignores_case(pattern)
 
   putior_log("INFO", "Starting auto-detection scan")
@@ -220,8 +220,8 @@ put_generate <- function(path,
                          style = "multiline",
                          exclude = NULL,
                          log_level = NULL) {
-  # Default pattern covers languages with detection support, in any case
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
   ignore_case <- pattern_ignores_case(pattern)
 
   # Set log level for this call
@@ -408,9 +408,9 @@ put_merge <- function(path,
                       validate = TRUE,
                       exclude = NULL,
                       log_level = NULL) {
-  # Default pattern covers languages with detection support, in any case;
-  # put() and put_auto() know it by its value
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case;
+  # its mark goes on to put() and put_auto()
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
 
   # Set log level for this call
   restore_log_level <- with_log_level(log_level)

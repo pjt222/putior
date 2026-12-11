@@ -137,8 +137,8 @@ put <- function(path,
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
 
-  # Default pattern covers all supported languages, in any case
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = FALSE)
+  # Default pattern covers all supported languages, ignoring case
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = FALSE)
   ignore_case <- pattern_ignores_case(pattern)
 
   putior_log("INFO", "Starting PUT annotation scan")
