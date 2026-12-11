@@ -51,7 +51,7 @@ test_that("put() names the file and line of each repeated id", {
   )
 })
 
-test_that("put() names an id once however often it repeats, with all its places", {
+test_that("put() names an id once however often it repeats", {
   scan_dir <- make_scan_dir("putior_duplicate_many_uses")
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
   create_test_file(rep(annotation_line("a"), 3), "one.R", scan_dir)
