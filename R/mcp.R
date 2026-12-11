@@ -704,16 +704,16 @@ mcp_put_generate <- function(path, pattern = NULL, recursive = TRUE,
 #' @noRd
 mcp_put_merge <- function(path, pattern = NULL, recursive = TRUE,
                           merge_strategy = "manual_priority",
-                          include_line_numbers = FALSE, exclude = NULL,
-                          log_level = NULL) {
+                          include_line_numbers = FALSE, validate = TRUE,
+                          exclude = NULL, log_level = NULL) {
   use_defaults_for_null()
   mcp_reply({
     scan <- mcp_confine_scan(path, recursive, exclude)
     mcp_json(mcp_scan(put_merge(
       scan$path, pattern = pattern, recursive = recursive,
       merge_strategy = merge_strategy,
-      include_line_numbers = include_line_numbers, exclude = scan$exclude,
-      log_level = log_level
+      include_line_numbers = include_line_numbers, validate = validate,
+      exclude = scan$exclude, log_level = log_level
     )))
   })
 }
@@ -1124,6 +1124,10 @@ make_tool_put_merge <- function() {
       ),
       include_line_numbers = ellmer::type_boolean(
         description = "Include line numbers (default: FALSE)",
+        required = FALSE
+      ),
+      validate = ellmer::type_boolean(
+        description = "Validate the manual annotations for common issues (default: TRUE)",
         required = FALSE
       ),
       exclude = ellmer::type_string(

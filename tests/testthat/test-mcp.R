@@ -776,6 +776,43 @@ test_that("every MCP tool that can warn returns its warnings", {
   expect_match(replies$put_generate[[1]]@text, '# put id:"a"', fixed = TRUE)
 })
 
+test_that("MCP put_merge returns put()'s validation warnings unless validate is FALSE (E11)", {
+  skip_if_not_installed("ellmer")
+  skip_if_not_installed("jsonlite")
+  merge_dir <- create_merge_validation_project("putior_mcp_merge_validate")
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+  tools <- putior_mcp_tools()
+
+  expect_true("validate" %in% names(tools$put_merge@arguments@properties))
+  expect_identical(tools$put_merge@arguments@properties$validate@type, "boolean")
+  put_reply <- tools$put(path = merge_dir)
+  expect_length(put_reply, 2)
+
+  expect_no_warning(merge_reply <- tools$put_merge(path = merge_dir))
+  expect_length(merge_reply, 2)
+  expect_identical(merge_reply[[2]]@text, put_reply[[2]]@text)
+
+  expect_no_warning(quiet_reply <- tools$put_merge(path = merge_dir, validate = FALSE))
+  expect_length(quiet_reply, 1)
+  expect_identical(as.character(quiet_reply), merge_reply[[1]]@text)
+  # A client may send null for an argument it leaves out
+  expect_identical(tools$put_merge(path = merge_dir, validate = NULL), merge_reply)
+})
+
+test_that("MCP put_diagram with source = 'merge' returns put()'s validation warnings (E11)", {
+  skip_if_not_installed("ellmer")
+  merge_dir <- create_merge_validation_project("putior_mcp_merge_diagram", with_duplicate_id = FALSE)
+  on.exit(unlink(merge_dir, recursive = TRUE), add = TRUE)
+  tools <- putior_mcp_tools()
+
+  annotations_reply <- tools$put_diagram(path = merge_dir, source = "annotations")
+  expect_length(annotations_reply, 2)
+  expect_no_warning(merge_reply <- tools$put_diagram(path = merge_dir, source = "merge"))
+  expect_length(merge_reply, 2)
+  expect_identical(merge_reply[[2]]@text, annotations_reply[[2]]@text)
+  expect_match(merge_reply[[1]]@text, "^---\nconfig:|^flowchart ")
+})
+
 test_that("a warning with invalid UTF-8 is listed with its bytes", {
   bad_text <- rawToChar(as.raw(c(0x61, 0xff, 0x62)))
   Encoding(bad_text) <- "UTF-8"

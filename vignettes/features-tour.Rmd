@@ -188,6 +188,8 @@ workflow <- put_merge("./src/", merge_strategy = "supplement")
 workflow <- put_merge("./src/", merge_strategy = "union")
 ```
 
+Like `put()`, `put_merge()` warns about issues in the manual annotations it reads; `validate = FALSE` turns these warnings off.
+
 **When to Use Each Strategy:**
 
 | Strategy | Use Case |
