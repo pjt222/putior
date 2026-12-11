@@ -497,9 +497,10 @@ development version.
   `The suggested annotation for <file> leaves out its <key>`; and in the
   header line `# Suggested annotations for: <file>` of each multiline
   suggestion, so `R/utils.R` and `tests/utils.R` no longer get the same
-  header. They named it by its base name. Now that `put()`'s warnings name the path, `put_merge()`, which
-  scans with `put()` and `put_auto()`, names a file it cannot read the
-  same way in both warnings.
+  header. They named it by its base name. Now that `put()`'s warnings
+  name the path, `put_merge()`, which scans with `put()` and
+  `put_auto()`, names a file it cannot read the same way in both
+  warnings.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
