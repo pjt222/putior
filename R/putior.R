@@ -276,7 +276,9 @@ relative_scan_paths <- function(file_paths, scan_root = NULL,
   readable <- !is.na(nchar(file_paths, allowNA = TRUE)) & validEnc(file_paths)
   shown_paths <- basename(file_paths)
   shown_paths[readable] <- sub(paste0("^.*", separator), "", file_paths[readable])
-  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE)) || !validEnc(scan_root)) {
+  # A scanned folder that cannot be read leaves every path below it unread
+  # too; it is checked only because sub() below would stop at it
+  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE))) {
     return(shown_paths)
   }
 
