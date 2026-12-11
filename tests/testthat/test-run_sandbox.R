@@ -599,7 +599,8 @@ test_that("sandbox scan keeps repeated file names apart", {
   expect_setequal(scan$workflow$id, c("one", "two"))
   expect_length(scan$warnings, 2)
   expect_match(scan$warnings[1], "^Validation issues in a\\.R line 2:")
-  expect_match(scan$warnings[2], "^Validation issues in a\\.R line 4:")
+  # The later a.R is kept as copy_2/a.R, and the warning names it so (E16)
+  expect_match(scan$warnings[2], "^Validation issues in copy_2/a\\.R line 4:")
 })
 
 test_that("sandbox scan names repeated ids by the editor's lines and the copy folder (E12)", {

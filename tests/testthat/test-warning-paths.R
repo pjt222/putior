@@ -1,0 +1,116 @@
+# put()'s warnings name a file by its path below the scanned folder, so that
+# files with the same name in different folders can be told apart (E16)
+
+# Every warning that `code` raises, in order
+collect_scan_warnings <- function(code) {
+  warning_messages <- character()
+  withCallingHandlers(
+    code,
+    warning = function(warning_condition) {
+      warning_messages <<- c(warning_messages, conditionMessage(warning_condition))
+      invokeRestart("muffleWarning")
+    }
+  )
+  warning_messages
+}
+
+# A new, empty folder for one test, with the sub-folders given
+make_paths_dir <- function(dir_name, sub_folders = character()) {
+  scan_dir <- file.path(tempdir(), dir_name)
+  unlink(scan_dir, recursive = TRUE)
+  dir.create(scan_dir)
+  for (sub_folder in sub_folders) {
+    dir.create(file.path(scan_dir, sub_folder), recursive = TRUE)
+  }
+  scan_dir
+}
+
+banana_line <- function(id) paste0('# put id:"', id, '", label:"Step", node_type:"banana"')
+
+test_that("validation warnings name a file by its path below the scanned folder", {
+  scan_dir <- make_paths_dir("putior_paths_validation", c("R", "tests"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(banana_line("top"), file.path(scan_dir, "utils.R"))
+  writeLines(c("x <- 1", banana_line("in_r")), file.path(scan_dir, "R", "utils.R"))
+  writeLines(c("", "", banana_line("in_tests")), file.path(scan_dir, "tests", "utils.R"))
+
+  scan_warnings <- collect_scan_warnings(put(scan_dir))
+  headings <- sub("\n.*", "", scan_warnings)
+  expect_setequal(headings, c(
+    "Validation issues in utils.R line 1:",
+    "Validation issues in R/utils.R line 2:",
+    "Validation issues in tests/utils.R line 3:"
+  ))
+  expect_false(any(grepl("putior_paths_validation", scan_warnings, fixed = TRUE)))
+})
+
+test_that("invalid-syntax warnings name a file by its path below the scanned folder", {
+  scan_dir <- make_paths_dir("putior_paths_syntax", "deep/er")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c('# put id:"ok", label:"OK"', "# put this is not an annotation"),
+             file.path(scan_dir, "deep", "er", "step.R"))
+
+  scan_warnings <- collect_scan_warnings(put(scan_dir))
+  expect_length(scan_warnings, 1)
+  expect_match(scan_warnings, "^Invalid PUT annotation syntax in deep/er/step\\.R line 2:\n")
+})
+
+test_that("a single scanned file and a file in the scanned folder keep their base name", {
+  scan_dir <- make_paths_dir("putior_paths_single", "sub")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(banana_line("a"), file.path(scan_dir, "sub", "step.R"))
+
+  expect_match(
+    collect_scan_warnings(put(file.path(scan_dir, "sub", "step.R"))),
+    "^Validation issues in step\\.R line 1:\n"
+  )
+  # Scanning the sub-folder itself names the file from there
+  expect_match(
+    collect_scan_warnings(put(file.path(scan_dir, "sub"))),
+    "^Validation issues in step\\.R line 1:\n"
+  )
+  # A trailing separator on the folder changes nothing
+  expect_match(
+    collect_scan_warnings(put(paste0(scan_dir, "/"))),
+    "^Validation issues in sub/step\\.R line 1:\n"
+  )
+})
+
+test_that("process_single_file() names a file by the label it is given", {
+  scan_dir <- make_paths_dir("putior_paths_label")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  file_path <- file.path(scan_dir, "step.R")
+  writeLines(banana_line("a"), file_path)
+
+  expect_match(
+    collect_scan_warnings(process_single_file(file_path, FALSE, TRUE, file_label = "sub/step.R")),
+    "^Validation issues in sub/step\\.R line 1:\n"
+  )
+  # Without a label, by its base name, as before
+  expect_match(
+    collect_scan_warnings(process_single_file(file_path, FALSE, TRUE)),
+    "^Validation issues in step\\.R line 1:\n"
+  )
+
+  # A folder with a file's name cannot be read
+  dir.create(file.path(scan_dir, "folder.R"))
+  read_error <- suppressWarnings(
+    process_single_file(file.path(scan_dir, "folder.R"), FALSE, TRUE, file_label = "sub/folder.R")
+  )
+  skip_if_not(is.character(read_error), "reading a folder as a file gave no error")
+  expect_match(read_error, "^Error processing sub/folder\\.R :")
+})
+
+test_that("put() gives each file its own label, also after a file without annotations", {
+  scan_dir <- make_paths_dir("putior_paths_order", c("a", "b", "c"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(banana_line("first"), file.path(scan_dir, "a", "step.R"))
+  writeLines("x <- 1", file.path(scan_dir, "b", "step.R"))
+  writeLines(banana_line("third"), file.path(scan_dir, "c", "step.R"))
+
+  scan_warnings <- collect_scan_warnings(put(scan_dir))
+  expect_identical(sub("\n.*", "", scan_warnings), c(
+    "Validation issues in a/step.R line 1:",
+    "Validation issues in c/step.R line 1:"
+  ))
+})

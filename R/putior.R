@@ -185,9 +185,14 @@ put <- function(path,
   results <- list()
   processing_errors <- character()
 
-  for (file in files) {
-    putior_log("DEBUG", "Processing file: {basename(file)}")
-    file_result <- process_single_file(file, include_line_numbers, validate)
+  # Warnings name a file by its path below the scanned folder, so that files
+  # with the same name in different folders can be told apart
+  file_labels <- relative_scan_paths(files, scan_root)
+  for (file_index in seq_along(files)) {
+    file <- files[file_index]
+    putior_log("DEBUG", "Processing file: {file_labels[file_index]}")
+    file_result <- process_single_file(file, include_line_numbers, validate,
+                                       file_label = file_labels[file_index])
 
     if (is.character(file_result)) {
       # Error occurred
@@ -669,9 +674,12 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #' @param file Path to file
 #' @param include_line_numbers Whether to include line numbers
 #' @param validate Whether to validate annotations
+#' @param file_label How the warnings name the file: put() gives its path
+#'   below the scanned folder
 #' @return List of annotation results or error message
 #' @keywords internal
-process_single_file <- function(file, include_line_numbers, validate) {
+process_single_file <- function(file, include_line_numbers, validate,
+                                file_label = basename(file)) {
   tryCatch(
     {
       # Read file with proper encoding handling
@@ -783,7 +791,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
             )
             if (length(validation_issues) > 0) {
               warning(
-                "Validation issues in ", basename(file), " line ", line_idx, ":\n",
+                "Validation issues in ", file_label, " line ", line_idx, ":\n",
                 paste(validation_issues, collapse = "\n"),
                 call. = FALSE
               )
@@ -793,7 +801,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
           file_results[[length(file_results) + 1]] <- properties
         } else if (validate) {
           warning(
-            "Invalid PUT annotation syntax in ", basename(file), " line ", line_idx, ":\n",
+            "Invalid PUT annotation syntax in ", file_label, " line ", line_idx, ":\n",
             "  ", full_content, "\n",
             "Expected format: # put id:\"node_id\", label:\"Description\"\n",
             if (length(continuation_issue) > 0) paste0(continuation_issue, "\n"),
@@ -806,7 +814,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
       return(file_results)
     },
     error = function(e) {
-      return(paste("Error processing", basename(file), ":", e$message))
+      return(paste("Error processing", file_label, ":", e$message))
     }
   )
 }
