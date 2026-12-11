@@ -427,12 +427,24 @@ test_that("format_duplicate_id_warning() shows fewer places of a first id that i
   message_lines <- strsplit(message_text, "\n", fixed = TRUE)[[1]]
 
   expect_lte(nchar(message_text, type = "bytes"), 900)
-  expect_identical(message_lines[1], "Duplicate node IDs found: a, and 1 more")
+  # With four places of the first id, the second id still fits
+  expect_identical(message_lines[1], "Duplicate node IDs found: a, b")
   expect_identical(
     message_lines[2],
     paste0("  a: ", paste(long_places[1:4], collapse = ", "), ", and 1 more place")
   )
+  expect_identical(message_lines[3], "  b: b.R line 1, b.R line 2")
   expect_identical(utils::tail(message_lines, 4), duplicate_id_advice)
+
+  # A third id that does not fit is counted
+  message_text <- format_duplicate_id_warning(
+    c("a", "b", "c"),
+    list(long_places, c("b.R line 1", "b.R line 2"), paste0(strrep("c", 60), ".R line ", 1:2))
+  )
+  message_lines <- strsplit(message_text, "\n", fixed = TRUE)[[1]]
+  expect_lte(nchar(message_text, type = "bytes"), 900)
+  expect_identical(message_lines[1], "Duplicate node IDs found: a, b, and 1 more")
+  expect_identical(message_lines[3], "  b: b.R line 1, b.R line 2")
 })
 
 test_that("format_duplicate_id_warning() always shows two places of the first id", {

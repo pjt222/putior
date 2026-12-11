@@ -330,21 +330,21 @@ format_duplicate_id_warning <- function(duplicate_ids, places_by_id) {
   }
 
   place_lines <- vapply(seq_along(duplicate_ids), place_line, character(1))
+  # The first id alone can be too long: then fewer of its places are listed,
+  # before any further id is tried
+  max_places <- .DUPLICATE_ID_MAX_PLACES
+  while (max_places > 2L && !fits(place_lines[1L])) {
+    max_places <- max_places - 1L
+    place_lines[1L] <- place_line(1L, max_places)
+  }
+
   # Each further id makes the message longer, so the first that does not fit
   # ends the list
   shown_count <- 1L
   while (shown_count < length(duplicate_ids) && fits(place_lines[seq_len(shown_count + 1L)])) {
     shown_count <- shown_count + 1L
   }
-  place_lines <- place_lines[seq_len(shown_count)]
-
-  # The first id alone can be too long: then fewer of its places are listed
-  max_places <- .DUPLICATE_ID_MAX_PLACES
-  while (shown_count == 1L && max_places > 2L && !fits(place_lines)) {
-    max_places <- max_places - 1L
-    place_lines <- place_line(1L, max_places)
-  }
-  build_message(place_lines)
+  build_message(place_lines[seq_len(shown_count)])
 }
 
 #' Collect a possibly multiline PUT annotation starting at a given line
