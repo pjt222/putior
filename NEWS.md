@@ -347,6 +347,13 @@ versions of 0.2.0, not putior 0.1.0.
   the others are counted. One very long id or path can still make the
   warning longer than 1,000 bytes, and R then cuts off the advice. An empty
   id (`id:""`), which has a warning of its own, is no longer listed
+* `put()`'s warnings `Validation issues in <file> line N`,
+  `Invalid PUT annotation syntax in <file> line N` and
+  `Error processing <file>` name a file by its path below the scanned
+  folder, as the warning about repeated ids does, so that `R/utils.R` and
+  `tests/utils.R` can be told apart now that `recursive = TRUE` is the
+  default. 0.1.0 named the file by its base name. A file in the scanned
+  folder itself, and a single scanned file, keep their base name
 
 ## Bug Fixes
 
