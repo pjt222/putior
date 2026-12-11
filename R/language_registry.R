@@ -242,10 +242,9 @@ resolve_language_from_file <- function(file_path) {
       comment_prefix = get_comment_prefix(file_ext)
     ))
   }
-  # Extensionless: check .FILENAME_MAP
-  file_base <- basename(file_path)
-  if (file_base %in% names(.FILENAME_MAP)) {
-    lang <- .FILENAME_MAP[[file_base]]
+  # Extensionless: check .FILENAME_MAP, in any case
+  lang <- filename_map_language(basename(file_path))
+  if (!is.null(lang)) {
     return(list(
       language = lang,
       ext = lang,
@@ -276,11 +275,34 @@ get_comment_group <- function(ext) {
   return("hash")  # Default
 }
 
+# Language of an extensionless file named in .FILENAME_MAP, matched without
+# regard to case (GNU make reads a "makefile"); NULL for any other name
+filename_map_language <- function(file_name) {
+  map_index <- match(tolower(file_name), tolower(names(.FILENAME_MAP)))
+  if (is.na(map_index)) NULL else .FILENAME_MAP[[map_index]]
+}
+
+# Whether each name is one of .FILENAME_MAP's, in any case
+is_mapped_filename <- function(file_names) {
+  tolower(file_names) %in% tolower(names(.FILENAME_MAP))
+}
+
+# Whether a file-name pattern is one of the defaults, which are matched
+# without regard to case: APP.PY, query.SQL and makefile are scanned. A
+# pattern the user passes is matched as written. put_merge() hands its
+# default on to put() and put_auto(), so the default is known by its value.
+pattern_ignores_case <- function(pattern) {
+  is.character(pattern) && length(pattern) == 1L &&
+    pattern %in% c(build_file_pattern(detection_only = FALSE),
+                   build_file_pattern(detection_only = TRUE))
+}
+
 #' Build File Pattern for Supported Extensions
 #'
 #' Builds a regular expression pattern to match all supported file extensions.
 #' Useful for the default pattern parameter in \code{\link{put}} and
-#' \code{\link{put_auto}}.
+#' \code{\link{put_auto}}, which match it without regard to case
+#' (see \code{pattern_ignores_case()}).
 #'
 #' @param detection_only Logical. If TRUE, only include extensions with
 #'   detection pattern support (R, Python, SQL, Shell, Julia). Default: FALSE

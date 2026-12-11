@@ -805,7 +805,10 @@ make_tool_put <- function() {
         description = "Path to directory or file to scan for PUT annotations"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: all supported extensions, in any case; ",
+          "a pattern you pass is matched as written)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -874,7 +877,8 @@ make_tool_put_diagram <- function() {
       pattern = ellmer::type_string(
         description = paste0(
           "File pattern regex (default: all supported extensions; with auto ",
-          "or merge, the languages with auto-detection)"
+          "or merge, the languages with auto-detection; in any case. A ",
+          "pattern you pass is matched as written)"
         ),
         required = FALSE
       ),
@@ -1000,7 +1004,10 @@ make_tool_put_auto <- function() {
         description = "Path to directory or file to analyze"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, in ",
+          "any case; a pattern you pass is matched as written)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -1061,7 +1068,10 @@ make_tool_put_generate <- function() {
         description = "Path to file or directory to analyze"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, in ",
+          "any case; a pattern you pass is matched as written)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -1110,7 +1120,10 @@ make_tool_put_merge <- function() {
         description = "Path to file or directory"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, in ",
+          "any case; a pattern you pass is matched as written)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(

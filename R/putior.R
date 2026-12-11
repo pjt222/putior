@@ -8,6 +8,9 @@
 #' @param path Character string specifying the path to the folder containing files,
 #'   or path to a single file
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
+#'   The default, `NULL`, scans every supported file type, in any case
+#'   (`APP.PY`, `query.SQL` and `makefile` too). A pattern you pass is matched
+#'   as written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
 #'   Default: TRUE
 #' @param include_line_numbers Logical. Should line numbers be included in output?
@@ -134,8 +137,9 @@ put <- function(path,
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
 
-  # Default pattern covers all supported languages
+  # Default pattern covers all supported languages, in any case
   if (is.null(pattern)) pattern <- build_file_pattern(detection_only = FALSE)
+  ignore_case <- pattern_ignores_case(pattern)
 
   putior_log("INFO", "Starting PUT annotation scan")
   putior_log("DEBUG", "Scan parameters: path='{path}', pattern='{pattern}', recursive={recursive}")
@@ -151,11 +155,12 @@ put <- function(path,
       path = path,
       pattern = pattern,
       full.names = TRUE,
-      recursive = recursive
+      recursive = recursive,
+      ignore.case = ignore_case
     )
   } else {
     # Single file case — match basename like list.files() does
-    if (!grepl(pattern, basename(path))) {
+    if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
       warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
       return(as_putior_workflow(empty_result_df(include_line_numbers)))
     }
@@ -864,7 +869,7 @@ validate_annotation <- function(properties, line_content) {
       individual_refs <- trimws(strsplit(file_ref, ",")[[1]])
       for (single_ref in individual_refs) {
         if (nchar(single_ref) > 0 && !grepl("\\.", single_ref) &&
-            !single_ref %in% names(.FILENAME_MAP)) {
+            !is_mapped_filename(single_ref)) {
           issues <- c(issues, paste("File reference missing extension:", single_ref))
         }
       }
