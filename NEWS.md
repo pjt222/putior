@@ -279,6 +279,12 @@ versions of 0.2.0, not putior 0.1.0.
   dots dropped, characters such as `:` or `?` replaced), and a file that still
   cannot be written is left out with a note instead of emptying the whole
   diagram (#53)
+* The status line shows the warnings that `put()` gives for the text, such as
+  an annotation it cannot read, a continued line that lost its comment prefix
+  or a repeated id. Their line numbers are the editor's, also when the text
+  simulates several files. A warning that names the app's scratch folder shows
+  it as `<sandbox>`. When no file name is one that `put()` scans, the status
+  line says how to name the files
 * If Mermaid cannot be loaded from jsdelivr (no network, a blocked CDN), the
   preview says so instead of staying blank, and the copy button and the
   Mermaid Code tab still work. A diagram that changes while the preview is
