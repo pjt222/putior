@@ -342,7 +342,8 @@ versions of 0.2.0, not putior 0.1.0.
   shortened, so that the advice at the end of the warning stays in view (R
   prints the first 1,000 bytes of a warning unless `warning.length` is
   changed): of one id's places the first five are listed, of the ids as
-  many as fit into 900 bytes, and the others are counted
+  many as fit into 900 bytes, and the others are counted. An empty id
+  (`id:""`), which has a warning of its own, is no longer listed
 
 ## Bug Fixes
 
