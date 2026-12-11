@@ -223,14 +223,19 @@ test_that("an empty comment line passes the continuation on to the line that end
 })
 
 test_that("an annotation that ended another way gets no missing-backslash warning", {
-  # Ended by the next annotation, with a property line after that one's end
+  # Ended by the next annotation, with a property line after that one's end:
+  # the warning is about the next annotation, which ended at line 2, not
+  # about the first
   next_annotation <- scan_lines(c(
     '# put id:"a", label:"A" \\',
-    '# put id:"b", label:"B" \\',
-    "#   # a comment, continued \\",
-    "x <- 1"
+    '# put id:"b", label:"B"',
+    '#   output:"o.csv"'
   ))
-  expect_false(any(grepl("does not end with", next_annotation$warnings, fixed = TRUE)))
+  expect_length(next_annotation$warnings, 1)
+  expect_match(next_annotation$warnings, paste0(
+    "^Validation issues in script\\.R line 2:\n",
+    "Line 2 does not end with `\\\\`, so the annotation ends there, but line 3 "
+  ))
 
   # Ended by a line without the comment prefix: one warning, about that line
   lost_prefix <- scan_lines(c(
