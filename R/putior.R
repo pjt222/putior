@@ -269,12 +269,14 @@ relative_scan_paths <- function(file_paths, scan_root = NULL,
   separator <- if (windows) "[/\\\\]" else "/"
   # R's character functions stop with an error at a path that is not valid
   # in the session's encoding, such as a folder named in Latin-1 on a UTF-8
-  # system. Such a file keeps its base name, which basename() finds byte by
-  # byte, so that the scan goes on as before.
-  readable <- !is.na(nchar(file_paths, allowNA = TRUE))
+  # system, and a few byte sequences that the C library counts as characters
+  # are still not valid UTF-8 (the ACP server cannot send them). Such a file
+  # keeps its base name, which basename() finds byte by byte, so that the
+  # scan goes on as before.
+  readable <- !is.na(nchar(file_paths, allowNA = TRUE)) & validEnc(file_paths)
   shown_paths <- basename(file_paths)
   shown_paths[readable] <- sub(paste0("^.*", separator), "", file_paths[readable])
-  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE))) {
+  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE)) || !validEnc(scan_root)) {
     return(shown_paths)
   }
 

@@ -122,6 +122,12 @@ test_that("relative_scan_paths() gives the base name when a path is not valid UT
   # A scanned folder whose own name is not valid UTF-8
   expect_identical(relative_scan_paths("/x/r\xf6\xf6t/sub/a.R", "/x/r\xf6\xf6t", windows = FALSE), "a.R")
   expect_identical(relative_scan_paths("/x/d\xe4r/a.R", windows = TRUE), "a.R")
+  # Bytes above U+10FFFF: the C library may count them as a character,
+  # but they are not valid UTF-8 and break the ACP reply
+  shown <- relative_scan_paths("/x/root/d\xf4\x90\x80\x80r/step.R", "/x/root", windows = FALSE)
+  expect_identical(shown, "step.R")
+  expect_identical(relative_scan_paths("/x/d\xf4\x90\x80\x80r/sub/a.R", "/x/d\xf4\x90\x80\x80r",
+                                       windows = FALSE), "a.R")
 })
 
 test_that("put() scans on when a folder's name is not valid UTF-8", {
