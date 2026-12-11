@@ -261,25 +261,32 @@ put <- function(path,
 #'   single file was scanned
 #' @param windows Read a backslash as a separator too, as Windows does
 #' @return For each file its path below \code{scan_root}, with "/" between
-#'   its parts; its base name when there is no scanned folder or the file is
-#'   not below it
+#'   its parts; its base name when there is no scanned folder, the file is
+#'   not below it, or its path is not valid in the session's encoding
 #' @noRd
 relative_scan_paths <- function(file_paths, scan_root = NULL,
                                 windows = .Platform$OS.type == "windows") {
   separator <- if (windows) "[/\\\\]" else "/"
-  shown_paths <- sub(paste0("^.*", separator), "", file_paths)
-  if (is.null(scan_root)) {
+  # R's character functions stop with an error at a path that is not valid
+  # in the session's encoding, such as a folder named in Latin-1 on a UTF-8
+  # system. Such a file keeps its base name, which basename() finds byte by
+  # byte, so that the scan goes on as before.
+  readable <- !is.na(nchar(file_paths, allowNA = TRUE))
+  shown_paths <- basename(file_paths)
+  shown_paths[readable] <- sub(paste0("^.*", separator), "", file_paths[readable])
+  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE))) {
     return(shown_paths)
   }
 
   root <- sub(paste0(separator, "+$"), "", path.expand(scan_root))
-  below_root <- substring(file_paths, nchar(root) + 1L)
+  readable_paths <- file_paths[readable]
+  below_root <- substring(readable_paths, nchar(root) + 1L)
   relative_paths <- sub(paste0("^", separator, "+"), "", below_root)
   if (windows) {
     relative_paths <- gsub("\\", "/", relative_paths, fixed = TRUE)
   }
-  is_below_root <- startsWith(file_paths, root) & grepl(paste0("^", separator), below_root)
-  shown_paths[is_below_root] <- relative_paths[is_below_root]
+  is_below_root <- startsWith(readable_paths, root) & grepl(paste0("^", separator), below_root)
+  shown_paths[readable][is_below_root] <- relative_paths[is_below_root]
   shown_paths
 }
 

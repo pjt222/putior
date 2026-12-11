@@ -114,3 +114,26 @@ test_that("put() gives each file its own label, also after a file without annota
     "Validation issues in c/step.R line 1:"
   ))
 })
+
+test_that("relative_scan_paths() gives the base name when a path is not valid UTF-8", {
+  skip_if_not(l10n_info()[["UTF-8"]], "the session's encoding is not UTF-8")
+  shown <- relative_scan_paths(c("/x/root/d\xe4r/step.R", "/x/root/sub/ok.R"), "/x/root", windows = FALSE)
+  expect_identical(shown, c("step.R", "sub/ok.R"))
+  # A scanned folder whose own name is not valid UTF-8
+  expect_identical(relative_scan_paths("/x/r\xf6\xf6t/sub/a.R", "/x/r\xf6\xf6t", windows = FALSE), "a.R")
+  expect_identical(relative_scan_paths("/x/d\xe4r/a.R", windows = TRUE), "a.R")
+})
+
+test_that("put() scans on when a folder's name is not valid UTF-8", {
+  skip_on_os("windows") # file names are UTF-16 there
+  scan_dir <- make_paths_dir("putior_paths_bytes")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  odd_dir <- file.path(scan_dir, "d\xe4r")
+  skip_if_not(suppressWarnings(dir.create(odd_dir)), "the file system refused the name")
+  writeLines(banana_line("a"), file.path(odd_dir, "step.R"))
+  writeLines(banana_line("b"), file.path(scan_dir, "ok.R"))
+
+  scan_warnings <- collect_scan_warnings(workflow <- put(scan_dir))
+  expect_true("b" %in% workflow$id)
+  expect_true(any(startsWith(scan_warnings, "Validation issues in ok.R line 1:\n")))
+})
