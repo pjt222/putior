@@ -51,6 +51,32 @@ test_that("put() names the file and line of each repeated id", {
   )
 })
 
+test_that("put() names an id once however often it repeats, with all its places", {
+  scan_dir <- make_scan_dir("putior_duplicate_many_uses")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  create_test_file(rep(annotation_line("a"), 3), "one.R", scan_dir)
+
+  expect_identical(
+    collect_put_warnings(put(scan_dir)),
+    paste(c(
+      "Duplicate node IDs found: a",
+      "  a: one.R line 1, one.R line 2, one.R line 3",
+      duplicate_id_advice
+    ), collapse = "\n")
+  )
+
+  # Of six places the first five are listed
+  create_test_file(rep(annotation_line("a"), 6), "one.R", scan_dir)
+  expect_identical(
+    collect_put_warnings(put(scan_dir)),
+    paste(c(
+      "Duplicate node IDs found: a",
+      paste0("  a: ", paste("one.R line", 1:5, collapse = ", "), ", and 1 more place"),
+      duplicate_id_advice
+    ), collapse = "\n")
+  )
+})
+
 test_that("put() names both files of an id that two files use", {
   scan_dir <- make_scan_dir("putior_duplicate_two_files")
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
