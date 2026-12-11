@@ -783,6 +783,24 @@ test_that("an ACP run names repeated ids by their path below the scanned folder 
   expect_false(grepl("putior_acp_repeated_ids", parts[[2]]$content, fixed = TRUE))
 })
 
+test_that("an ACP run names a file in a validation warning by its path below the root (E16)", {
+  root <- file.path(tempdir(), "putior_acp_warning_paths")
+  unlink(root, recursive = TRUE)
+  dir.create(file.path(root, "sub"), recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"a", label:"A", node_type:"banana"', file.path(root, "sub", "step.R"))
+  restore_root <- set_acp_root(normalizePath(root, winslash = "/"))
+  on.exit(restore_root(), add = TRUE)
+  body <- list(input = list(list(role = "user", parts = list(list(
+    content = "scan './' for annotations", content_type = "text/plain"
+  )))))
+  parts <- putior:::acp_create_run_handler(body)$output[[1]]$parts
+  expect_length(parts, 2)
+  expect_match(parts[[2]]$content, "\n- Validation issues in sub/step.R line 1:\n", fixed = TRUE)
+  expect_false(grepl("<root>", parts[[2]]$content, fixed = TRUE))
+  expect_false(grepl("putior_acp_warning_paths", parts[[2]]$content, fixed = TRUE))
+})
+
 test_that("sanitize_acp_path handles NULL, empty, and invalid input", {
   expect_equal(putior:::sanitize_acp_path(NULL), ".")
   expect_equal(putior:::sanitize_acp_path(""), ".")

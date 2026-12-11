@@ -1106,6 +1106,24 @@ test_that("the installed mcptools passes putior's check of its settings (#111)",
   expect_no_error(mcp_check_http_security())
 })
 
+test_that("MCP put over HTTP names a file in a validation warning by its path below the root (E16)", {
+  skip_if_not_installed("ellmer")
+  skip_if_not_installed("jsonlite")
+  root <- file.path(tempdir(), "putior_mcp_warning_paths")
+  dir.create(file.path(root, "sub"), recursive = TRUE, showWarnings = FALSE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"a", label:"A", node_type:"banana"', file.path(root, "sub", "step.R"))
+  .mcp_state$root <- normalizePath(root, winslash = "/")
+  on.exit(.mcp_state$root <- NULL, add = TRUE)
+
+  reply <- putior_mcp_tools()$put(path = ".")
+  expect_length(reply, 2)
+  expect_match(reply[[2]]@text, "\n- Validation issues in sub/step.R line 1:\n", fixed = TRUE)
+  # Neither the root nor its placeholder: the path starts below the folder
+  expect_false(grepl("<root>", reply[[2]]@text, fixed = TRUE))
+  expect_false(grepl("putior_mcp_warning_paths", reply[[2]]@text, fixed = TRUE))
+})
+
 test_that("the MCP server over HTTP does not start if mcptools ignores its settings (#111)", {
   skip_if_not_installed("mcptools", "1.0.0")
   skip_if_not_installed("ellmer")

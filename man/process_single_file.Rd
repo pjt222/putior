@@ -4,7 +4,12 @@
 \alias{process_single_file}
 \title{Process a single file for PUT annotations}
 \usage{
-process_single_file(file, include_line_numbers, validate)
+process_single_file(
+  file,
+  include_line_numbers,
+  validate,
+  file_label = basename(file)
+)
 }
 \arguments{
 \item{file}{Path to file}
@@ -12,6 +17,9 @@ process_single_file(file, include_line_numbers, validate)
 \item{include_line_numbers}{Whether to include line numbers}
 
 \item{validate}{Whether to validate annotations}
+
+\item{file_label}{How the warnings and the log name the file: put()
+gives its path below the scanned folder}
 }
 \value{
 List of annotation results or error message

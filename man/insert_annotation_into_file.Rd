@@ -4,12 +4,15 @@
 \alias{insert_annotation_into_file}
 \title{Insert annotation at top of file}
 \usage{
-insert_annotation_into_file(file, annotation)
+insert_annotation_into_file(file, annotation, file_label = basename(file))
 }
 \arguments{
 \item{file}{Path to source file}
 
 \item{annotation}{Annotation text to insert}
+
+\item{file_label}{How the messages and the warning name the file:
+put_generate() gives its path below the scanned folder}
 }
 \description{
 Insert annotation at top of file

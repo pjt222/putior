@@ -178,16 +178,21 @@ put <- function(path,
     return(as_putior_workflow(empty_result_df(include_line_numbers)))
   }
 
+  # Warnings and the log name a file by its path below the scanned folder,
+  # so that files with the same name in different folders can be told apart
+  file_labels <- relative_scan_paths(files, scan_root)
   putior_log("INFO", "Found {length(files)} file(s) to scan")
-  putior_log("DEBUG", "Files: {paste(basename(files), collapse=', ')}")
+  putior_log("DEBUG", "Files: {paste(file_labels, collapse=', ')}")
 
   # Process files
   results <- list()
   processing_errors <- character()
 
-  for (file in files) {
-    putior_log("DEBUG", "Processing file: {basename(file)}")
-    file_result <- process_single_file(file, include_line_numbers, validate)
+  for (file_index in seq_along(files)) {
+    file <- files[file_index]
+    putior_log("DEBUG", "Processing file: {file_labels[file_index]}")
+    file_result <- process_single_file(file, include_line_numbers, validate,
+                                       file_label = file_labels[file_index])
 
     if (is.character(file_result)) {
       # Error occurred
@@ -256,25 +261,36 @@ put <- function(path,
 #'   single file was scanned
 #' @param windows Read a backslash as a separator too, as Windows does
 #' @return For each file its path below \code{scan_root}, with "/" between
-#'   its parts; its base name when there is no scanned folder or the file is
-#'   not below it
+#'   its parts; its base name when there is no scanned folder, the file is
+#'   not below it, or its path is not valid in the session's encoding
 #' @noRd
 relative_scan_paths <- function(file_paths, scan_root = NULL,
                                 windows = .Platform$OS.type == "windows") {
   separator <- if (windows) "[/\\\\]" else "/"
-  shown_paths <- sub(paste0("^.*", separator), "", file_paths)
-  if (is.null(scan_root)) {
+  # R's character functions stop with an error at a path that is not valid
+  # in the session's encoding, such as a folder named in Latin-1 on a UTF-8
+  # system, and a few byte sequences that the C library counts as characters
+  # are still not valid UTF-8 (the ACP server cannot send them). Such a file
+  # keeps its base name, which basename() finds byte by byte, so that the
+  # scan goes on as before.
+  readable <- !is.na(nchar(file_paths, allowNA = TRUE)) & validEnc(file_paths)
+  shown_paths <- basename(file_paths)
+  shown_paths[readable] <- sub(paste0("^.*", separator), "", file_paths[readable])
+  # A scanned folder that cannot be read leaves every path below it unread
+  # too; it is checked only because sub() below would stop at it
+  if (is.null(scan_root) || is.na(nchar(scan_root, allowNA = TRUE))) {
     return(shown_paths)
   }
 
   root <- sub(paste0(separator, "+$"), "", path.expand(scan_root))
-  below_root <- substring(file_paths, nchar(root) + 1L)
+  readable_paths <- file_paths[readable]
+  below_root <- substring(readable_paths, nchar(root) + 1L)
   relative_paths <- sub(paste0("^", separator, "+"), "", below_root)
   if (windows) {
     relative_paths <- gsub("\\", "/", relative_paths, fixed = TRUE)
   }
-  is_below_root <- startsWith(file_paths, root) & grepl(paste0("^", separator), below_root)
-  shown_paths[is_below_root] <- relative_paths[is_below_root]
+  is_below_root <- startsWith(readable_paths, root) & grepl(paste0("^", separator), below_root)
+  shown_paths[readable][is_below_root] <- relative_paths[is_below_root]
   shown_paths
 }
 
@@ -669,14 +685,17 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #' @param file Path to file
 #' @param include_line_numbers Whether to include line numbers
 #' @param validate Whether to validate annotations
+#' @param file_label How the warnings and the log name the file: put()
+#'   gives its path below the scanned folder
 #' @return List of annotation results or error message
 #' @keywords internal
-process_single_file <- function(file, include_line_numbers, validate) {
+process_single_file <- function(file, include_line_numbers, validate,
+                                file_label = basename(file)) {
   tryCatch(
     {
       # Read file with proper encoding handling
       lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
-      putior_log("DEBUG", "Read {length(lines)} lines from {basename(file)}")
+      putior_log("DEBUG", "Read {length(lines)} lines from {file_label}")
 
       # Resolve language, extension, and comment prefix from file path
       resolved <- resolve_language_from_file(file)
@@ -702,11 +721,11 @@ process_single_file <- function(file, include_line_numbers, validate) {
       }
 
       if (length(put_line_indices) == 0) {
-        putior_log("DEBUG", "No PUT annotations found in {basename(file)}")
+        putior_log("DEBUG", "No PUT annotations found in {file_label}")
         return(list())
       }
 
-      putior_log("DEBUG", "Found {length(put_line_indices)} PUT annotation(s) in {basename(file)} (prefix: '{comment_prefix}')")
+      putior_log("DEBUG", "Found {length(put_line_indices)} PUT annotation(s) in {file_label} (prefix: '{comment_prefix}')")
 
       file_results <- list()
 
@@ -728,7 +747,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
         } else {
           collected <- collect_multiline_annotation(
             lines, line_idx, escaped_prefix, comment_line_pattern, put_pattern,
-            basename(file)
+            file_label
           )
           full_content <- collected$content
           # At most one of the two: the first is about an annotation that
@@ -783,7 +802,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
             )
             if (length(validation_issues) > 0) {
               warning(
-                "Validation issues in ", basename(file), " line ", line_idx, ":\n",
+                "Validation issues in ", file_label, " line ", line_idx, ":\n",
                 paste(validation_issues, collapse = "\n"),
                 call. = FALSE
               )
@@ -793,7 +812,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
           file_results[[length(file_results) + 1]] <- properties
         } else if (validate) {
           warning(
-            "Invalid PUT annotation syntax in ", basename(file), " line ", line_idx, ":\n",
+            "Invalid PUT annotation syntax in ", file_label, " line ", line_idx, ":\n",
             "  ", full_content, "\n",
             "Expected format: # put id:\"node_id\", label:\"Description\"\n",
             if (length(continuation_issue) > 0) paste0(continuation_issue, "\n"),
@@ -806,7 +825,7 @@ process_single_file <- function(file, include_line_numbers, validate) {
       return(file_results)
     },
     error = function(e) {
-      return(paste("Error processing", basename(file), ":", e$message))
+      return(paste("Error processing", file_label, ":", e$message))
     }
   )
 }

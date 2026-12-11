@@ -8,7 +8,8 @@ generate_annotation_for_file(
   file,
   style = "multiline",
   node_id = NULL,
-  elements = NULL
+  elements = NULL,
+  file_label = basename(file)
 )
 }
 \arguments{
@@ -20,6 +21,9 @@ generate_annotation_for_file(
 
 \item{elements}{Result of \code{detect_workflow_elements()} for the file,
 if already known; detected here when \code{NULL}}
+
+\item{file_label}{How the header line and the warning name the file:
+put_generate() gives its path below the scanned folder}
 }
 \value{
 Annotation string
