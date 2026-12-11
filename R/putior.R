@@ -72,7 +72,7 @@
 #' **Syntax rules:**
 #' \itemize{
 #'   \item End lines with backslash (\\) to continue. A line without one
-#'     ends the annotation, and \code{put()} warns (with
+#'     (other than an empty comment line) ends the annotation, and \code{put()} warns (with
 #'     \code{validate = TRUE}) when the next non-blank line has the comment
 #'     marker and starts with a property (key:"value"): that line is not
 #'     read as part of the annotation
