@@ -18,8 +18,8 @@ process_single_file(
 
 \item{validate}{Whether to validate annotations}
 
-\item{file_label}{How the warnings name the file: put() gives its path
-below the scanned folder}
+\item{file_label}{How the warnings and the log name the file: put()
+gives its path below the scanned folder}
 }
 \value{
 List of annotation results or error message

@@ -232,3 +232,25 @@ test_that("put_generate(insert = TRUE) names the files it changes by their path 
     "Inserted annotation into: single.R\n"
   )
 })
+
+test_that("the log names a file by its path below the folder too", {
+  skip_if_not_installed("logger", minimum_version = "0.3.0")
+  set_putior_log_level("WARN")
+  on.exit(set_putior_log_level("WARN"), add = TRUE)
+  scan_dir <- make_paths_dir("putior_paths_log", "sub")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c('# put id:"load", label:"Load", \\', '#   output:"data.csv"', 'x <- read.csv("in.csv")'),
+             file.path(scan_dir, "sub", "load.R"))
+
+  logged <- utils::capture.output(invisible(put(scan_dir, log_level = "DEBUG")), type = "message")
+  for (log_text in c("Files: sub/load.R", "Processing file: sub/load.R", "Read 3 lines from sub/load.R",
+                     "Found 1 PUT annotation(s) in sub/load.R",
+                     "Multiline annotation detected at line 1 in sub/load.R")) {
+    expect_true(any(grepl(log_text, logged, fixed = TRUE)), label = log_text)
+  }
+  logged <- utils::capture.output(invisible(put_auto(scan_dir, log_level = "DEBUG")), type = "message")
+  for (log_text in c("Auto-detecting workflow elements in: sub/load.R",
+                     "Detected language 'r' for sub/load.R")) {
+    expect_true(any(grepl(log_text, logged, fixed = TRUE)), label = log_text)
+  }
+})

@@ -178,16 +178,16 @@ put <- function(path,
     return(as_putior_workflow(empty_result_df(include_line_numbers)))
   }
 
+  # Warnings and the log name a file by its path below the scanned folder,
+  # so that files with the same name in different folders can be told apart
+  file_labels <- relative_scan_paths(files, scan_root)
   putior_log("INFO", "Found {length(files)} file(s) to scan")
-  putior_log("DEBUG", "Files: {paste(basename(files), collapse=', ')}")
+  putior_log("DEBUG", "Files: {paste(file_labels, collapse=', ')}")
 
   # Process files
   results <- list()
   processing_errors <- character()
 
-  # Warnings name a file by its path below the scanned folder, so that files
-  # with the same name in different folders can be told apart
-  file_labels <- relative_scan_paths(files, scan_root)
   for (file_index in seq_along(files)) {
     file <- files[file_index]
     putior_log("DEBUG", "Processing file: {file_labels[file_index]}")
@@ -681,8 +681,8 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #' @param file Path to file
 #' @param include_line_numbers Whether to include line numbers
 #' @param validate Whether to validate annotations
-#' @param file_label How the warnings name the file: put() gives its path
-#'   below the scanned folder
+#' @param file_label How the warnings and the log name the file: put()
+#'   gives its path below the scanned folder
 #' @return List of annotation results or error message
 #' @keywords internal
 process_single_file <- function(file, include_line_numbers, validate,
@@ -691,7 +691,7 @@ process_single_file <- function(file, include_line_numbers, validate,
     {
       # Read file with proper encoding handling
       lines <- readLines(file, warn = FALSE, encoding = "UTF-8")
-      putior_log("DEBUG", "Read {length(lines)} lines from {basename(file)}")
+      putior_log("DEBUG", "Read {length(lines)} lines from {file_label}")
 
       # Resolve language, extension, and comment prefix from file path
       resolved <- resolve_language_from_file(file)
@@ -717,11 +717,11 @@ process_single_file <- function(file, include_line_numbers, validate,
       }
 
       if (length(put_line_indices) == 0) {
-        putior_log("DEBUG", "No PUT annotations found in {basename(file)}")
+        putior_log("DEBUG", "No PUT annotations found in {file_label}")
         return(list())
       }
 
-      putior_log("DEBUG", "Found {length(put_line_indices)} PUT annotation(s) in {basename(file)} (prefix: '{comment_prefix}')")
+      putior_log("DEBUG", "Found {length(put_line_indices)} PUT annotation(s) in {file_label} (prefix: '{comment_prefix}')")
 
       file_results <- list()
 
@@ -743,7 +743,7 @@ process_single_file <- function(file, include_line_numbers, validate,
         } else {
           collected <- collect_multiline_annotation(
             lines, line_idx, escaped_prefix, comment_line_pattern, put_pattern,
-            basename(file)
+            file_label
           )
           full_content <- collected$content
           # At most one of the two: the first is about an annotation that
