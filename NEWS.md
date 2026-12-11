@@ -493,8 +493,11 @@ development version.
   `Error processing <file>` (which `put_generate()` gives too) and in
   `put_generate(insert = TRUE)`'s messages `Skipping <file> - already has
   PUT annotation` and `Inserted annotation into: <file>` and its warning
-  `Failed to insert annotation into <file>`. They named it by its base
-  name. Now that `put()`'s warnings name the path, `put_merge()`, which
+  `Failed to insert annotation into <file>`; in `put_generate()`'s warning
+  `The suggested annotation for <file> leaves out its <key>`; and in the
+  header line `# Suggested annotations for: <file>` of each multiline
+  suggestion, so `R/utils.R` and `tests/utils.R` no longer get the same
+  header. They named it by its base name. Now that `put()`'s warnings name the path, `put_merge()`, which
   scans with `put()` and `put_auto()`, names a file it cannot read the
   same way in both warnings.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
