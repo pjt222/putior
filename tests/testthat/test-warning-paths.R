@@ -242,6 +242,9 @@ test_that("put_generate(insert = TRUE) names the files it changes by their path 
     "Skipping sub/done.R - already has PUT annotation\n",
     "Inserted annotation into: sub/new.R\n"
   ))
+  # The header written into the file names it too, also after the file that
+  # gave no annotation
+  expect_true("# Suggested annotations for: sub/new.R" %in% readLines(file.path(scan_dir, "sub", "new.R")))
   # A single file keeps its base name
   writeLines('z <- read.csv("more.csv")', file.path(scan_dir, "sub", "single.R"))
   expect_identical(
@@ -322,6 +325,9 @@ test_that("put_generate() heads each suggested annotation with the file's path b
     "# Suggested annotations for: R/utils.R",
     "# Suggested annotations for: tests/utils.R"
   ))
+  # The output defaults to the file's base name and is left out as before:
+  # the label does not take part in that comparison
+  expect_false(any(grepl('output:"utils.R"', annotations, fixed = TRUE)))
   # A single file keeps its base name
   expect_match(put_generate(file.path(scan_dir, "R", "utils.R"), output = "raw"),
                "^# Suggested annotations for: utils\\.R\n")
