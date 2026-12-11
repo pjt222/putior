@@ -806,8 +806,8 @@ make_tool_put <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: all supported extensions, in any case; ",
-          "a pattern you pass is matched as written)"
+          "File pattern regex (default: all supported extensions, ignoring ",
+          "case; a pattern you pass is matched as written, case included)"
         ),
         required = FALSE
       ),
@@ -876,9 +876,9 @@ make_tool_put_diagram <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: all supported extensions; with auto ",
-          "or merge, the languages with auto-detection; in any case. A ",
-          "pattern you pass is matched as written)"
+          "File pattern regex (default: all supported extensions, or with ",
+          "auto or merge the languages with auto-detection, ignoring case; a ",
+          "pattern you pass is matched as written, case included)"
         ),
         required = FALSE
       ),
@@ -1005,8 +1005,8 @@ make_tool_put_auto <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: the languages with auto-detection, in ",
-          "any case; a pattern you pass is matched as written)"
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
         ),
         required = FALSE
       ),
@@ -1069,8 +1069,8 @@ make_tool_put_generate <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: the languages with auto-detection, in ",
-          "any case; a pattern you pass is matched as written)"
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
         ),
         required = FALSE
       ),
@@ -1121,8 +1121,8 @@ make_tool_put_merge <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: the languages with auto-detection, in ",
-          "any case; a pattern you pass is matched as written)"
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
         ),
         required = FALSE
       ),

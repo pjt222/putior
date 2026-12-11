@@ -8,7 +8,7 @@
 #' @param path Character string specifying the path to the folder containing files,
 #'   or path to a single file
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
-#'   The default, `NULL`, scans every supported file type, in any case
+#'   The default, `NULL`, scans every supported file type, ignoring case
 #'   (`APP.PY`, `query.SQL` and `makefile` too). A pattern you pass is matched
 #'   as written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?

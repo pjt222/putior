@@ -15,7 +15,7 @@ NULL
 #' @param path Character string specifying the path to the folder containing files,
 #'   or path to a single file
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
-#'   The default, `NULL`, scans the file types with auto-detection, in any
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
 #'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
 #'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
@@ -163,7 +163,7 @@ put_auto <- function(path,
 #'
 #' @param path Character string specifying the path to a file or directory
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
-#'   The default, `NULL`, scans the file types with auto-detection, in any
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
 #'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
 #'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
@@ -357,7 +357,7 @@ put_generate <- function(path,
 #'
 #' @param path Character string specifying the path to a file or directory
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
-#'   The default, `NULL`, scans the file types with auto-detection, in any
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
 #'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
 #'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
@@ -657,7 +657,7 @@ is_likely_file_path <- function(str) {
   # Check for common non-file patterns to exclude
   not_excluded <- !grepl("^(TRUE|FALSE|NULL|NA|NaN|Inf)$", str, ignore.case = TRUE)
 
-  # Check if it's a known extensionless filename (e.g., Dockerfile), in any case
+  # Check if it's a known extensionless filename (e.g., Dockerfile), ignoring case
   is_known_filename <- is_mapped_filename(basename(str))
 
   return((has_extension || has_path_sep || is_known_filename) && reasonable_length && not_url && not_excluded)

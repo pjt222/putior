@@ -243,7 +243,7 @@ resolve_language_from_file <- function(file_path) {
       comment_prefix = get_comment_prefix(file_ext)
     ))
   }
-  # Extensionless: check .FILENAME_MAP, in any case
+  # Extensionless: check .FILENAME_MAP, ignoring case
   lang <- filename_map_language(basename(file_path))
   if (!is.null(lang)) {
     return(list(
@@ -283,7 +283,7 @@ filename_map_language <- function(file_name) {
   if (is.na(map_index)) NULL else .FILENAME_MAP[[map_index]]
 }
 
-# Whether each name is one of .FILENAME_MAP's, in any case
+# Whether each name is one of .FILENAME_MAP's, ignoring case
 is_mapped_filename <- function(file_names) {
   tolower(file_names) %in% tolower(names(.FILENAME_MAP))
 }

@@ -19,7 +19,7 @@ put(
 or path to a single file}
 
 \item{pattern}{Regex pattern for filtering files (e.g., \verb{\\\\.R$} for R files only).
-The default, \code{NULL}, scans every supported file type, in any case
+The default, \code{NULL}, scans every supported file type, ignoring case
 (\code{APP.PY}, \code{query.SQL} and \code{makefile} too). A pattern you pass is matched
 as written, case included.}
 

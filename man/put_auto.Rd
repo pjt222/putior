@@ -21,7 +21,7 @@ put_auto(
 or path to a single file}
 
 \item{pattern}{Regex pattern for filtering files (e.g., \verb{\\\\.R$} for R files only).
-The default, \code{NULL}, scans the file types with auto-detection, in any
+The default, \code{NULL}, scans the file types with auto-detection, ignoring
 case (\code{APP.PY} and \code{makefile} too). A pattern you pass is matched as
 written, case included.}
 
