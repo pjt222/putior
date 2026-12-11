@@ -290,3 +290,39 @@ test_that("put_auto() gives each file that cannot be read its own label", {
   ))
 })
 
+test_that("generate_annotation_for_file() names a file by the label it is given", {
+  scan_dir <- make_paths_dir("putior_paths_generate_label")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  source_file <- file.path(scan_dir, "load.R")
+  writeLines('d <- read.csv("data.csv")', source_file)
+  elements <- detect_workflow_elements(source_file)
+
+  expect_match(generate_annotation_for_file(source_file, "multiline", elements = elements,
+                                            file_label = "sub/load.R"),
+               "^# Suggested annotations for: sub/load\\.R\n")
+  # Without a label, by its base name, as before
+  expect_match(generate_annotation_for_file(source_file, "multiline", elements = elements),
+               "^# Suggested annotations for: load\\.R\n")
+  # A value with both kinds of quote is left out, with a warning that names the file
+  elements$label <- 'Don\'t say "hi"'
+  expect_warning(
+    generate_annotation_for_file(source_file, "single", elements = elements, file_label = "sub/load.R"),
+    "^The suggested annotation for sub/load\\.R leaves out its label"
+  )
+})
+
+test_that("put_generate() heads each suggested annotation with the file's path below the folder", {
+  scan_dir <- make_paths_dir("putior_paths_generate", c("R", "tests"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines('d <- read.csv("data.csv")', file.path(scan_dir, "R", "utils.R"))
+  writeLines('e <- read.csv("more.csv")', file.path(scan_dir, "tests", "utils.R"))
+
+  annotations <- put_generate(scan_dir, output = "raw")
+  expect_identical(sub("\n.*", "", annotations), c(
+    "# Suggested annotations for: R/utils.R",
+    "# Suggested annotations for: tests/utils.R"
+  ))
+  # A single file keeps its base name
+  expect_match(put_generate(file.path(scan_dir, "R", "utils.R"), output = "raw"),
+               "^# Suggested annotations for: utils\\.R\n")
+})

@@ -298,7 +298,8 @@ put_generate <- function(path,
   for (file_index in which(has_elements)) {
     file <- files[[file_index]]
     annotation <- generate_annotation_for_file(file, style, node_id = node_ids[file_index],
-                                               elements = elements_by_file[[file_index]])
+                                               elements = elements_by_file[[file_index]],
+                                               file_label = file_labels[file_index])
     if (!is.null(annotation) && nchar(annotation) > 0) {
       all_annotations <- c(all_annotations, annotation)
       annotated_files <- c(annotated_files, file)
@@ -678,10 +679,12 @@ infer_node_type <- function(inputs, outputs) {
 #' @param node_id Id to use instead of the one derived from the file name
 #' @param elements Result of \code{detect_workflow_elements()} for the file,
 #'   if already known; detected here when \code{NULL}
+#' @param file_label How the header line and the warning name the file:
+#'   put_generate() gives its path below the scanned folder
 #' @return Annotation string
 #' @keywords internal
 generate_annotation_for_file <- function(file, style = "multiline", node_id = NULL,
-                                         elements = NULL) {
+                                         elements = NULL, file_label = basename(file)) {
   # Detect workflow elements
   if (is.null(elements)) {
     elements <- detect_workflow_elements(file, include_line_numbers = FALSE)
@@ -701,19 +704,19 @@ generate_annotation_for_file <- function(file, style = "multiline", node_id = NU
 
   parts <- list()
 
-  parts$id <- annotation_property("id", elements$id, file_name)
-  parts$label <- annotation_property("label", elements$label, file_name)
+  parts$id <- annotation_property("id", elements$id, file_label)
+  parts$label <- annotation_property("label", elements$label, file_label)
 
   if (!is.na(elements$node_type) && elements$node_type != "") {
-    parts$node_type <- annotation_property("node_type", elements$node_type, file_name)
+    parts$node_type <- annotation_property("node_type", elements$node_type, file_label)
   }
 
   if (!is.na(elements$input) && elements$input != "") {
-    parts$input <- annotation_property("input", elements$input, file_name)
+    parts$input <- annotation_property("input", elements$input, file_label)
   }
 
   if (!is.na(elements$output) && elements$output != "" && elements$output != file_name) {
-    parts$output <- annotation_property("output", elements$output, file_name)
+    parts$output <- annotation_property("output", elements$output, file_label)
   }
 
   # Format based on style, using the appropriate comment prefix
@@ -723,7 +726,7 @@ generate_annotation_for_file <- function(file, style = "multiline", node_id = NU
     # Multiline format
     first_parts <- unlist(parts[c("id", "label")])
     annotation_lines <- c(
-      paste0(comment_prefix, " Suggested annotations for: ", file_name),
+      paste0(comment_prefix, " Suggested annotations for: ", file_label),
       paste0(comment_prefix, "put ", paste(first_parts, collapse = ", "), ", \\")
     )
 
@@ -749,7 +752,7 @@ generate_annotation_for_file <- function(file, style = "multiline", node_id = NU
 #' both kinds of quote cannot be written; it is left out with a warning.
 #' @param key Property name
 #' @param value Property value
-#' @param file_name File the annotation is for, named in the warning
+#' @param file_name How the warning names the file the annotation is for
 #' @return \code{key:"value"} or \code{key:'value'}, or NULL
 #' @noRd
 annotation_property <- function(key, value, file_name) {
