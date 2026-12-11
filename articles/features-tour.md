@@ -626,6 +626,12 @@ data <- read.csv("source.csv")
     - Copy Mermaid code to clipboard
     - View extracted workflow data
 
+6.  **Status Line**: Under the diagram, see how many nodes were found
+    and the warnings that
+    [`put()`](https://pjt222.github.io/putior/reference/put.md) gives
+    for your text, such as an annotation it cannot read or a repeated
+    id. The line numbers in the warnings are the editor’s
+
 ### Sandbox Use Cases
 
 - **Learning**: Experiment with annotation syntax
