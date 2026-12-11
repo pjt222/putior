@@ -782,7 +782,7 @@ run_sandbox()  # Requires shiny package
 - View extracted workflow data
 - Export generated Mermaid code
 - **Copy to clipboard button** for quick Mermaid code export
-- **Status line** shows `put()`'s warnings for the text (the app's `scan_sandbox_files()` holds them back), with the editor's line numbers
+- **Status line** shows `put()`'s warnings for the text (the app's `scan_sandbox_files()` holds them back), with the editor's line numbers and the scratch folder shown as `<sandbox>`
 
 ### Location
 - **App**: `inst/shiny/putior-sandbox/app.R`
