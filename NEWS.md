@@ -494,8 +494,9 @@ development version.
   `put_generate(insert = TRUE)`'s messages `Skipping <file> - already has
   PUT annotation` and `Inserted annotation into: <file>` and its warning
   `Failed to insert annotation into <file>`. They named it by its base
-  name, so a file that `put_merge()` could not read showed up under two
-  names in one call.
+  name. Now that `put()`'s warnings name the path, `put_merge()`, which
+  scans with `put()` and `put_auto()`, names a file it cannot read the
+  same way in both warnings.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
