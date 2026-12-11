@@ -137,3 +137,19 @@ test_that("put() scans on when a folder's name is not valid UTF-8", {
   expect_true("b" %in% workflow$id)
   expect_true(any(startsWith(scan_warnings, "Validation issues in ok.R line 1:\n")))
 })
+
+test_that("labels follow the files that are left after exclude", {
+  scan_dir <- make_paths_dir("putior_paths_exclude", c("R", "aaa", "tests"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  # The excluded file sorts first, so labels worked out before exclude
+  # would be one place off
+  writeLines(banana_line("skipped"), file.path(scan_dir, "aaa", "skip.R"))
+  writeLines(banana_line("in_r"), file.path(scan_dir, "R", "utils.R"))
+  writeLines(c("", banana_line("in_tests")), file.path(scan_dir, "tests", "utils.R"))
+
+  scan_warnings <- collect_scan_warnings(put(scan_dir, exclude = "aaa"))
+  expect_identical(sub("\n.*", "", scan_warnings), c(
+    "Validation issues in R/utils.R line 1:",
+    "Validation issues in tests/utils.R line 2:"
+  ))
+})
