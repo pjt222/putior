@@ -201,7 +201,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">insert_annotation_into_file</span><span class="op">(</span><span class="va">file</span>, <span class="va">annotation</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">insert_annotation_into_file</span><span class="op">(</span><span class="va">file</span>, <span class="va">annotation</span>, file_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -214,6 +214,11 @@
 
 <dt id="arg-annotation">annotation<a class="anchor" aria-label="anchor" href="#arg-annotation"></a></dt>
 <dd><p>Annotation text to insert</p></dd>
+
+
+<dt id="arg-file-label">file_label<a class="anchor" aria-label="anchor" href="#arg-file-label"></a></dt>
+<dd><p>How the messages and the warning name the file:
+put_generate() gives its path below the scanned folder</p></dd>
 
 </dl></div>
 

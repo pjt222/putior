@@ -10,7 +10,8 @@ detect_workflow_elements(
   detect_inputs = TRUE,
   detect_outputs = TRUE,
   detect_dependencies = TRUE,
-  include_line_numbers = FALSE
+  include_line_numbers = FALSE,
+  file_label = basename(file)
 )
 ```
 
@@ -35,6 +36,11 @@ detect_workflow_elements(
 - include_line_numbers:
 
   Whether to include line numbers
+
+- file_label:
+
+  How the warning and the log name the file: put_auto() and
+  put_generate() give its path below the scanned folder
 
 ## Value
 

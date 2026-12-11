@@ -481,6 +481,16 @@ versions of 0.2.0, not putior 0.1.0.
   long id or path can still make the warning longer than 1,000 bytes,
   and R then cuts off the advice. An empty id (`id:""`), which has a
   warning of its own, is no longer listed
+- [`put()`](https://pjt222.github.io/putior/reference/put.md)’s warnings
+  `Validation issues in <file> line N`,
+  `Invalid PUT annotation syntax in <file> line N` and
+  `Error processing <file>` name a file by its path below the scanned
+  folder, as the warning about repeated ids does, so that `R/utils.R`
+  and `tests/utils.R` can be told apart now that `recursive = TRUE` is
+  the default. 0.1.0 named the file by its base name. A file in the
+  scanned folder itself, and a single scanned file, keep their base
+  name, and so does a file whose path is not valid in the session’s
+  encoding (such as a folder named in Latin-1 on a UTF-8 system)
 
 ### Bug Fixes
 
@@ -655,6 +665,31 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+- [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md)
+  and
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
+  name a file as
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) does, by
+  its path below the scanned folder: in
+  [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md)’s
+  warning `Error processing <file>` (which
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
+  gives too) and in `put_generate(insert = TRUE)`’s messages
+  `Skipping <file> - already has PUT annotation` and
+  `Inserted annotation into: <file>` and its warning
+  `Failed to insert annotation into <file>`; in
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)’s
+  warning `The suggested annotation for <file> leaves out its <key>`;
+  and in the header line `# Suggested annotations for: <file>` of each
+  multiline suggestion, so `R/utils.R` and `tests/utils.R` no longer get
+  the same header. They named it by its base name. Now that
+  [`put()`](https://pjt222.github.io/putior/reference/put.md)’s warnings
+  name the path,
+  [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md),
+  which scans with
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) and
+  [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md),
+  names a file it cannot read the same way in both warnings.
 - Renamed `putior_skills()` to
   [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md).
   The function, its MCP tool (`putior_guide`), and its ACP operation
