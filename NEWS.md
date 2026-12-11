@@ -498,6 +498,9 @@ development version.
   by file path, so an annotated `x/load.R` no longer hides an unannotated
   `y/load.R`, and with `merge_strategy = "supplement"` or `"union"` no
   longer takes the inputs and outputs detected in the other file. (#74)
+* `put_merge()`'s new `validate` argument comes after `include_line_numbers`,
+  as in `put()`, so `exclude` moves from sixth to seventh place: a call that
+  passed `exclude` by position now has to name it.
 * With `source_info_style = "subgraph"`, subgraph ids are now `file_<name>`
   and never equal a node id. Before, a file `load.R` with a node `id:"load"`
   failed to render ("would create a cycle") on Mermaid 11, and on Mermaid 12,
