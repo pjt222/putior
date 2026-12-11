@@ -391,6 +391,17 @@ versions of 0.2.0, not putior 0.1.0.
   followed by the next single-line annotation, still ends the annotation
   without a warning; one followed by a block-comment annotation
   (`/* put ... */`) warns, and both annotations are read.
+* `put()` now also warns when an annotation ends at a line without a
+  continuation `\` and the next non-blank line has the comment prefix and
+  starts with a property (`key:"value"`), as in `# put id:"a", label:"A"`
+  followed by `#   output:"a.csv"` (with `validate = TRUE`, the default).
+  Such a line is not read as part of the annotation, as before; until now
+  it was dropped without a warning. `put()` cannot tell a forgotten `\`
+  from a comment that is shaped like a property, such as
+  `# Note: "x" is the raw table`, so that warns too. Code, the next
+  annotation, a comment in prose or an empty comment line after the
+  annotation gives no warning, and neither does an annotation in a block
+  comment, which is read line by line.
 * `put_diagram()` gives every node one Mermaid id and uses it in the node
   definition, edges, `class` lines and click directives. Before, edges to an
   artifact whose path has two punctuation characters in a row (such as
