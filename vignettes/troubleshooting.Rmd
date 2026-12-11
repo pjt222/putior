@@ -307,9 +307,10 @@ print(workflow$id)  # UUIDs like "a1b2c3d4-...", or "node_1", ... without uuid
 # put id:"load_data", label:"Load from JSON"  # DUPLICATE!
 ```
 
-The warning lists each repeated id with the file and line of every
-annotation that uses it. A file in a sub-folder is named by its path below
-the scanned folder, as in `import/file2.R line 2`.
+The warning lists each repeated id with the file and line of the
+annotations that use it (up to five; the others are counted). A file in a
+sub-folder is named by its path below the scanned folder, as in
+`import/file2.R line 2`.
 
 ```
 Duplicate node IDs found: load_data
