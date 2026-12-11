@@ -346,6 +346,18 @@ test_that("relative_scan_paths() reads backslashes as separators on Windows only
   expect_identical(relative_scan_paths("proj/odd\\name.R", "proj", windows = FALSE), "odd\\name.R")
   expect_identical(relative_scan_paths("proj\\/step.R", "proj\\", windows = FALSE), "step.R")
   expect_identical(relative_scan_paths("some/odd\\name.R", NULL, windows = FALSE), "odd\\name.R")
+
+  # By default as the platform does: a single file given with backslashes is
+  # named by its base name on Windows
+  on_windows <- .Platform$OS.type == "windows"
+  expect_identical(
+    relative_scan_paths("C:\\Users\\me\\single.R"),
+    if (on_windows) "single.R" else "C:\\Users\\me\\single.R"
+  )
+  expect_identical(
+    relative_scan_paths("proj\\sub\\step.R", "proj"),
+    if (on_windows) "sub/step.R" else "proj\\sub\\step.R"
+  )
 })
 
 test_that("relative_scan_paths() falls back to the base name", {
