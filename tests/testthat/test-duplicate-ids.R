@@ -221,6 +221,40 @@ test_that("put() compares ids exactly and prints them as written", {
   )
 })
 
+test_that("put() leaves empty ids out of the warning about repeated ids", {
+  scan_dir <- make_scan_dir("putior_duplicate_empty")
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  empty_id_warning <- function(line) {
+    paste0(
+      "Validation issues in one.R line ", line, ":\n",
+      "Empty 'id' property - either omit id for auto-generation or provide a valid value"
+    )
+  }
+  create_test_file(
+    c('# put id:"", label:"One"', '# put id:"", label:"Two"'),
+    "one.R", scan_dir
+  )
+
+  # Each empty id has its own warning already
+  expect_identical(collect_put_warnings(put(scan_dir)), c(empty_id_warning(1), empty_id_warning(2)))
+
+  create_test_file(
+    c('# put id:"", label:"One"', '# put id:"", label:"Two"', annotation_line("a"), annotation_line("a")),
+    "one.R", scan_dir
+  )
+  expect_identical(
+    collect_put_warnings(put(scan_dir)),
+    c(
+      empty_id_warning(1), empty_id_warning(2),
+      paste(c(
+        "Duplicate node IDs found: a",
+        "  a: one.R line 3, one.R line 4",
+        duplicate_id_advice
+      ), collapse = "\n")
+    )
+  )
+})
+
 test_that("a file that cannot be read does not shift the places of the files after it", {
   scan_dir <- make_scan_dir("putior_duplicate_ids_unreadable")
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)

@@ -207,7 +207,8 @@ put <- function(path,
 
     # Check for duplicate IDs if validation is enabled
     if (validate && "id" %in% names(df)) {
-      duplicate_ids <- unique(df$id[duplicated(df$id) & !is.na(df$id)])
+      # An empty id (id:"") has a warning of its own, from validation
+      duplicate_ids <- unique(df$id[duplicated(df$id) & !is.na(df$id) & nzchar(df$id)])
       if (length(duplicate_ids) > 0) {
         putior_log("WARN", "Duplicate node IDs found: {paste(duplicate_ids, collapse=', ')}")
         # Where each annotation starts. The rows of df are in the order of
