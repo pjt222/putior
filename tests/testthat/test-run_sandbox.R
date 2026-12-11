@@ -761,6 +761,38 @@ test_that("sandbox scan does not list a warning about its scratch folder as put(
 
   expect_length(outside_warnings, 1)
   expect_false(any(outside_warnings %in% scan$warnings))
+
+  # put() is given that file instead of a folder and names it in its warning;
+  # the warning shows it as <sandbox>
+  expect_length(scan$warnings, 1)
+  expect_match(scan$warnings, "^File does not match pattern '.+': <sandbox>$")
+  expect_false(grepl(blocked_path, scan$warnings, fixed = TRUE))
+})
+
+test_that("sandbox scan shows its scratch folder as <sandbox> in the warnings", {
+  sandbox_env <- load_sandbox_scan()
+  # put() and R name a file by the path put() was given
+  sandbox_env$put <- function(path, ...) {
+    warning("stand-in warning about ", path, call. = FALSE)
+    warning(
+      "cannot open file '", file.path(path, "script.R"), "' or '",
+      file.path(path, "copy_2", "script.R"), "'",
+      call. = FALSE
+    )
+    warning("stand-in warning without a path", call. = FALSE)
+    NULL
+  }
+  scan_dir <- tempfile("putior_sandbox_test_")
+
+  scan <- sandbox_env$scan_sandbox_files(
+    sandbox_env$parse_code_to_files("# put id:\"a\", label:\"A\"\n"), scan_dir
+  )
+
+  expect_identical(scan$warnings, c(
+    "stand-in warning about <sandbox>",
+    "cannot open file '<sandbox>/script.R' or '<sandbox>/copy_2/script.R'",
+    "stand-in warning without a path"
+  ))
 })
 
 test_that("sandbox lists warnings under a heading, with further lines indented", {

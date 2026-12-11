@@ -164,10 +164,10 @@ parse_code_to_files <- function(code) {
 # whole workflow.
 #
 # Returns the workflow (NULL when the scan failed), notes in the sandbox's own
-# words, and the warnings put() gave, as put() worded them. The warnings are
-# held back here, because the status line shows them: without that they would
-# only reach the R console that started the app. Those raised before an error
-# are kept.
+# words, and the warnings put() gave, as put() worded them, except that the
+# scratch folder is shown as <sandbox>. The warnings are held back here,
+# because the status line shows them: without that they would only reach the
+# R console that started the app. Those raised before an error are kept.
 #
 # One warning becomes a note: when put() finds no file to scan, its warning
 # quotes the scratch folder and its whole file-name pattern. It is left out
@@ -239,7 +239,12 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
     ))
   }
 
-  list(workflow = workflow, notes = scan_notes, warnings = scan_warnings[!found_no_file])
+  # put() and R name a file by the path put() was given, so a warning can
+  # show the scratch folder (when a file stands where the folder should be,
+  # say). It is shown as <sandbox>, as the MCP and ACP servers show their
+  # root as <root>.
+  redacted_warnings <- gsub(sandbox_dir, "<sandbox>", scan_warnings[!found_no_file], fixed = TRUE)
+  list(workflow = workflow, notes = scan_notes, warnings = redacted_warnings)
 }
 
 # The warnings as lines for the status line: a heading with their number,
