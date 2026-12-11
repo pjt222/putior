@@ -287,10 +287,12 @@ relative_scan_paths <- function(file_paths, scan_root = NULL,
 #'
 #' The first line names the ids, one line for each id lists where it is used,
 #' and the advice follows. To stay within \code{.DUPLICATE_ID_WARNING_BYTES},
-#' the ids that do not fit are counted on the first line instead of listed,
-#' and so are an id's places beyond \code{.DUPLICATE_ID_MAX_PLACES}. The first
-#' id is always listed, with at least two of its places, so one very long id
-#' or path still makes the message longer than that.
+#' the ids are listed in order until the first that does not fit; it and the
+#' ids after it are counted on the first line instead, even when a later one
+#' would fit. An id's places beyond \code{.DUPLICATE_ID_MAX_PLACES} are counted
+#' too. The first id is always listed, with at least two of its places (fewer
+#' than five only when five do not fit), so one very long id or path still
+#' makes the message longer than that.
 #'
 #' @param duplicate_ids The repeated ids, each once
 #' @param places_by_id For each id, in the same order, where it is used (each
