@@ -784,6 +784,7 @@ test_that("MCP put_merge returns put()'s validation warnings unless validate is 
   tools <- putior_mcp_tools()
 
   expect_true("validate" %in% names(tools$put_merge@arguments@properties))
+  expect_identical(tools$put_merge@arguments@properties$validate@type, "boolean")
   put_reply <- tools$put(path = merge_dir)
   expect_length(put_reply, 2)
 
