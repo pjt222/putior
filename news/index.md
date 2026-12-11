@@ -467,6 +467,20 @@ versions of 0.2.0, not putior 0.1.0.
   and
   [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md)
   – all now support “raw”
+- [`put()`](https://pjt222.github.io/putior/reference/put.md)’s warning
+  about repeated ids says where they are: for each id, the file and line
+  of the annotations that use it, as in
+  `load_data: load.R line 2, old/load.R line 2`; a file is named by its
+  path below the scanned folder. 0.1.0 named only the ids. A long list
+  is shortened, so that the advice at the end of the warning stays in
+  view (R prints the first 1,000 bytes of a warning unless
+  `warning.length` is changed): of one id’s places the first five are
+  listed (down to two for a first id whose places are very long), and
+  the ids are listed in the order in which they repeat until the first
+  that does not fit into 900 bytes; the others are counted. One very
+  long id or path can still make the warning longer than 1,000 bytes,
+  and R then cuts off the advice. An empty id (`id:""`), which has a
+  warning of its own, is no longer listed
 
 ### Bug Fixes
 
