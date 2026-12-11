@@ -145,7 +145,9 @@ for (start in annotation_start) {
   }
 }
 # A property line outside every annotation was meant to continue one whose
-# `\` got lost: put() drops it without a warning. So was a line without a
+# `\` got lost: put() warns only when it is the next line after the
+# annotation that is not blank, and drops it without a warning when a
+# comment line comes between, say. So was a line without a
 # comment prefix right after an annotation, which lost the `\` before it and
 # its own prefix (the old sheet's defect A1)
 property_lines <- grep(paste0("^(#|--|//|%) ", key_value), pdf_lines, perl = TRUE)
