@@ -63,6 +63,10 @@ test_that("a copy of the default pattern passed by hand is matched as written", 
     collect_case_warnings(put(scan_dir, pattern = build_file_pattern(detection_only = FALSE)))$warnings,
     "^No files matching pattern", all = FALSE
   )
+  # put_merge() warns when either of its scans finds nothing, so check its result
+  expect_equal(nrow(collect_case_warnings(
+    put_merge(scan_dir, pattern = build_file_pattern(detection_only = TRUE))
+  )$value), 0)
 })
 
 test_that("put() scans upper-case extensions and lower-case makefile and dockerfile by default", {
