@@ -583,6 +583,34 @@ test_that("put() annotations without node_type give process-styled nodes (E5)", 
   expect_match(put_diagram(workflow, output = "raw"), "class load processStyle", fixed = TRUE)
 })
 
+test_that("the light theme's node text and outlines are legible (E7)", {
+  # WCAG 2.1 contrast ratio of two #rrggbb colours
+  relative_luminance <- function(hex_colour) {
+    channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
+    channels <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+    sum(c(0.2126, 0.7152, 0.0722) * channels)
+  }
+  contrast_ratio <- function(first, second) {
+    luminances <- sort(c(relative_luminance(first), relative_luminance(second)), decreasing = TRUE)
+    (luminances[1] + 0.05) / (luminances[2] + 0.05)
+  }
+  style_colour <- function(style, property) {
+    sub(paste0(".*(^|,)", property, ":(#[0-9a-fA-F]{6}).*"), "\\2", style)
+  }
+
+  light <- get_theme_colors("light")
+  for (node_type in names(light)) {
+    style <- light[[node_type]]
+    # 4.5:1 for text (WCAG 1.4.3), 3:1 for the outline against the white page (1.4.11)
+    expect_gte(contrast_ratio(style_colour(style, "color"), style_colour(style, "fill")), 4.5)
+    expect_gte(contrast_ratio(style_colour(style, "stroke"), "#ffffff"), 3)
+  }
+  expect_identical(light$start, "fill:#fff3e0,stroke:#e65100,stroke-width:3px,color:#9a3412")
+
+  # A theme name get_theme_colors() does not know gets the light theme itself
+  expect_identical(get_theme_colors("no_such_theme"), light)
+})
+
 test_that("get_node_shape handles workflow boundaries correctly", {
   # With boundaries enabled, should get stadium shapes (no special characters)
   expect_equal(get_node_shape("start", TRUE), c("([", "])"))

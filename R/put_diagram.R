@@ -607,7 +607,7 @@ get_theme_colors <- function(theme) {
       "output" = "fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000000",
       "decision" = "fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000",
       "artifact" = "fill:#f9f9f9,stroke:#666666,stroke-width:1px,color:#333333",
-      "start" = "fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#e65100",
+      "start" = "fill:#fff3e0,stroke:#e65100,stroke-width:3px,color:#9a3412",
       "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
     ),
     "dark" = list(
@@ -701,15 +701,7 @@ get_theme_colors <- function(theme) {
     ),
 
     # Default to light theme
-    list(
-      "input" = "fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000000",
-      "process" = "fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000",
-      "output" = "fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000",
-      "artifact" = "fill:#f9f9f9,stroke:#666666,stroke-width:1px,color:#333333",
-      "start" = "fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#e65100",
-      "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
-    )
+    get_theme_colors("light")
   )
 }
 
