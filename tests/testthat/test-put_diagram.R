@@ -523,6 +523,66 @@ test_that("workflow boundary styling is hidden when disabled", {
   expect_false(grepl("classDef endStyle", diagram_code))
 })
 
+test_that("a node without node_type gets the process style (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("untyped", "empty_type", "typed"),
+    label = c("Untyped", "Empty type", "Typed"),
+    node_type = c(NA, "", "input"),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
+
+  # Under another theme, the theme's process colours
+  dark_code <- put_diagram(workflow, theme = "dark", output = "raw")
+  expect_match(dark_code, paste("classDef processStyle", get_theme_colors("dark")$process),
+               fixed = TRUE)
+  expect_match(dark_code, "class untyped processStyle", fixed = TRUE)
+
+  # A type putior does not know (validation warns about it) stays unstyled
+  workflow$node_type[3] <- "unknown_type"
+  expect_no_match(put_diagram(workflow, output = "raw"), "class typed ", fixed = TRUE)
+})
+
+test_that("a workflow without a node_type column is styled as processes (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("first", "second"),
+    label = c("First", "Second"),
+    output = c("data.csv", NA),
+    input = c(NA, "data.csv"),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class first processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class second processStyle", fixed = TRUE)
+
+  # Data-file nodes keep their own style
+  artifact_code <- put_diagram(workflow, show_artifacts = TRUE, output = "raw")
+  expect_match(artifact_code, "class first processStyle", fixed = TRUE)
+  expect_match(artifact_code, "class artifact_data_csv artifactStyle", fixed = TRUE)
+  expect_no_match(artifact_code, "class artifact_data_csv processStyle", fixed = TRUE)
+
+  # style_nodes = FALSE still draws no styles
+  expect_no_match(put_diagram(workflow, style_nodes = FALSE, output = "raw"), "classDef",
+                  fixed = TRUE)
+})
+
+test_that("put() annotations without node_type give process-styled nodes (E5)", {
+  scan_dir <- file.path(tempdir(), "putior_untyped_nodes")
+  dir.create(scan_dir, showWarnings = FALSE)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"load", label:"Load", output:"data.csv"', file.path(scan_dir, "load.R"))
+
+  workflow <- put(scan_dir)
+  # put() leaves the column out when no annotation sets node_type
+  expect_false("node_type" %in% names(workflow))
+  expect_match(put_diagram(workflow, output = "raw"), "class load processStyle", fixed = TRUE)
+})
+
 test_that("get_node_shape handles workflow boundaries correctly", {
   # With boundaries enabled, should get stadium shapes (no special characters)
   expect_equal(get_node_shape("start", TRUE), c("([", "])"))
@@ -1166,8 +1226,9 @@ test_that("mermaid_text_size() measures what Mermaid compares (#56)", {
   )
   workflow <- data.frame(id = c("a", "b"), label = c("A", "B"), file_name = c("a.R", "b.R"),
                          input = c(NA, "x.csv"), output = c("x.csv", NA), stringsAsFactors = FALSE)
-  # Measured with mermaid.render(): Mermaid counts 99 for this diagram
-  expect_equal(mermaid_text_size(put_diagram(workflow, output = "raw")), 99)
+  # Measured with mermaid.render(): Mermaid counts 99 for this diagram (drawn
+  # without styles, as it was when measured; untyped nodes are styled since E5)
+  expect_equal(mermaid_text_size(put_diagram(workflow, style_nodes = FALSE, output = "raw")), 99)
   # A character outside the BMP is two UTF-16 code units, as in JavaScript
   expect_equal(mermaid_text_size("a\U0001F600b"), 4)
   # mermaid.run() rewrites <br> to <br/> before counting
