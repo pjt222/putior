@@ -240,6 +240,8 @@ test_that("the MCP tools scan an upper-case file with their default pattern", {
   expect_match(tools$put_merge(path = scan_dir, merge_strategy = "supplement"),
                '"id":"py".*"input":"data.csv"')
   expect_match(tools$put_diagram(path = scan_dir, source = "merge"), 'py["Load"]', fixed = TRUE)
+  expect_match(tools$put_diagram(path = scan_dir), 'py["Load"]', fixed = TRUE)
+  expect_match(tools$put_diagram(path = scan_dir, source = "auto"), 'app[["APP"]]', fixed = TRUE)
 })
 
 test_that("the ACP operations scan an upper-case file with their default pattern", {
@@ -259,6 +261,7 @@ test_that("the ACP operations scan an upper-case file with their default pattern
   expect_identical(acp_run("auto-detect workflow in")$input, "data.csv")
   expect_match(acp_run("generate annotation suggestions for"), "APP.PY", fixed = TRUE)
   expect_identical(acp_run("merge annotations in")$id, "py")
+  expect_match(acp_run("generate a diagram for"), 'py["Load"]', fixed = TRUE)
 })
 
 test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
