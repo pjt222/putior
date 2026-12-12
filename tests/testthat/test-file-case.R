@@ -80,6 +80,22 @@ test_that("put() scans upper-case extensions and lower-case makefile and dockerf
   expect_setequal(workflow$id, c("py", "sql", "yaml", "make", "docker"))
 })
 
+test_that("put() scans conf.YAML by default, but the functions limited to auto-detection do not", {
+  scan_dir <- make_case_dir("putior_case_yaml", list("conf.YAML" = '# put id:"yaml", label:"Config"'))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+
+  expect_identical(put(scan_dir)$id, "yaml")
+  # YAML has no auto-detection patterns, so it is outside their default
+  for (scan_function in list(
+    function() put_auto(scan_dir),
+    function() put_generate(scan_dir, output = "raw"),
+    function() put_merge(scan_dir)
+  )) {
+    expect_match(collect_case_warnings(scan_function())$warnings,
+                 "^No files matching pattern", all = FALSE)
+  }
+})
+
 test_that("put() matches a pattern the user passes as written", {
   scan_dir <- make_case_dir("putior_case_put_pattern", list("APP.PY" = python_lines))
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
