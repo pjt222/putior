@@ -212,6 +212,21 @@ test_that("put_merge() takes a single upper-case file by default, but not agains
   expect_equal(sum(startsWith(merge_scan$warnings, "File does not match pattern")), 2)
 })
 
+test_that("the MCP tools scan an upper-case file with their default pattern", {
+  skip_if_not_installed("ellmer")
+  skip_if_not_installed("jsonlite")
+  scan_dir <- make_case_dir("putior_case_mcp", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  tools <- putior_mcp_tools()
+
+  expect_match(tools$put(path = scan_dir), '"id":"py"', fixed = TRUE)
+  expect_match(tools$put_auto(path = scan_dir), '"input":"data.csv"', fixed = TRUE)
+  expect_match(tools$put_generate(path = scan_dir), "APP.PY", fixed = TRUE)
+  expect_match(tools$put_merge(path = scan_dir, merge_strategy = "supplement"),
+               '"id":"py".*"input":"data.csv"')
+  expect_match(tools$put_diagram(path = scan_dir, source = "merge"), 'py["Load"]', fixed = TRUE)
+})
+
 test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
   expect_identical(resolve_language_from_file("dir/makefile")$language, "makefile")
   expect_identical(resolve_language_from_file("MAKEFILE")$language, "makefile")
