@@ -181,8 +181,9 @@ test_that("put_merge() hands its default on, so both of its scans find an upper-
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
 
   # The id comes from put()'s annotation and the input from put_auto()'s
-  # detection. With the default "manual_priority", put()'s row alone would
-  # give the same result as the merge.
+  # detection. With the default "manual_priority" the merged row does not
+  # take put_auto()'s input, so only "supplement" shows in the values that
+  # put_auto() found the file.
   merged <- put_merge(scan_dir, merge_strategy = "supplement")
   expect_identical(merged$id, "py")
   expect_identical(merged$input, "data.csv")
