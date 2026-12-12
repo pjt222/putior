@@ -1,7 +1,8 @@
-# The default file-name patterns are matched without regard to case, so
-# APP.PY, query.SQL and makefile are scanned; a pattern the user passes is
-# matched as written (E14). Each folder holds one spelling only: Windows and
-# macOS file systems do not tell app.py and APP.PY apart.
+# A scan without `pattern` matches its default file-name pattern ignoring
+# case, so APP.PY, query.SQL and makefile are scanned; a pattern the user
+# passes, even a copy of the default, is matched as written (E14). Each
+# folder holds one spelling only: by default, Windows and macOS file systems
+# do not tell app.py and APP.PY apart.
 
 # Every warning that `code` raises, in order, and the value of `code`
 collect_case_warnings <- function(code) {
@@ -175,7 +176,7 @@ test_that("put_auto(), put_generate() and put_merge() match a pattern the user p
   expect_equal(sum(startsWith(merge_scan$warnings, "No files matching pattern")), 2)
 })
 
-test_that("an extensionless file in .FILENAME_MAP is known in any case", {
+test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
   expect_identical(resolve_language_from_file("dir/makefile")$language, "makefile")
   expect_identical(resolve_language_from_file("MAKEFILE")$language, "makefile")
   expect_identical(resolve_language_from_file("gnumakefile")$language, "makefile")
