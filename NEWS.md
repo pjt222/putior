@@ -356,19 +356,14 @@ versions of 0.2.0, not putior 0.1.0.
   folder itself, and a single scanned file, keep their base name, and so
   does a file whose path is not valid in the session's encoding (such as
   a folder named in Latin-1 on a UTF-8 system)
-* The default file-name pattern of `put()`, `put_auto()`, `put_generate()`
-  and `put_merge()` ignores case, so a scan without `pattern` now also
-  finds files such as `APP.PY` and `query.SQL` (and, in `put()`,
-  `conf.YAML`), and a `makefile` or `dockerfile` in lower case (GNU make
-  reads a `makefile`). 0.1.0's `put()` matched its default,
+* `put()`'s default file-name pattern ignores case, so a scan without
+  `pattern` now also finds files such as `APP.PY`, `query.SQL` and
+  `conf.YAML`. 0.1.0's `put()` matched its default,
   `"\\.(R|r|py|sql|sh|jl)$"`, as written, so it found `.R` and `.r` but
   not `.PY` or `.SQL`. A pattern you pass is still matched as written,
-  case included, and so are `exclude` patterns. A `Dockerfile`, `Makefile`
-  or `GNUmakefile` in any case also gets its language, is not reported as
-  a file reference without an extension, and is read as a file name by
-  `put_auto()`. On a file system that tells case apart, `x.py` and `x.PY`
-  in one folder are now both scanned; `put_auto()` gives them the ids `x`
-  and `x_2`, as it already did for `s.r` and `s.R`
+  case included, even a copy of the default, and so are `exclude`
+  patterns. On a file system that tells case apart, `x.py` and `x.PY` in
+  one folder are now both scanned
 
 ## Bug Fixes
 
@@ -514,6 +509,15 @@ development version.
   name the path, `put_merge()`, which scans with `put()` and
   `put_auto()`, names a file it cannot read the same way in both
   warnings.
+* The default file-name patterns of `put_auto()`, `put_generate()` and
+  `put_merge()` ignore case, as `put()`'s does, so a scan without
+  `pattern` also finds files such as `APP.PY` and `query.SQL`. All four
+  functions find a `makefile` or `dockerfile` in lower case (GNU make
+  reads a `makefile`). A `Dockerfile`, `Makefile` or `GNUmakefile` spelled
+  in another case also gets its language, is not reported as a file
+  reference without an extension, and is read as a file name by
+  `put_auto()`. `put_auto()` gives `x.py` and `x.PY` in one folder the
+  ids `x` and `x_2`, as it already did for `s.r` and `s.R`.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
