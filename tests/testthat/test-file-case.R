@@ -40,6 +40,8 @@ test_that("pattern_ignores_case() is TRUE only for a default that putior built",
   expect_false(pattern_ignores_case(NULL))
   expect_false(pattern_ignores_case(NA_character_))
   # The string itself is the one that build_file_pattern() gives
+  expect_identical(as.vector(default_file_pattern(detection_only = FALSE)),
+                   build_file_pattern(detection_only = FALSE))
   expect_identical(as.vector(default_file_pattern(detection_only = TRUE)),
                    build_file_pattern(detection_only = TRUE))
 })
