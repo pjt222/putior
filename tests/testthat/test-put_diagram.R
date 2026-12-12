@@ -547,6 +547,21 @@ test_that("a node without node_type gets the process style (E5)", {
   expect_no_match(put_diagram(workflow, output = "raw"), "class typed ", fixed = TRUE)
 })
 
+test_that("a factor node_type column is styled like a character one (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("untyped", "typed", "empty_type"),
+    label = c("Untyped", "Typed", "Empty type"),
+    node_type = factor(c(NA, "input", "")),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
+  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
+  expect_no_match(diagram_code, "class NA ", fixed = TRUE)
+})
+
 test_that("a workflow without a node_type column is styled as processes (E5)", {
   workflow <- data.frame(
     file_name = "a.R",
