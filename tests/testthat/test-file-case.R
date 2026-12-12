@@ -176,6 +176,18 @@ test_that("put_auto(), put_generate() and put_merge() match a pattern the user p
   expect_equal(sum(startsWith(merge_scan$warnings, "No files matching pattern")), 2)
 })
 
+test_that("put_merge() hands its default on, so both of its scans find an upper-case file", {
+  scan_dir <- make_case_dir("putior_case_merge_both", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+
+  # The id comes from put()'s annotation and the input from put_auto()'s
+  # detection. With the default "manual_priority", put()'s row alone would
+  # give the same result as the merge.
+  merged <- put_merge(scan_dir, merge_strategy = "supplement")
+  expect_identical(merged$id, "py")
+  expect_identical(merged$input, "data.csv")
+})
+
 test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
   expect_identical(resolve_language_from_file("dir/makefile")$language, "makefile")
   expect_identical(resolve_language_from_file("MAKEFILE")$language, "makefile")
