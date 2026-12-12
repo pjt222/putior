@@ -91,6 +91,15 @@ test_that("put() matches a pattern the user passes as written", {
   expect_identical(put(scan_dir, pattern = "\\.(py|PY)$")$id, "py")
 })
 
+test_that("exclude patterns are matched as written, case included", {
+  scan_dir <- make_case_dir("putior_case_exclude", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+
+  # A lower-case exclude leaves APP.PY in the scan; the upper-case one drops it
+  expect_identical(put(scan_dir, exclude = "app\\.py$")$id, "py")
+  expect_equal(nrow(collect_case_warnings(put(scan_dir, exclude = "APP\\.PY$"))$value), 0)
+})
+
 test_that("put() takes a single upper-case file by default, but not against a passed pattern", {
   scan_dir <- make_case_dir("putior_case_single", list("APP.PY" = python_lines))
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
