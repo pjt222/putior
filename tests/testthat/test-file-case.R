@@ -227,6 +227,25 @@ test_that("the MCP tools scan an upper-case file with their default pattern", {
   expect_match(tools$put_diagram(path = scan_dir, source = "merge"), 'py["Load"]', fixed = TRUE)
 })
 
+test_that("the ACP operations scan an upper-case file with their default pattern", {
+  scan_dir <- make_case_dir("putior_case_acp", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  # The server scans only below its root (#111)
+  previous_root <- .acp_state$root
+  .acp_state$root <- scan_dir
+  on.exit(.acp_state$root <- previous_root, add = TRUE)
+  acp_run <- function(request) {
+    execute_acp_request(list(list(role = "user", parts = list(
+      list(content = paste0(request, ' "', scan_dir, '"'), content_type = "text/plain")
+    ))))
+  }
+
+  expect_identical(acp_run("scan")$id, "py")
+  expect_identical(acp_run("auto-detect workflow in")$input, "data.csv")
+  expect_match(acp_run("generate annotation suggestions for"), "APP.PY", fixed = TRUE)
+  expect_identical(acp_run("merge annotations in")$id, "py")
+})
+
 test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
   expect_identical(resolve_language_from_file("dir/makefile")$language, "makefile")
   expect_identical(resolve_language_from_file("MAKEFILE")$language, "makefile")
