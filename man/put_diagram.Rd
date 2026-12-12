@@ -71,7 +71,8 @@ diagram also shows terminal outputs. Scripts that read another script
 to nodes with node_type "start" and "end". When TRUE, these nodes get distinctive
 workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.}
 
-\item{style_nodes}{Logical indicating whether to apply styling based on node_type}
+\item{style_nodes}{Logical indicating whether to apply styling based on node_type.
+A node without node_type is styled as a process, the default.}
 
 \item{theme}{Character string specifying color theme. Options:
 \itemize{

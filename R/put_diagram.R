@@ -38,7 +38,8 @@
 #' @param show_workflow_boundaries Logical indicating whether to apply special styling
 #'   to nodes with node_type "start" and "end". When TRUE, these nodes get distinctive
 #'   workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.
-#' @param style_nodes Logical indicating whether to apply styling based on node_type
+#' @param style_nodes Logical indicating whether to apply styling based on node_type.
+#'   A node without node_type is styled as a process, the default.
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
 #'     \item "light" - Default light theme with bright colors (default)
