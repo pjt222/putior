@@ -188,6 +188,20 @@ test_that("put_merge() hands its default on, so both of its scans find an upper-
   expect_identical(merged$input, "data.csv")
 })
 
+test_that("put_merge() takes a single upper-case file by default, but not against a passed pattern", {
+  scan_dir <- make_case_dir("putior_case_merge_single", list("APP.PY" = python_lines))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  single_file <- file.path(scan_dir, "APP.PY")
+
+  merged <- put_merge(single_file, merge_strategy = "supplement")
+  expect_identical(merged$id, "py")
+  expect_identical(merged$input, "data.csv")
+  # put() and put_auto() each skip the file
+  merge_scan <- collect_case_warnings(put_merge(single_file, pattern = "\\.py$"))
+  expect_equal(nrow(merge_scan$value), 0)
+  expect_equal(sum(startsWith(merge_scan$warnings, "File does not match pattern")), 2)
+})
+
 test_that("an extensionless file in .FILENAME_MAP is known ignoring case", {
   expect_identical(resolve_language_from_file("dir/makefile")$language, "makefile")
   expect_identical(resolve_language_from_file("MAKEFILE")$language, "makefile")
