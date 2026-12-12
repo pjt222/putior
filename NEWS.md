@@ -357,8 +357,8 @@ versions of 0.2.0, not putior 0.1.0.
   does a file whose path is not valid in the session's encoding (such as
   a folder named in Latin-1 on a UTF-8 system)
 * `put()`'s default file-name pattern ignores case, so a scan without
-  `pattern` now also finds files such as `APP.PY`, `query.SQL` and
-  `conf.YAML`. 0.1.0's `put()` matched its default,
+  `pattern` now also finds files such as `APP.PY` and `query.SQL`.
+  0.1.0's `put()` matched its default,
   `"\\.(R|r|py|sql|sh|jl)$"`, as written, so it found `.R` and `.r` but
   not `.PY` or `.SQL`. A pattern you pass is still matched as written,
   case included, even a copy of the default, and so are `exclude`
