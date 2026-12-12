@@ -485,8 +485,9 @@ versions of 0.2.0, not putior 0.1.0.
   style. Such a node was drawn with the process shape, the documented
   default, but without a style, so Mermaid drew it in its own default
   colours under every theme. This includes every node of a project whose
-  annotations set no `node_type` at all. A `node_type` putior does not
-  know (which validation warns about) still gets no style.
+  annotations set no `node_type` at all. An empty `node_type` counts as
+  none; a `node_type` putior does not know, such as a misspelt one, still
+  gets no style.
 * The light theme, the default, draws `start` nodes with darker text
   (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
   against the node's fill, below the 4.5:1 that WCAG asks for text, and
