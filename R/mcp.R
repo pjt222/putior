@@ -876,9 +876,10 @@ make_tool_put_diagram <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: all supported extensions, or with ",
-          "auto or merge the languages with auto-detection, ignoring case; a ",
-          "pattern you pass is matched as written, case included)"
+          "File pattern regex (default, matched ignoring case: all supported ",
+          "extensions, or with auto or merge the languages with ",
+          "auto-detection; a pattern you pass is matched as written, case ",
+          "included)"
         ),
         required = FALSE
       ),
