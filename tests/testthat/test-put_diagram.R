@@ -364,7 +364,7 @@ test_that("output = \"file_raw\" writes the code without the fence (E8)", {
   expect_message(
     returned <- put_diagram(workflow, output = "file_raw", file = raw_file,
                             title = "Raw file test"),
-    paste("saved to", raw_file, "without the ```mermaid fence"),
+    paste0("Diagram saved to: ", raw_file, " (without the ```mermaid fence)"),
     fixed = TRUE
   )
   expect_identical(returned, raw_code)

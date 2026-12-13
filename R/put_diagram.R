@@ -1990,7 +1990,7 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
         file <- "workflow_diagram.mmd"
       }
       writeLines(mermaid_code, file)
-      message("Diagram saved to ", file, " without the ```mermaid fence")
+      message("Diagram saved to: ", file, " (without the ```mermaid fence)")
     },
     "clipboard" = {
       copy_to_clipboard(
