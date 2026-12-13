@@ -693,22 +693,27 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #' a colon come first after put and its separator, as in \code{# put id:"a"},
 #' \code{# put| label:'L'} or \code{# put: id:"a"}. A comment such as
 #' \code{# put the results in a list}, or a swagger-jsdoc \code{*   put:} key,
-#' has none (#137). The key has no spaces, commas, colons or quotes. No quote
-#' is required after the colon, so that \code{# put id:my_node} still counts,
-#' and put() warns that it cannot read it.
+#' has none (#137). The key has no spaces, commas, colons, quotes or equals
+#' signs. No quote is required after the colon, so that
+#' \code{# put id:my_node} still counts, and put() warns that it cannot read
+#' it. For the same reason a key in quotes and an \code{=} in place of the
+#' colon count too: \code{# put "id":"a"} and \code{# put id="a"} are
+#' annotations that put() warns about.
 #'
 #' @param annotation_lines Lines that match a PUT annotation pattern
 #' @return A logical vector, TRUE where the text after put starts with a key
-#'   and a colon
+#'   (in quotes or not) and a colon or an equals sign
 #' @noRd
 has_leading_property <- function(annotation_lines) {
   # The engine and the whitespace of the patterns that find annotation
   # lines, so that a Unicode space after put counts here as it does there.
   # [^p]* reaches the first "put": no comment prefix contains a p. After
   # the separator may come a | or : after spaces (# put : id:"a"), which
-  # put() then tries to read, as it did before.
+  # put() then tries to read, as it did before. A key in quotes or an =
+  # (# put "id":"a", # put id="a") counts too, so that put() still warns
+  # about those common mistakes
   grepl(
-    "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*[^[:space:],:\"']+\\s*:",
+    "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*[\"']?[^[:space:],:\"'=]+[\"']?\\s*[:=]",
     annotation_lines
   )
 }
@@ -721,10 +726,11 @@ has_leading_property <- function(annotation_lines) {
 #' a file in which there is one.
 #'
 #' A line counts when the text after put starts with a property
-#' (\code{key:}). A single-line comment counts as well when it ends with a
-#' continuation backslash, as the first line of a multiline annotation may,
-#' or when the next line starts with the comment prefix and a property, so
-#' that put() can say that a backslash is missing (#122). Other comments
+#' (\code{key:}, or a mistyped one such as \code{"key":} or \code{key=}).
+#' A single-line comment counts as well when it ends with a continuation
+#' backslash, as the first line of a multiline annotation may, or when the
+#' next non-blank line starts with the comment prefix and a property with a
+#' quoted value, so that put() can say that a backslash is missing (#122). Other comments
 #' that start with put, such as \code{# put the results in a list}, are
 #' ordinary comments (#137).
 #'

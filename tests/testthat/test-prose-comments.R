@@ -69,6 +69,24 @@ test_that("an annotation whose first property cannot be read still warns (#137)"
   }
 })
 
+test_that("a first property with a quoted key or an = still gives put()'s warning (#137)", {
+  # Common mistakes (JSON keys, = from other languages): put() still takes
+  # the line for an annotation, reads what it can and warns about the rest
+  mistyped_lines <- list(
+    list('# put id="load", label:"Load"', 1L),
+    list('# put "id":"load", label:"Load"', 1L),
+    list("# put 'id':'load', label:'Load'", 1L),
+    list('# put id = "load", label:"Load"', 1L),
+    list('# put id="load"', 0L),
+    list('# put "id":"load"', 0L)
+  )
+  for (mistyped in mistyped_lines) {
+    scan <- scan_one_file("typo.R", c(mistyped[[1]], "x <- 1"))
+    expect_identical(scan$nodes, mistyped[[2]], label = mistyped[[1]])
+    expect_length(scan$warnings, 1)
+  }
+})
+
 test_that("the annotation forms that put() read before keep their node (#137)", {
   annotated_files <- list(
     list("a.R", '#put id:"a"'),
