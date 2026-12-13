@@ -243,14 +243,7 @@ flowchart TD
 
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class diagram_gen processStyle
-    class styling processStyle
-    class node_defs processStyle
-    class connections processStyle
-    class process_file processStyle
-    class validate processStyle
-    class parser processStyle
-    class convert_df processStyle
+    class diagram_gen,styling,node_defs,connections,process_file,validate,parser,convert_df processStyle
     classDef startStyle fill:#fef3c7,stroke:#d97706,stroke-width:3px,color:#92400e
     class put_entry startStyle
     classDef endStyle fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#15803d
