@@ -174,6 +174,13 @@ test_that("a Unicode space after put counts as it does when put() finds the line
     expect_identical(scan$ids, "a", label = sprintf("U+%04X", code_point))
     expect_identical(scan$warnings, character(), label = sprintf("U+%04X", code_point))
   }
+  # The same for a Unicode space after the backslash that continues a line;
+  # put() warns that it ignores the unquoted label:L, as before
+  scan <- scan_one_file("b.R", c(
+    paste0("# put \\", intToUtf8(0x3000)), "#   label:L, \\", '#   id:"a"', "x <- 1"
+  ))
+  expect_identical(scan$ids, "a")
+  expect_length(scan$warnings, 1)
 })
 
 test_that("a comment that starts with put still says that a backslash is missing (#122, #137)", {

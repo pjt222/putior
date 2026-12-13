@@ -758,7 +758,7 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
   put_line_indices <- grep(put_pattern, lines)
   starts_annotation <- vapply(put_line_indices, function(line_idx) {
     has_leading_property(lines[line_idx]) ||
-      grepl("\\\\\\s*$", lines[line_idx], useBytes = TRUE) ||
+      grepl("\\\\\\s*$", lines[line_idx]) ||
       !is.na(next_property_line(lines, line_idx, escaped_prefix, put_pattern,
                                 prefix_required = TRUE))
   }, logical(1))
