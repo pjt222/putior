@@ -395,6 +395,9 @@ test_that("an unknown output value that looks like a file name gets a hint (E8)"
   latin1_value <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9, 0x2e, 0x6d, 0x6d, 0x64)))
   latin1_warning <- output_warning(latin1_value)
   expect_true(grepl("output = \"file_raw\"", latin1_warning, fixed = TRUE, useBytes = TRUE))
+  latin1_md_value <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9, 0x2e, 0x6d, 0x64)))
+  latin1_md_warning <- output_warning(latin1_md_value)
+  expect_true(grepl("output = \"file\", file = ", latin1_md_warning, fixed = TRUE, useBytes = TRUE))
 })
 
 test_that("output = \"file_raw\" writes the code without the fence (E8)", {
