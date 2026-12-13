@@ -670,6 +670,53 @@ test_that("put_generate(insert = TRUE) adds blank lines only between the annotat
   expect_identical(spaces_first$lines, c(spaces_first$suggestion, " \t ", code_lines[1]))
 })
 
+test_that("put_generate(insert = TRUE) skips a file exactly when put() reads an annotation in it", {
+  insert_dir <- file.path(tempdir(), "putior_insert_existing")
+  unlink(insert_dir, recursive = TRUE)
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+
+  # The file's lines after insert = TRUE, and the messages it gave
+  insert_into <- function(file_name, lines) {
+    file_path <- file.path(insert_dir, file_name)
+    writeLines(lines, file_path)
+    insert_messages <- character()
+    withCallingHandlers(
+      put_generate(file_path, output = "raw", insert = TRUE),
+      message = function(m) {
+        insert_messages <<- c(insert_messages, conditionMessage(m))
+        invokeRestart("muffleMessage")
+      }
+    )
+    list(lines = readLines(file_path), messages = insert_messages,
+         nodes = nrow(put(file_path, validate = FALSE)))
+  }
+
+  # An annotation inside a block comment: on a line of the block, on the
+  # line that opens it, or in a block of one line. put() reads each, so the
+  # file is skipped and keeps one node
+  js_code <- "const data = fs.readFileSync('data.json');"
+  block_files <- list(
+    block_body.js = c("/**", ' * put id:"load", label:"Load"', " */", js_code),
+    block_open.js = c('/** put id:"load", label:"Load" */', js_code),
+    block_one_line.js = c('/* put id:"load", label:"Load" */', js_code)
+  )
+  for (file_name in names(block_files)) {
+    result <- insert_into(file_name, block_files[[file_name]])
+    expect_identical(result$lines, block_files[[file_name]])
+    expect_true(any(grepl(paste("Skipping", file_name), result$messages, fixed = TRUE)))
+    expect_identical(result$nodes, 1L)
+  }
+
+  # A comment that starts with "put" but is no annotation, as put() reads
+  # it: the file gets one, below the header
+  putative_lines <- c("# putative outlier filter", "x <- read.csv('data.csv')")
+  putative <- insert_into("putative.R", putative_lines)
+  expect_true(any(grepl("Inserted annotation into: putative.R", putative$messages, fixed = TRUE)))
+  expect_identical(putative$lines[1:2], c(putative_lines[1], ""))
+  expect_identical(putative$nodes, 1L)
+})
+
 test_that("put_generate(insert = TRUE) inserts above a line that is not valid UTF-8", {
   insert_dir <- file.path(tempdir(), "putior_insert_latin1")
   unlink(insert_dir, recursive = TRUE)
