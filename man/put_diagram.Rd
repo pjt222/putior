@@ -7,7 +7,7 @@
 put_diagram(
   workflow,
   output = "console",
-  file = "workflow_diagram.md",
+  file = NULL,
   title = NULL,
   direction = "TD",
   node_labels = "label",
@@ -33,12 +33,26 @@ put_diagram(
 \item{output}{Character string specifying output format. Options:
 \itemize{
 \item "console" - Print to console (default)
-\item "file" - Save to file specified by \code{file} parameter
-\item "clipboard" - Copy to clipboard (if available)
+\item "file" - Save to the file named by \code{file}, inside a Markdown
+code fence, after a heading with the \code{title} if one is given
+\item "file_raw" - Save the bare Mermaid code to the file named by
+\code{file}, without the fence and the heading: for a \code{.mmd}
+file that mermaid-cli renders. Without \code{file}, it writes
+\code{workflow_diagram.mmd}
+\item "clipboard" - Copy to the clipboard inside a Markdown code fence,
+as the console prints it: for a README or an issue
+\item "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
+without the fence: for an editor that hands the text to Mermaid as
+it is, since Mermaid's parser rejects the fence
 \item "raw" - Return raw mermaid code without markdown fences (for knitr/pkgdown)
-}}
+}
+Both clipboard values need the clipr package; without it,
+\code{put_diagram()} warns and prints the text instead.}
 
-\item{file}{Character string specifying output file path (used when output = "file")}
+\item{file}{Character string specifying output file path (used when
+output = "file" or "file_raw"). Default \code{NULL}:
+\code{"workflow_diagram.md"} for output = "file" and
+\code{"workflow_diagram.mmd"} for output = "file_raw"}
 
 \item{title}{Character string for diagram title (optional). The drawn
 title shows it as written, except when it contains a \code{<}: Mermaid

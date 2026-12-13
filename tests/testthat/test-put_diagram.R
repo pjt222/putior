@@ -312,6 +312,196 @@ test_that("put_diagram() handles clipboard output", {
   }
 })
 
+test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
+  workflow <- create_test_workflow()
+  # Mock putior's own copy_to_clipboard(), so that no real clipboard and no
+  # other package's namespace is touched
+  copied <- list()
+  local_mocked_bindings(
+    copy_to_clipboard = function(content, success_msg, fallback_content = NULL) {
+      copied[[length(copied) + 1]] <<- list(content = content, fallback = fallback_content)
+      message(success_msg)
+      invisible(NULL)
+    }
+  )
+  raw_code <- put_diagram(workflow, output = "raw")
+  expect_message(
+    returned <- put_diagram(workflow, output = "clipboard_raw"),
+    "Diagram copied to clipboard (without the ```mermaid fence)",
+    fixed = TRUE
+  )
+  expect_length(copied, 1)
+  expect_identical(copied[[1]]$content, raw_code)
+  expect_null(copied[[1]]$fallback)
+  expect_identical(returned, raw_code)
+  expect_no_match(copied[[1]]$content, "```", fixed = TRUE)
+
+  # The fenced clipboard default is unchanged
+  expect_message(put_diagram(workflow, output = "clipboard"), "copied to clipboard", fixed = TRUE)
+  expect_identical(copied[[2]]$content, paste0("```mermaid\n", raw_code, "\n```"))
+})
+
+test_that("an unknown output value names clipboard_raw among the valid ones (E8)", {
+  workflow <- create_test_workflow()
+  expect_warning(
+    capture.output(put_diagram(workflow, output = "clipbord_raw")),
+    "\"clipboard_raw\"",
+    fixed = TRUE
+  )
+  expect_warning(
+    capture.output(put_diagram(workflow, output = "file_rw")),
+    "\"file_raw\"",
+    fixed = TRUE
+  )
+})
+
+test_that("an output value that is not one string stops (E8)", {
+  workflow <- create_test_workflow()
+  # In a scratch folder: switch() read a number as a position, and 3 wrote
+  # workflow_diagram.md
+  scratch_dir <- tempfile("putior_output_type_")
+  dir.create(scratch_dir)
+  old_dir <- setwd(scratch_dir)
+  on.exit({
+    setwd(old_dir)
+    unlink(scratch_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  not_one_string <- list(3, 0L, NA, NA_character_, TRUE, factor("raw"), c("console", "raw"),
+                         character(0), NULL)
+  for (output_value in not_one_string) {
+    expect_error(
+      capture.output(put_diagram(workflow, output = output_value)),
+      "output must be one string",
+      fixed = TRUE
+    )
+  }
+  expect_identical(list.files(), character(0))
+  # The error lists the valid values
+  expect_error(put_diagram(workflow, output = 3), "\"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\"",
+               fixed = TRUE)
+})
+
+test_that("an unknown output value that looks like a file name gets a hint (E8)", {
+  workflow <- create_test_workflow()
+  output_warning <- function(output) {
+    warning_text <- NULL
+    withCallingHandlers(
+      capture.output(put_diagram(workflow, output = output)),
+      warning = function(w) {
+        warning_text <<- conditionMessage(w)
+        invokeRestart("muffleWarning")
+      }
+    )
+    warning_text
+  }
+  # A .mmd file renders only without the fence
+  expect_match(output_warning("workflow.mmd"),
+               "Did you mean: put_diagram(workflow, output = \"file_raw\", file = \"workflow.mmd\")?",
+               fixed = TRUE)
+  expect_match(output_warning("out/workflow.md"),
+               "Did you mean: put_diagram(workflow, output = \"file\", file = \"out/workflow.md\")?",
+               fixed = TRUE)
+  # A value without a dot, a slash or a backslash gets only the valid values
+  typo_warning <- output_warning("file_rw")
+  expect_match(typo_warning, "\"file_raw\", \"clipboard\"", fixed = TRUE)
+  expect_no_match(typo_warning, "Did you mean", fixed = TRUE)
+  # Each part of the rule: any case, a dot, a slash or a backslash alone, the end of the name
+  expect_match(output_warning("workflow.MMD"), "output = \"file_raw\"", fixed = TRUE)
+  expect_match(output_warning("workflow.mermaid"), "output = \"file_raw\"", fixed = TRUE)
+  expect_match(output_warning("workflow.mermaid.md"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("workflow.md"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("out/workflow"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("out\\workflow"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("workflow.mmd.md"), "output = \"file\", file = ", fixed = TRUE)
+  expect_no_match(output_warning("mmd"), "Did you mean", fixed = TRUE)
+  # The suggested call is R code that can be pasted, also for a Windows path
+  windows_hint <- output_warning("C:\\Users\\me\\workflow.mmd")
+  expect_match(windows_hint, "file = \"C:\\\\Users\\\\me\\\\workflow.mmd\")?", fixed = TRUE)
+  expect_no_error(parse(text = sub("^.*Did you mean: (.*)\\?$", "\\1", windows_hint)))
+  # A value that is not valid UTF-8 still gets its hint: the rule reads
+  # bytes. The warning quotes the value as given, so it is matched by bytes
+  latin1_value <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9, 0x2e, 0x6d, 0x6d, 0x64)))
+  latin1_warning <- output_warning(latin1_value)
+  expect_true(grepl("output = \"file_raw\"", latin1_warning, fixed = TRUE, useBytes = TRUE))
+  latin1_md_value <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9, 0x2e, 0x6d, 0x64)))
+  latin1_md_warning <- output_warning(latin1_md_value)
+  expect_true(grepl("output = \"file\", file = ", latin1_md_warning, fixed = TRUE, useBytes = TRUE))
+})
+
+test_that("output = \"file_raw\" writes the code without the fence (E8)", {
+  workflow <- create_test_workflow()
+  raw_code <- put_diagram(workflow, output = "raw", title = "Raw file test")
+  raw_file <- tempfile(fileext = ".mmd")
+  on.exit(unlink(raw_file), add = TRUE)
+
+  expect_message(
+    returned <- put_diagram(workflow, output = "file_raw", file = raw_file,
+                            title = "Raw file test"),
+    paste0("Diagram saved to: ", raw_file, " (without the ```mermaid fence)"),
+    fixed = TRUE
+  )
+  expect_identical(returned, raw_code)
+  # Exactly the code that output = "raw" returns, title in its frontmatter,
+  # with no fence and no Markdown heading
+  expect_identical(readLines(raw_file), strsplit(raw_code, "\n", fixed = TRUE)[[1]])
+  expect_false(any(grepl("```", readLines(raw_file), fixed = TRUE)))
+
+  # output = "file" still writes the fence
+  fenced_file <- tempfile(fileext = ".md")
+  on.exit(unlink(fenced_file), add = TRUE)
+  expect_message(put_diagram(workflow, output = "file", file = fenced_file), "Diagram saved to: ",
+                 fixed = TRUE)
+  expect_true("```mermaid" %in% readLines(fenced_file))
+})
+
+test_that("output = \"file_raw\" without a file writes workflow_diagram.mmd (E8)", {
+  workflow <- create_test_workflow()
+  scratch_dir <- tempfile("putior_file_raw_")
+  dir.create(scratch_dir)
+  old_dir <- setwd(scratch_dir)
+  on.exit({
+    setwd(old_dir)
+    unlink(scratch_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  raw_code <- put_diagram(workflow, output = "raw")
+  expect_message(put_diagram(workflow, output = "file_raw"), "workflow_diagram.mmd", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  expect_identical(readLines("workflow_diagram.mmd"), strsplit(raw_code, "\n", fixed = TRUE)[[1]])
+  # A file named anyway wins, even with the .md default's name
+  expect_message(put_diagram(workflow, output = "file_raw", file = "workflow_diagram.md"),
+                 "workflow_diagram.md", fixed = TRUE)
+  expect_false(any(grepl("```", readLines("workflow_diagram.md"), fixed = TRUE)))
+
+  # file = NULL counts as no file, as it does for output = "file"
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file_raw", file = NULL), "workflow_diagram.mmd",
+                 fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  # output = "file" without a file keeps its own default, with the fence
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file"), "workflow_diagram.md", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
+  expect_true("```mermaid" %in% readLines("workflow_diagram.md"))
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file", file = NULL), "workflow_diagram.md",
+                 fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
+
+  # A wrapper that passes put_diagram()'s own default on gets the same
+  # names: the default is NULL, not the name for "file"
+  wrapper <- function(output, file = formals(put_diagram)$file) {
+    put_diagram(workflow, output = output, file = file)
+  }
+  unlink(list.files())
+  expect_message(wrapper("file_raw"), "workflow_diagram.mmd", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  unlink(list.files())
+  expect_message(wrapper("file"), "workflow_diagram.md", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
+})
+
 # ============================================================================
 # Artifact functionality tests
 # ============================================================================
