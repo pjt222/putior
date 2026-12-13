@@ -202,7 +202,10 @@ get_supported_extensions <- function() {
 #' Get Language Name from File Extension
 #'
 #' Converts a file extension to a standardized language name used internally
-#' for detection pattern lookup.
+#' for detection pattern lookup. Case does not matter, except that the
+#' upper-case extensions \code{C} and \code{H} give \code{"cpp"}, as compilers
+#' such as gcc read \code{x.C} and \code{x.H} as C++, while \code{c} and
+#' \code{h} give \code{"c"}.
 #'
 #' @param ext Character string of the file extension (without dot)
 #' @return Character string of the language name, or NULL if not supported
@@ -215,8 +218,13 @@ get_supported_extensions <- function() {
 #' ext_to_language("py")    # Returns "python"
 #' ext_to_language("sql")   # Returns "sql"
 #' ext_to_language("js")    # Returns "javascript"
+#' ext_to_language("C")     # Returns "cpp"
 #' ext_to_language("xyz")   # Returns NULL
 ext_to_language <- function(ext) {
+  # Upper-case .C and .H are C++ (gcc reads them so), unlike .c and .h
+  if (ext %in% c("C", "H")) {
+    return("cpp")
+  }
   ext <- tolower(ext)
 
   if (ext %in% names(.LANGUAGE_MAP)) {
@@ -235,10 +243,13 @@ ext_to_language <- function(ext) {
 #' @return Named list with language, ext, and comment_prefix
 #' @noRd
 resolve_language_from_file <- function(file_path) {
-  file_ext <- tolower(tools::file_ext(file_path))
+  # The language is looked up with the extension as written (x.C is C++);
+  # ext and the comment syntax take it in lower case
+  written_ext <- tools::file_ext(file_path)
+  file_ext <- tolower(written_ext)
   if (nchar(file_ext) > 0) {
     return(list(
-      language = ext_to_language(file_ext),
+      language = ext_to_language(written_ext),
       ext = file_ext,
       comment_prefix = get_comment_prefix(file_ext)
     ))

@@ -14,13 +14,17 @@ Character string of the language name, or NULL if not supported
 }
 \description{
 Converts a file extension to a standardized language name used internally
-for detection pattern lookup.
+for detection pattern lookup. Case does not matter, except that the
+upper-case extensions \code{C} and \code{H} give \code{"cpp"}, as compilers
+such as gcc read \code{x.C} and \code{x.H} as C++, while \code{c} and
+\code{h} give \code{"c"}.
 }
 \examples{
 ext_to_language("r")     # Returns "r"
 ext_to_language("py")    # Returns "python"
 ext_to_language("sql")   # Returns "sql"
 ext_to_language("js")    # Returns "javascript"
+ext_to_language("C")     # Returns "cpp"
 ext_to_language("xyz")   # Returns NULL
 }
 \seealso{

@@ -1382,7 +1382,9 @@ make_tool_ext_to_language <- function() {
     fun = mcp_ext_to_language,
     description = paste0(
       "Convert a file extension to a standardized language name. ",
-      "Used for detection pattern lookup. For an unsupported extension, says so."
+      "Used for detection pattern lookup. Case does not matter, except that ",
+      "upper-case 'C' and 'H' give 'cpp' (C++), as gcc reads them. ",
+      "For an unsupported extension, says so."
     ),
     name = "ext_to_language",
     annotations = list(

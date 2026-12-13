@@ -519,7 +519,11 @@ development version.
   in another case also gets its language, is not reported as a file
   reference without an extension, and is read as a file name by
   `put_auto()`. `put_auto()` gives `x.py` and `x.PY` in one folder the
-  ids `x` and `x_2`, as it already did for `s.r` and `s.R`.
+  ids `x` and `x_2`, as it already did for `s.r` and `s.R`. An upper-case
+  `.C` or `.H` file is read as C++, as gcc reads it: `put_auto()` applies
+  C++'s detection patterns to it, and `ext_to_language("C")` and
+  `ext_to_language("H")` give `"cpp"`. `.c` and `.h` stay C, and `.M`
+  stays MATLAB
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.

@@ -341,3 +341,39 @@ test_that("a reference to a lower-case makefile is neither missing an extension 
   expect_true(is_likely_file_path("build/dockerfile"))
   expect_false(is_likely_file_path("readme"))
 })
+
+test_that("upper-case .C and .H are C++, lower-case .c and .h are C", {
+  # gcc reads x.C and x.H as C++ (answer to Q7 of the E14 review)
+  expect_identical(ext_to_language("C"), "cpp")
+  expect_identical(ext_to_language("H"), "cpp")
+  expect_identical(ext_to_language("c"), "c")
+  expect_identical(ext_to_language("h"), "c")
+  expect_identical(ext_to_language("CPP"), "cpp")
+  # .M stays MATLAB: putior knows no Objective-C
+  expect_identical(ext_to_language("M"), "matlab")
+
+  # The extension and the comment syntax are taken in lower case
+  upper_source <- resolve_language_from_file(file.path("src", "main.C"))
+  expect_identical(upper_source[c("language", "ext", "comment_prefix")],
+                   list(language = "cpp", ext = "c", comment_prefix = "//"))
+  expect_identical(resolve_language_from_file("x.H")[c("language", "ext")],
+                   list(language = "cpp", ext = "h"))
+  expect_identical(resolve_language_from_file("main.c")$language, "c")
+  expect_identical(resolve_language_from_file("x.h")$language, "c")
+})
+
+test_that("put_auto() applies C++'s patterns to main.C and C's to main.c", {
+  # std::ifstream is one of C++'s input patterns, not one of C's
+  cpp_lines <- c("#include <fstream>", 'std::ifstream in("data.txt");')
+  for (file_name in c("main.C", "main.c")) {
+    scan_dir <- make_case_dir("putior_case_cpp", stats::setNames(list(cpp_lines), file_name))
+    workflow <- put_auto(scan_dir)
+    single_file_workflow <- put_auto(file.path(scan_dir, file_name), pattern = "\\.[Cc]$")
+    unlink(scan_dir, recursive = TRUE)
+    expected_input <- if (file_name == "main.C") "data.txt" else NA_character_
+    expect_identical(workflow$input, expected_input, label = paste(file_name, "by default"))
+    expect_identical(single_file_workflow$input, expected_input,
+                     label = paste(file_name, "with a passed pattern"))
+    expect_identical(workflow$file_type, "c", label = paste(file_name, "file_type"))
+  }
+})
