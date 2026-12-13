@@ -805,6 +805,12 @@ test_that("one class line lists all nodes of a style, in workflow order", {
   expect_identical(classes[order(names(classes))],
                    c(clean = "processStyle", done = "endStyle", load = "processStyle",
                      raw = "inputStyle", report = "outputStyle"))
+
+  # A repeated id (put() warns about it) is one node, listed once
+  workflow$id[4] <- "load"
+  repeated_code <- suppressWarnings(put_diagram(workflow, output = "raw"))
+  expect_match(repeated_code, "\n    class load processStyle\n", fixed = TRUE)
+  expect_no_match(repeated_code, "load,load", fixed = TRUE)
 })
 
 test_that("the light theme's node text and outlines are legible (E7)", {
