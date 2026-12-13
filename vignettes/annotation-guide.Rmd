@@ -149,7 +149,7 @@ PUT annotations support several formats to fit different coding styles:
 
 A value can contain the kind of quote it is not wrapped in, as in `label:"Don't panic"` or `label:'Say "hi"'`, but not its own. There are no escapes: a backslash stays as it is, so Windows paths such as `"C:\data\in.csv"` work. A comment may follow the last value, as in the lines above: whitespace and then `#`, `--`, `//` or `%`. With `validate = TRUE` (the default), `put()` warns about each property it cannot read.
 
-A comment is an annotation only when a property (`key:`) comes first after `put`, or when it may be the first line of a multiline annotation: it ends with `\`, or the next line has the comment prefix and starts with a property, and then `put()` warns that the `\` is missing. Comments such as `# put the results in a list` or the `put:` keys of a swagger-jsdoc block are ordinary comments, and `put()` passes over them without a warning; so is `# put id "x", label:"Load"`, whose first property has no colon.
+A comment is an annotation only when a property (`key:`) comes first after `put`; a mistyped one such as `"id":"a"` or `id="a"` counts too, so that `put()` warns about it. A single-line comment without one counts only when it may be the first line of a multiline annotation: it ends with `\`, or the next non-blank line has the comment prefix and starts with a property (`key:"value"`), and then `put()` warns that the `\` is missing. Comments such as `# put the results in a list` or the `put:` keys in a swagger-jsdoc block comment are ordinary comments, and `put()` passes over them without a warning; so is `# put id "x", label:"Load"`, whose first property has neither a colon nor an `=`.
 
 ### Multiline Annotations
 

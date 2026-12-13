@@ -578,18 +578,24 @@ development version.
   `# put| label:"Load"` (#137). `put()` no longer warns about prose
   comments such as `# put the results in a list`, `-- put the rows into
   staging` or `// put the data aside`, or about the `put:` keys of
-  swagger-jsdoc blocks in JavaScript and TypeScript files, and
+  swagger-jsdoc blocks in JavaScript and TypeScript block comments, and
   `put_generate(insert = TRUE)` no longer skips a file because of them. A
   comment such as `# put the output in: "results.csv"` no longer gives a
-  node with a generated id. The first line of a multiline annotation still
-  counts when it ends with `\`, and a comment followed by a line that
-  starts with a property still gets the warning that a backslash is
-  missing. A line whose first property has no colon, such as
-  `# put id "x", label:"Load"`, is now an ordinary comment: `put()` read
-  its label and warned about `id "x"`.
+  node with a generated id. A first property with a quoted key or an `=`
+  (`# put "id":"load"`, `# put id="load"`) still counts, so `put()` still
+  warns about it, and so does a comment whose first word ends with a
+  colon, such as `# put TODO: fix later`. The first line of a multiline
+  annotation still counts when it ends with `\`, and a comment followed by
+  a line with the comment prefix and a property (`key:"value"`) still gets
+  the warning that a backslash is missing. `# put id "x", label:"Load"`,
+  whose first property has neither a colon nor an `=`, is now an ordinary
+  comment: `put()` read its label and warned about `id "x"`.
+  `is_valid_put_annotation()` returns `FALSE` for the comments that `put()`
+  no longer takes for annotations.
 * The warning about an annotation that `put()` cannot read shows the
   expected format with the line's comment prefix (`-- put`, `// put`,
-  `% put`, or `* put` inside a block comment); it always showed `# put`.
+  `% put`; `* put` inside a block comment and `/* put` on the line that
+  opens one); it always showed `# put`.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.

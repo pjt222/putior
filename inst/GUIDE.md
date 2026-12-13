@@ -69,7 +69,7 @@ results <- analyze(clean)
 | `output` | No | Output files/data | `output:"result.rds"` |
 | `node_type` | No | Shape: input, process (default), output, decision, start, end | `node_type:"decision"` |
 
-Values go in double or single quotes. A value may contain the other kind of quote (`label:"Don't panic"`, `label:'Say "hi"'`) but not its own; there are no escapes, so backslashes in Windows paths stay as they are. A comment may follow the last value (`# put id:"a", label:"Load"   # first step`). With `validate = TRUE` (the default), `put()` warns about each property it cannot read. A comment with no property (`key:`) right after `put`, such as `# put the results in a list`, is an ordinary comment, unless it ends with `\` or the next line has the prefix and starts with a property (then `put()` warns that the `\` is missing).
+Values go in double or single quotes. A value may contain the other kind of quote (`label:"Don't panic"`, `label:'Say "hi"'`) but not its own; there are no escapes, so backslashes in Windows paths stay as they are. A comment may follow the last value (`# put id:"a", label:"Load"   # first step`). With `validate = TRUE` (the default), `put()` warns about each property it cannot read. A comment with no property (`key:`) right after `put`, such as `# put the results in a list`, is an ordinary comment, unless it ends with `\` or the next non-blank line has the prefix and starts with a property (then `put()` warns that the `\` is missing). A mistyped first property such as `"id":"a"` or `id="a"` still counts, and `put()` warns about it.
 
 ### Multiline Annotations
 
