@@ -52,7 +52,8 @@
 #' @param show_workflow_boundaries Logical indicating whether to apply special styling
 #'   to nodes with node_type "start" and "end". When TRUE, these nodes get distinctive
 #'   workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.
-#' @param style_nodes Logical indicating whether to apply styling based on node_type
+#' @param style_nodes Logical indicating whether to apply styling based on node_type.
+#'   A node without node_type is styled as a process, the default.
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
 #'     \item "light" - Default light theme with bright colors (default)
@@ -529,8 +530,9 @@ put_diagram <- function(workflow,
     putior_log("DEBUG", "Created {length(connections)} connection(s)")
   }
 
-  # Add styling based on theme (palette overrides theme when provided)
-  if (style_nodes && "node_type" %in% names(combined_workflow)) {
+  # Add styling based on theme (palette overrides theme when provided).
+  # Without a node_type column every node is a process (E5).
+  if (style_nodes) {
     putior_log("DEBUG", "Applying '{theme}' theme styling")
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
     if (length(styling) > 0) {
@@ -579,14 +581,24 @@ generate_node_styling <- function(workflow, theme = "light", show_workflow_bound
     color_schemes <- get_theme_colors(theme)
   }
 
+  # A node without node_type (NA, "" or no column at all) is a process, the
+  # documented default: it already gets the process shape, so it gets the
+  # process style too (E5)
+  node_types <- if ("node_type" %in% names(workflow)) {
+    as.character(workflow$node_type)
+  } else {
+    rep(NA_character_, nrow(workflow))
+  }
+  node_types[is.na(node_types) | node_types == ""] <- "process"
+
   # Group nodes by type and create styling
   for (node_type in names(color_schemes)) {
     # Skip start/end styling if workflow boundaries are disabled
     if (!show_workflow_boundaries && node_type %in% c("start", "end")) {
       next
     }
-    
-    nodes_of_type <- workflow[!is.na(workflow$node_type) & workflow$node_type == node_type, ]
+
+    nodes_of_type <- workflow[node_types == node_type, ]
 
     if (nrow(nodes_of_type) > 0) {
       node_ids <- unique(nodes_of_type$mermaid_id)
@@ -619,7 +631,7 @@ get_theme_colors <- function(theme) {
       "output" = "fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000000",
       "decision" = "fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000",
       "artifact" = "fill:#f9f9f9,stroke:#666666,stroke-width:1px,color:#333333",
-      "start" = "fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#e65100",
+      "start" = "fill:#fff3e0,stroke:#e65100,stroke-width:3px,color:#9a3412",
       "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
     ),
     "dark" = list(
@@ -713,15 +725,7 @@ get_theme_colors <- function(theme) {
     ),
 
     # Default to light theme
-    list(
-      "input" = "fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000000",
-      "process" = "fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000",
-      "output" = "fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#000000",
-      "artifact" = "fill:#f9f9f9,stroke:#666666,stroke-width:1px,color:#333333",
-      "start" = "fill:#fff3e0,stroke:#f57c00,stroke-width:3px,color:#e65100",
-      "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
-    )
+    get_theme_colors("light")
   )
 }
 

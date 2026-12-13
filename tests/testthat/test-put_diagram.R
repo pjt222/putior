@@ -713,6 +713,109 @@ test_that("workflow boundary styling is hidden when disabled", {
   expect_false(grepl("classDef endStyle", diagram_code))
 })
 
+test_that("a node without node_type gets the process style (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("untyped", "empty_type", "typed"),
+    label = c("Untyped", "Empty type", "Typed"),
+    node_type = c(NA, "", "input"),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
+
+  # Under another theme, the theme's process colours
+  dark_code <- put_diagram(workflow, theme = "dark", output = "raw")
+  expect_match(dark_code, paste("classDef processStyle", get_theme_colors("dark")$process),
+               fixed = TRUE)
+  expect_match(dark_code, "class untyped processStyle", fixed = TRUE)
+
+  # A type putior does not know (validation warns about it) stays unstyled
+  workflow$node_type[3] <- "unknown_type"
+  expect_no_match(put_diagram(workflow, output = "raw"), "class typed ", fixed = TRUE)
+})
+
+test_that("a factor node_type column is styled like a character one (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("untyped", "typed", "empty_type"),
+    label = c("Untyped", "Typed", "Empty type"),
+    node_type = factor(c(NA, "input", "")),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
+  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
+  expect_no_match(diagram_code, "class NA ", fixed = TRUE)
+})
+
+test_that("a workflow without a node_type column is styled as processes (E5)", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("first", "second"),
+    label = c("First", "Second"),
+    output = c("data.csv", NA),
+    input = c(NA, "data.csv"),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, output = "raw")
+  expect_match(diagram_code, "class first processStyle", fixed = TRUE)
+  expect_match(diagram_code, "class second processStyle", fixed = TRUE)
+
+  # Data-file nodes keep their own style
+  artifact_code <- put_diagram(workflow, show_artifacts = TRUE, output = "raw")
+  expect_match(artifact_code, "class first processStyle", fixed = TRUE)
+  expect_match(artifact_code, "class artifact_data_csv artifactStyle", fixed = TRUE)
+  expect_no_match(artifact_code, "class artifact_data_csv processStyle", fixed = TRUE)
+
+  # style_nodes = FALSE still draws no styles
+  expect_no_match(put_diagram(workflow, style_nodes = FALSE, output = "raw"), "classDef",
+                  fixed = TRUE)
+})
+
+test_that("put() annotations without node_type give process-styled nodes (E5)", {
+  scan_dir <- file.path(tempdir(), "putior_untyped_nodes")
+  dir.create(scan_dir, showWarnings = FALSE)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines('# put id:"load", label:"Load", output:"data.csv"', file.path(scan_dir, "load.R"))
+
+  workflow <- put(scan_dir)
+  # put() leaves the column out when no annotation sets node_type
+  expect_false("node_type" %in% names(workflow))
+  expect_match(put_diagram(workflow, output = "raw"), "class load processStyle", fixed = TRUE)
+})
+
+test_that("the light theme's node text and outlines are legible (E7)", {
+  # WCAG 2.1 contrast ratio of two #rrggbb colours
+  relative_luminance <- function(hex_colour) {
+    channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
+    channels <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+    sum(c(0.2126, 0.7152, 0.0722) * channels)
+  }
+  contrast_ratio <- function(first, second) {
+    luminances <- sort(c(relative_luminance(first), relative_luminance(second)), decreasing = TRUE)
+    (luminances[1] + 0.05) / (luminances[2] + 0.05)
+  }
+  style_colour <- function(style, property) {
+    sub(paste0(".*(^|,)", property, ":(#[0-9a-fA-F]{6}).*"), "\\2", style)
+  }
+
+  light <- get_theme_colors("light")
+  for (node_type in names(light)) {
+    style <- light[[node_type]]
+    # 4.5:1 for text (WCAG 1.4.3), 3:1 for the outline against the white page (1.4.11)
+    expect_gte(contrast_ratio(style_colour(style, "color"), style_colour(style, "fill")), 4.5)
+    expect_gte(contrast_ratio(style_colour(style, "stroke"), "#ffffff"), 3)
+  }
+  expect_identical(light$start, "fill:#fff3e0,stroke:#e65100,stroke-width:3px,color:#9a3412")
+
+  # A theme name get_theme_colors() does not know gets the light theme itself
+  expect_identical(get_theme_colors("no_such_theme"), light)
+})
+
 test_that("get_node_shape handles workflow boundaries correctly", {
   # With boundaries enabled, should get stadium shapes (no special characters)
   expect_equal(get_node_shape("start", TRUE), c("([", "])"))
@@ -1356,8 +1459,9 @@ test_that("mermaid_text_size() measures what Mermaid compares (#56)", {
   )
   workflow <- data.frame(id = c("a", "b"), label = c("A", "B"), file_name = c("a.R", "b.R"),
                          input = c(NA, "x.csv"), output = c("x.csv", NA), stringsAsFactors = FALSE)
-  # Measured with mermaid.render(): Mermaid counts 99 for this diagram
-  expect_equal(mermaid_text_size(put_diagram(workflow, output = "raw")), 99)
+  # Measured with mermaid.render(): Mermaid counts 99 for this diagram (drawn
+  # without styles, as it was when measured; untyped nodes are styled since E5)
+  expect_equal(mermaid_text_size(put_diagram(workflow, style_nodes = FALSE, output = "raw")), 99)
   # A character outside the BMP is two UTF-16 code units, as in JavaScript
   expect_equal(mermaid_text_size("a\U0001F600b"), 4)
   # mermaid.run() rewrites <br> to <br/> before counting

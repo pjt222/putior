@@ -510,6 +510,19 @@ versions of 0.2.0, not putior 0.1.0.
   count as intended HTML. (#102)
 * Fixed documentation using deprecated `name` instead of `id` in examples
 * Replaced unsafe `1:nrow()` loops with `seq_len(nrow())` to handle empty data frames
+* `put_diagram()` gives a node without `node_type` the theme's process
+  style. Such a node was drawn with the process shape, the documented
+  default, but without a style, so Mermaid drew it in its own default
+  colours under every theme. This includes every node of a project whose
+  annotations set no `node_type` at all. An empty `node_type` counts as
+  none; a `node_type` putior does not know, such as a misspelt one, still
+  gets no style. Each untyped node adds a `class` line, as typed nodes
+  always did, so a diagram close to Mermaid's 50,000-character limit
+  can now go over it (`put_diagram()` warns).
+* The light theme, the default, draws `start` nodes with darker text
+  (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
+  against the node's fill, below the 4.5:1 that WCAG asks for text, and
+  the outline 2.70:1 against a white page, below 3:1.
 
 ## Fixes to features that are new in 0.2.0
 

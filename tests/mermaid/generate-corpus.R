@@ -94,6 +94,18 @@ for (theme_name in names(get_diagram_themes())) {
 for (direction in c("LR", "BT", "RL", "TB")) {
   add_case(paste0("direction_", direction), pipeline, direction = direction)
 }
+# Nodes without node_type get the process style (E5): one fixture without
+# any node_type, so put() returns no node_type column, and one where only
+# some nodes have one. (The pipeline's start node shows the light theme's
+# start style, E7.)
+add_case("untyped_nodes", scan_fixture("untyped_nodes", list(
+  "a.R" = c('# put id:"load", label:"Load Data", output:"a.csv"',
+            '# put id:"use", label:"Use Data", input:"a.csv"')
+)), expected_texts = c("Load Data", "Use Data"))
+add_case("untyped_and_typed_nodes", scan_fixture("untyped_and_typed_nodes", list(
+  "a.R" = c('# put id:"load", label:"Load Data", output:"a.csv"',
+            '# put id:"report", label:"Write Report", node_type:"output", input:"a.csv"')
+)), show_artifacts = TRUE, expected_texts = c("Load Data", "Write Report"))
 add_case("node_labels_name", pipeline, node_labels = "name")
 add_case("node_labels_both", pipeline, node_labels = "both")
 add_case("show_files", pipeline, show_files = TRUE)
