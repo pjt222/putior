@@ -942,6 +942,9 @@ workflow <- put("./src/")
 3.  **File not matching pattern** (check
     [`list.files()`](https://rdrr.io/r/base/list.files.html))
 4.  **Typo in “put”** keyword (must be lowercase: `# put` not `# PUT`)
+5.  **No property after “put”**: `# put id "x"` (neither `:` nor `=`
+    after `id`, and no property with a quoted value after a comma) is an
+    ordinary comment, not an annotation
 
 ``` r
 

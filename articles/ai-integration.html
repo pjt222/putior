@@ -517,7 +517,16 @@ kind of quote (<code>label:"Don't panic"</code>,
 backslashes in Windows paths stay as they are. A comment may follow the
 last value (<code># put id:"a", label:"Load"   # first step</code>).
 With <code>validate = TRUE</code> (the default), <code><a href="../reference/put.html">put()</a></code>
-warns about each property it cannot read.</p>
+warns about each property it cannot read. A comment with no property
+(<code>key:</code>) right after <code>put</code> and no property with a
+quoted value after a comma (<code>, id:"a"</code>), such as
+<code># put the results in a list</code>, is an ordinary comment, unless
+it ends with <code>\</code> or the next non-blank line has the prefix
+and starts with a property with a quoted value
+(<code>key:"value"</code>; then <code><a href="../reference/put.html">put()</a></code> warns that the
+<code>\</code> is missing). A mistyped first property such as
+<code>"id":"a"</code> or <code>id="a"</code> still counts, and
+<code><a href="../reference/put.html">put()</a></code> warns about it.</p>
 </div>
 <div class="section level4">
 <h4 id="multiline-annotations">Multiline Annotations<a class="anchor" aria-label="anchor" href="#multiline-annotations"></a>

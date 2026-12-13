@@ -166,7 +166,17 @@ there are no escapes, so backslashes in Windows paths stay as they are.
 A comment may follow the last value
 (`# put id:"a", label:"Load" # first step`). With `validate = TRUE` (the
 default), [`put()`](https://pjt222.github.io/putior/reference/put.md)
-warns about each property it cannot read.
+warns about each property it cannot read. A comment with no property
+(`key:`) right after `put` and no property with a quoted value after a
+comma (`, id:"a"`), such as `# put the results in a list`, is an
+ordinary comment, unless it ends with `\` or the next non-blank line has
+the prefix and starts with a property with a quoted value
+(`key:"value"`; then
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns that
+the `\` is missing). A mistyped first property such as `"id":"a"` or
+`id="a"` still counts, and
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns about
+it.
 
 #### Multiline Annotations
 

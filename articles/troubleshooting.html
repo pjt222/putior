@@ -1150,6 +1150,11 @@ works silently without logging. Install it for debugging:</p>
 <li>
 <strong>Typo in “put”</strong> keyword (must be lowercase:
 <code># put</code> not <code># PUT</code>)</li>
+<li>
+<strong>No property after “put”</strong>: <code># put id "x"</code>
+(neither <code>:</code> nor <code>=</code> after <code>id</code>, and no
+property with a quoted value after a comma) is an ordinary comment, not
+an annotation</li>
 </ol>
 <div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Validate syntax</span></span>

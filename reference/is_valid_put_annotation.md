@@ -22,7 +22,14 @@ Logical indicating if the annotation is valid
 
 An annotation is valid when every property in it can be read; one that
 [`put()`](https://pjt222.github.io/putior/reference/put.md) would partly
-ignore (and warn about) is not.
+ignore (and warn about) is not. Nor is a line on which no property
+follows put, neither first nor after a comma with a quoted value, such
+as `# put the output in: "results.csv"`
+([`put()`](https://pjt222.github.io/putior/reference/put.md) takes such
+a line only as the start of a multiline annotation), or a line on which
+put does not follow the comment prefix, such as the continuation line of
+a multiline annotation or a comment after code. For `NA` the result is
+`FALSE`.
 
 ## See also
 

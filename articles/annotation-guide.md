@@ -160,6 +160,23 @@ lines above: whitespace and then `#`, `--`, `//` or `%`. With
 [`put()`](https://pjt222.github.io/putior/reference/put.md) warns about
 each property it cannot read.
 
+A comment is an annotation only when a property (`key:`) comes first
+after `put`, or when a comma after `put` is followed by a property with
+a quoted value (`, id:"a"`); a mistyped first property such as
+`"id":"a"` or `id="a"` counts too, so that
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns about
+it. A single-line comment with neither counts only when it may be the
+first line of a multiline annotation: it ends with `\`, or the next
+non-blank line has the comment prefix and starts with a property
+(`key:"value"`), and then
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns that
+the `\` is missing. Comments such as `# put the results in a list`,
+`# put the output in: "results.csv"` or the `put:` keys in a
+swagger-jsdoc block comment are ordinary comments, and
+[`put()`](https://pjt222.github.io/putior/reference/put.md) passes over
+them without a warning; so is `# put id "x"`, whose only property has
+neither a colon nor an `=`.
+
 ### Multiline Annotations
 
 For complex annotations with many properties, use backslash (`\`)

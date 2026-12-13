@@ -403,6 +403,22 @@ follow the last value, as in the lines above: whitespace and then
 <code>#</code>, <code>--</code>, <code>//</code> or <code>%</code>. With
 <code>validate = TRUE</code> (the default), <code><a href="../reference/put.html">put()</a></code> warns
 about each property it cannot read.</p>
+<p>A comment is an annotation only when a property (<code>key:</code>)
+comes first after <code>put</code>, or when a comma after
+<code>put</code> is followed by a property with a quoted value
+(<code>, id:"a"</code>); a mistyped first property such as
+<code>"id":"a"</code> or <code>id="a"</code> counts too, so that
+<code><a href="../reference/put.html">put()</a></code> warns about it. A single-line comment with neither
+counts only when it may be the first line of a multiline annotation: it
+ends with <code>\</code>, or the next non-blank line has the comment
+prefix and starts with a property (<code>key:"value"</code>), and then
+<code><a href="../reference/put.html">put()</a></code> warns that the <code>\</code> is missing. Comments
+such as <code># put the results in a list</code>,
+<code># put the output in: "results.csv"</code> or the <code>put:</code>
+keys in a swagger-jsdoc block comment are ordinary comments, and
+<code><a href="../reference/put.html">put()</a></code> passes over them without a warning; so is
+<code># put id "x"</code>, whose only property has neither a colon nor
+an <code>=</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="multiline-annotations">Multiline Annotations<a class="anchor" aria-label="anchor" href="#multiline-annotations"></a>

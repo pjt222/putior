@@ -235,6 +235,19 @@ a file in which there is one.</p>
 <code>all</code>, the sorted line indices of all annotation lines; and
 <code>block</code>, those found inside block comments</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>A line counts when the text after put starts with a property
+(<code>key:</code>, or a mistyped one such as <code>"key":</code> or <code>key=</code>),
+or when a comma after put is followed by a property with a quoted value
+(<code>, id:"a"</code>).
+A single-line comment counts as well when it ends with a continuation
+backslash, as the first line of a multiline annotation may, or when the
+next non-blank line starts with the comment prefix and a property with a
+quoted value, so that put() can say that a backslash is missing (#122). Other comments
+that start with put, such as <code># put the results in a list</code>, are
+ordinary comments (#137).</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

@@ -219,7 +219,13 @@
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>An annotation is valid when every property in it can be read; one that
-<code><a href="put.html">put()</a></code> would partly ignore (and warn about) is not.</p>
+<code><a href="put.html">put()</a></code> would partly ignore (and warn about) is not. Nor is a line
+on which no property follows put, neither first nor after a comma with a
+quoted value, such as <code># put the output in: "results.csv"</code>
+(<code><a href="put.html">put()</a></code> takes such a line only as the start of a multiline
+annotation), or a line on which put does not follow the comment prefix,
+such as the continuation line of a multiline annotation or a comment
+after code. For <code>NA</code> the result is <code>FALSE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
