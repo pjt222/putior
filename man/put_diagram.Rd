@@ -35,7 +35,7 @@ put_diagram(
 \item "console" - Print to console (default)
 \item "file" - Save to file specified by \code{file} parameter
 \item "clipboard" - Copy to the clipboard inside a Markdown code fence,
-as the console prints it: for a README, an issue or a Quarto file
+as the console prints it: for a README or an issue
 \item "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
 without the fence: for an editor that hands the text to Mermaid as
 it is, since Mermaid's parser rejects the fence

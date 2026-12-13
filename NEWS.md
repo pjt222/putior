@@ -337,10 +337,10 @@ versions of 0.2.0, not putior 0.1.0.
   `putior_guide()` -- all now support "raw"
 * `put_diagram(output = "clipboard_raw")` copies the bare Mermaid code to
   the clipboard. `output = "clipboard"` still copies it inside a
-  ```` ```mermaid ```` fence, as the console prints it, which a README, an
-  issue or a Quarto file needs; Mermaid's parser rejects the fence ("No
-  diagram type detected"), so an editor that hands the text to Mermaid as
-  it is needs the bare code. The MCP tools are unchanged: none of them
+  ```` ```mermaid ```` fence, as the console prints it, which a README or
+  an issue needs; Mermaid's parser rejects the fence ("No diagram type
+  detected"), so an editor that hands the text to Mermaid as it is needs
+  the bare code. The MCP tools are unchanged: none of them
   writes to the clipboard
 * `put()`'s warning about repeated ids says where they are: for each id, the
   file and line of the annotations that use it, as in
