@@ -388,7 +388,10 @@ describe_diagram <- function(code_lines) {
   list(
     defined_node_ids = I(definition_ids[!is_artifact]),
     defined_artifact_ids = I(definition_ids[is_artifact]),
-    referenced_ids = I(vapply(references, function(match) match[2], character(1))),
+    # A class line may list several ids: class a,b processStyle
+    referenced_ids = I(as.character(unlist(lapply(references, function(match) {
+      strsplit(match[2], ",", fixed = TRUE)[[1]]
+    })))),
     click_ids = I(vapply(clicks, function(match) match[2], character(1))),
     defined_subgraph_ids = I(vapply(subgraphs, function(match) match[2], character(1)))
   )
