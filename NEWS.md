@@ -592,14 +592,14 @@ development version.
   the warning that a backslash is missing. A comment with no property in
   either place, such as `# put id "x"` (neither a colon nor an `=` after
   `id`), is now an ordinary comment. `is_valid_put_annotation()` now
-  returns `FALSE` where it returned `TRUE`: for a line without a property
-  in either place, also when `put()` reads it as the first line of a
-  multiline annotation (`# put my key:"v", \`), and for a line on which
-  `put` does not follow the comment prefix, such as the continuation line
-  of a multiline annotation or `x <- 1  # put id:"a"`, and for a line that
-  writes `PUT` in capitals, which the troubleshooting guide already gave
-  as `FALSE`; `put()` reads neither kind. For `NA` it returns `FALSE`
-  instead of an error.
+  returns `FALSE` where it returned `TRUE` for three kinds of line: a line
+  without a property in either place, also when `put()` reads it as the
+  first line of a multiline annotation (`# put my key:"v", \`); a line on
+  which `put` does not follow the comment prefix, such as a continuation
+  line on its own or `x <- 1  # put id:"a"`; and a line that writes `PUT`
+  in capitals, which the troubleshooting guide already gave as `FALSE`.
+  `put()` takes no line of the last two kinds for the start of an
+  annotation. For `NA` it returns `FALSE` instead of an error.
 * The warning about an annotation that `put()` cannot read shows the
   expected format with the line's comment prefix (`-- put`, `// put`,
   `% put`; `* put` inside a block comment and `/* put` on the line that
