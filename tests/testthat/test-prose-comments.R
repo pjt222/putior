@@ -38,7 +38,10 @@ test_that("a comment that starts with put but has no property is no annotation (
     phrase_colon.R = c('# put the output in: "results.csv"', "x <- 1"),
     # No key and colon first: the whole line is a comment, without a warning
     mistyped.R = c('# put id "x", label:"Load"', "x <- 1"),
-    mistyped_only.R = c('# put id "x"', "x <- 1")
+    mistyped_only.R = c('# put id "x"', "x <- 1"),
+    # A property line without the comment prefix gives no missing-backslash
+    # warning, so YAML keys after a prose comment do not make it an annotation
+    config.yaml = c("# put the defaults below", 'name: "app"')
   )
   for (file_name in names(prose_files)) {
     scan <- scan_one_file(file_name, prose_files[[file_name]])
@@ -66,7 +69,7 @@ test_that("an annotation whose first property cannot be read still warns (#137)"
   }
 })
 
-test_that("the documented annotation forms keep their node (#137)", {
+test_that("the annotation forms that put() read before keep their node (#137)", {
   annotated_files <- list(
     list("a.R", '#put id:"a"'),
     list("a.R", '# put id:"a"'),
@@ -77,6 +80,7 @@ test_that("the documented annotation forms keep their node (#137)", {
     list("a.R", "# put id:'a'"),
     list("a.R", "# put id:\"a\", label:'It\"s'"),
     list("a.R", '# put id : "a", label : "A"'),
+    list("a.R", '# put , id:"a"'),
     list("a.R", c("# put \\", '#   id:"a", label:"A"')),
     list("a.R", c('# put id:"a", \\', '#   label:"A"')),
     list("a.sql", '--put id:"a"'),
@@ -95,6 +99,37 @@ test_that("the documented annotation forms keep their node (#137)", {
   # Only a label: one node, with a generated id
   label_only <- scan_one_file("a.R", c('# put label:"Load"', "x <- 1"))
   expect_identical(label_only$nodes, 1L)
+})
+
+test_that("put_generate(insert = TRUE) annotates a file whose put comments are prose (#137)", {
+  insert_dir <- tempfile("putior_prose_insert_")
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+  prose_files <- list(
+    prose.R = c("# put the results in a list", "x <- read.csv('data.csv')"),
+    routes.js = c(
+      "/**", " * @openapi", " * /items/{id}:", " *   put:",
+      " *     summary: Update an item", " */",
+      "const data = fs.readFileSync('data.json');"
+    )
+  )
+  for (file_name in names(prose_files)) {
+    file_path <- file.path(insert_dir, file_name)
+    writeLines(prose_files[[file_name]], file_path)
+    insert_messages <- character()
+    withCallingHandlers(
+      put_generate(file_path, output = "raw", insert = TRUE),
+      message = function(m) {
+        insert_messages <<- c(insert_messages, conditionMessage(m))
+        invokeRestart("muffleMessage")
+      }
+    )
+    expect_false(any(grepl("^Skipping", insert_messages)), label = file_name)
+    expect_true(any(grepl("^Inserted", insert_messages)), label = file_name)
+    # The prose lines stay, and put() reads the one inserted annotation
+    expect_true(all(prose_files[[file_name]] %in% readLines(file_path)), label = file_name)
+    expect_identical(nrow(put(file_path)), 1L, label = file_name)
+  }
 })
 
 test_that("a comment that starts with put still says that a backslash is missing (#122, #137)", {
