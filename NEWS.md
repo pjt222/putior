@@ -596,8 +596,10 @@ development version.
   in either place, also when `put()` reads it as the first line of a
   multiline annotation (`# put my key:"v", \`), and for a line on which
   `put` does not follow the comment prefix, such as the continuation line
-  of a multiline annotation or `x <- 1  # put id:"a"`. For `NA` it returns
-  `FALSE` instead of an error.
+  of a multiline annotation or `x <- 1  # put id:"a"`, and for a line that
+  writes `PUT` in capitals, which the troubleshooting guide already gave
+  as `FALSE`; `put()` reads neither kind. For `NA` it returns `FALSE`
+  instead of an error.
 * The warning about an annotation that `put()` cannot read shows the
   expected format with the line's comment prefix (`-- put`, `// put`,
   `% put`; `* put` inside a block comment and `/* put` on the line that
