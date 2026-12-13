@@ -685,7 +685,7 @@ test_that("put_generate(insert = TRUE) inserts above a line that is not valid UT
   # than fail on them, and check that the insert itself went through
   insert_messages <- character()
   insert_warnings <- character()
-  withCallingHandlers(
+  suggestion <- withCallingHandlers(
     put_generate(latin1_path, output = "raw", insert = TRUE),
     message = function(m) {
       insert_messages <<- c(insert_messages, conditionMessage(m))
@@ -698,6 +698,15 @@ test_that("put_generate(insert = TRUE) inserts above a line that is not valid UT
   )
   expect_true(any(grepl("^Inserted annotation into: latin1.R", insert_messages)))
   expect_false(any(grepl("^Failed to insert", insert_warnings)))
+
+  # The header, a blank line, the annotation, a blank line, then the two
+  # lines of code; the latin1 line itself is not compared, since a C locale
+  # writes its byte as text
+  suggestion_lines <- strsplit(suggestion, "\n", fixed = TRUE)[[1]]
   file_lines <- readLines(latin1_path, warn = FALSE)
-  expect_true(any(grepl('^#put id:"latin1"', file_lines, useBytes = TRUE)))
+  annotation_end <- 2 + length(suggestion_lines)
+  expect_length(file_lines, annotation_end + 3)
+  expect_identical(file_lines[seq_len(annotation_end)], c("# Title", "", suggestion_lines))
+  expect_identical(file_lines[annotation_end + 1], "")
+  expect_identical(file_lines[annotation_end + 3], "x <- read.csv('data.csv')")
 })
