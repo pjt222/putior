@@ -60,6 +60,8 @@ flowchart TD
     node_1 --> artifact_clean_csv
 
     %% Styling
+    classDef processStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000
+    class node_1 processStyle
     classDef artifactStyle fill:#f9f9f9,stroke:#666666,stroke-width:1px,color:#333333
     class artifact_clean_csv artifactStyle
 ```
@@ -163,6 +165,8 @@ flowchart TD
     %% Styling
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class fetch inputStyle
+    classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
+    class clean processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class report outputStyle
 ```

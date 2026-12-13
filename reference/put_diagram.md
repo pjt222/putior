@@ -115,7 +115,8 @@ put_diagram(
 
 - style_nodes:
 
-  Logical indicating whether to apply styling based on node_type
+  Logical indicating whether to apply styling based on node_type. A node
+  without node_type is styled as a process, the default.
 
 - theme:
 
