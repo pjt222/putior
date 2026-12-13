@@ -504,7 +504,7 @@ test_that("sandbox scan returns every warning, as put() worded it", {
   code <- paste0(
     "# put id:\"a\", label:\"A\", input:data.csv\n",
     "# put id:\"a\", label:\"B\", node_type:\"banana\"\n",
-    "# put this is not an annotation\n"
+    "# put id:oops\n"
   )
   files <- sandbox_env$parse_code_to_files(code)
   scan <- sandbox_env$scan_sandbox_files(files, tempfile("putior_sandbox_test_"))
@@ -915,14 +915,14 @@ test_that("sandbox status shows put()'s warnings and drops them once the text is
   })
 })
 
-test_that("sandbox status shows the warning for text that is no annotation", {
+test_that("sandbox status shows the warning for an annotation it cannot read", {
   skip_on_cran()
   skip_if_not_installed("shiny")
 
   app_env <- load_sandbox_app()
 
   shiny::testServer(app_env$server, {
-    set_sandbox_inputs(session, "# put this is not an annotation")
+    set_sandbox_inputs(session, "# put id:oops")
 
     expect_match(output$status, "^Found 0 workflow node\\(s\\)\n")
     expect_match(output$status, "- Invalid PUT annotation syntax in script.R line 1:", fixed = TRUE)

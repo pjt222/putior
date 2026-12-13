@@ -687,12 +687,43 @@ find_block_comment_annotations <- function(lines, block_syntax) {
   indices
 }
 
+#' Tell whether the text after "put" starts with a property
+#'
+#' A comment line that starts with put is an annotation only when a key and
+#' a colon come first after put and its separator, as in \code{# put id:"a"},
+#' \code{# put| label:'L'} or \code{# put: id:"a"}. A comment such as
+#' \code{# put the results in a list}, or a swagger-jsdoc \code{*   put:} key,
+#' has none (#137). The key has no spaces, commas, colons or quotes. No quote
+#' is required after the colon, so that \code{# put id:my_node} still counts,
+#' and put() warns that it cannot read it.
+#'
+#' @param annotation_lines Lines that match a PUT annotation pattern
+#' @return A logical vector, TRUE where the text after put starts with a key
+#'   and a colon
+#' @noRd
+has_leading_property <- function(annotation_lines) {
+  # useBytes: sub() fails on a line that is not valid UTF-8
+  after_put <- sub("^.*?put(\\||\\s+|:)", "", annotation_lines,
+                   perl = TRUE, useBytes = TRUE)
+  # A | or : after spaces (# put | id:"a") is a separator too, as before
+  grepl("^\\s*[|:]?\\s*,?\\s*[^\\s,:\"']+\\s*:", after_put,
+        perl = TRUE, useBytes = TRUE)
+}
+
 #' Find the lines that put() takes for PUT annotations
 #'
 #' The lines on which a single-line comment annotation starts, and the
 #' annotation lines inside block comments. \code{process_single_file()}
 #' reads the annotations from them; \code{put_generate(insert = TRUE)} skips
 #' a file in which there is one.
+#'
+#' A line counts when the text after put starts with a property
+#' (\code{key:}). A single-line comment counts as well when it ends with a
+#' continuation backslash, as the first line of a multiline annotation may,
+#' or when the next line starts with the comment prefix and a property, so
+#' that put() can say that a backslash is missing (#122). Other comments
+#' that start with put, such as \code{# put the results in a list}, are
+#' ordinary comments (#137).
 #'
 #' @param lines Character vector of file lines
 #' @param file_ext The file's extension, for its block comment syntax
@@ -707,12 +738,21 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
 
   # Pass 1: annotations in single-line comments
   put_line_indices <- grep(put_pattern, lines)
+  starts_annotation <- vapply(put_line_indices, function(line_idx) {
+    has_leading_property(lines[line_idx]) ||
+      grepl("\\\\\\s*$", lines[line_idx], useBytes = TRUE) ||
+      !is.na(next_property_line(lines, line_idx, escaped_prefix, put_pattern,
+                                prefix_required = TRUE))
+  }, logical(1))
+  put_line_indices <- put_line_indices[starts_annotation]
 
   # Pass 2: annotations inside block comments (if supported)
   block_syntax <- get_block_comment_syntax(file_ext)
   block_indices <- integer()
   if (!is.null(block_syntax)) {
     block_indices <- find_block_comment_annotations(lines, block_syntax)
+    # A block line does not continue, so only a property counts there
+    block_indices <- block_indices[has_leading_property(lines[block_indices])]
     # Merge, dedup, sort: avoid counting lines found by Pass 1 twice
     put_line_indices <- sort(unique(c(put_line_indices, block_indices)))
   }

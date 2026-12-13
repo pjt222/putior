@@ -723,18 +723,17 @@ test_that("put_generate(insert = TRUE) skips a file with a line put() takes for 
   dir.create(insert_dir)
   on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
 
-  # A prose comment that starts with "put " and a swagger-jsdoc "put:" key
-  # in a block comment. put() takes each for an annotation and warns that it
+  # Annotations with values that have no quotes, in a single-line and in a
+  # block comment. put() takes each for an annotation and warns that it
   # cannot read it; insert = TRUE uses the same rule, so it skips the file
   unreadable_files <- list(
-    prose.R = c("# put the results in a list", "x <- read.csv('data.csv')"),
-    swagger.js = c(
-      "/**", " * @openapi", " * /items/{id}:", " *   put:",
-      " *     summary: Update an item", " */",
+    unquoted.R = c("# put id:load, label:Load", "x <- read.csv('data.csv')"),
+    unquoted.js = c(
+      "/**", " * put id:load, label:Load", " */",
       "const data = fs.readFileSync('data.json');"
     )
   )
-  annotation_lines <- c(prose.R = 1L, swagger.js = 4L)
+  annotation_lines <- c(unquoted.R = 1L, unquoted.js = 2L)
   for (file_name in names(unreadable_files)) {
     file_path <- file.path(insert_dir, file_name)
     writeLines(unreadable_files[[file_name]], file_path)

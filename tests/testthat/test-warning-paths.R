@@ -47,7 +47,7 @@ test_that("validation warnings name a file by its path below the scanned folder"
 test_that("invalid-syntax warnings name a file by its path below the scanned folder", {
   scan_dir <- make_paths_dir("putior_paths_syntax", "deep/er")
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
-  writeLines(c('# put id:"ok", label:"OK"', "# put this is not an annotation"),
+  writeLines(c('# put id:"ok", label:"OK"', "# put id:oops"),
              file.path(scan_dir, "deep", "er", "step.R"))
 
   scan_warnings <- collect_scan_warnings(put(scan_dir))
