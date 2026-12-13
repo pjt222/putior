@@ -670,8 +670,10 @@ PHP, WGSL</td>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Output options</span></span>
-<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"clipboard"</span><span class="op">)</span>        <span class="co"># Copy to clipboard</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"clipboard"</span><span class="op">)</span>        <span class="co"># Copy to clipboard, in a ```mermaid fence</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"clipboard_raw"</span><span class="op">)</span>    <span class="co"># Copy without the fence, for Mermaid editors</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"file"</span>, file <span class="op">=</span> <span class="st">"workflow.md"</span><span class="op">)</span>  <span class="co"># Save to file</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"file_raw"</span>, file <span class="op">=</span> <span class="st">"workflow.mmd"</span><span class="op">)</span>  <span class="co"># Save without the fence, for mermaid-cli</span></span>
 <span><span class="va">mermaid_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span>  <span class="co"># Return as string</span></span>
 <span></span>
 <span><span class="co"># Mermaid configuration in the diagram's frontmatter</span></span>

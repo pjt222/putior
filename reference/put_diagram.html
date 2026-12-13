@@ -207,7 +207,7 @@ the flow of data through your analysis pipeline.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">put_diagram</span><span class="op">(</span></span>
 <span>  <span class="va">workflow</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"console"</span>,</span>
-<span>  file <span class="op">=</span> <span class="st">"workflow_diagram.md"</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  direction <span class="op">=</span> <span class="st">"TD"</span>,</span>
 <span>  node_labels <span class="op">=</span> <span class="st">"label"</span>,</span>
@@ -238,14 +238,27 @@ the flow of data through your analysis pipeline.</p>
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
 <dd><p>Character string specifying output format. Options:</p><ul><li><p>"console" - Print to console (default)</p></li>
-<li><p>"file" - Save to file specified by <code>file</code> parameter</p></li>
-<li><p>"clipboard" - Copy to clipboard (if available)</p></li>
+<li><p>"file" - Save to the file named by <code>file</code>, inside a Markdown
+code fence, after a heading with the <code>title</code> if one is given</p></li>
+<li><p>"file_raw" - Save the bare Mermaid code to the file named by
+<code>file</code>, without the fence and the heading: for a <code>.mmd</code>
+file that mermaid-cli renders. Without <code>file</code>, it writes
+<code>workflow_diagram.mmd</code></p></li>
+<li><p>"clipboard" - Copy to the clipboard inside a Markdown code fence,
+as the console prints it: for a README or an issue</p></li>
+<li><p>"clipboard_raw" - Copy the bare Mermaid code to the clipboard,
+without the fence: for an editor that hands the text to Mermaid as
+it is, since Mermaid's parser rejects the fence</p></li>
 <li><p>"raw" - Return raw mermaid code without markdown fences (for knitr/pkgdown)</p></li>
-</ul></dd>
+</ul><p>Both clipboard values need the clipr package; without it,
+<code>put_diagram()</code> warns and prints the text instead.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
-<dd><p>Character string specifying output file path (used when output = "file")</p></dd>
+<dd><p>Character string specifying output file path (used when
+output = "file" or "file_raw"). Default <code>NULL</code>:
+<code>"workflow_diagram.md"</code> for output = "file" and
+<code>"workflow_diagram.mmd"</code> for output = "file_raw"</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>

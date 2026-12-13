@@ -425,8 +425,10 @@ which provides 6 skills for the complete putior workflow.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> )</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Output options</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> put_diagram(workflow, output = "clipboard")        # Copy to clipboard</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> put_diagram(workflow, output = "clipboard")        # Copy to clipboard, in a ```mermaid fence</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> put_diagram(workflow, output = "clipboard_raw")    # Copy without the fence, for Mermaid editors</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> put_diagram(workflow, output = "file", file = "workflow.md")  # Save to file</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> put_diagram(workflow, output = "file_raw", file = "workflow.mmd")  # Save without the fence, for mermaid-cli</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mermaid_code &lt;- put_diagram(workflow, output = "raw")  # Return as string</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Mermaid configuration in the diagram's frontmatter</span>

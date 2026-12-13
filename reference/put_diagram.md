@@ -9,7 +9,7 @@ the flow of data through your analysis pipeline.
 put_diagram(
   workflow,
   output = "console",
-  file = "workflow_diagram.md",
+  file = NULL,
   title = NULL,
   direction = "TD",
   node_labels = "label",
@@ -44,17 +44,32 @@ put_diagram(
 
   - "console" - Print to console (default)
 
-  - "file" - Save to file specified by `file` parameter
+  - "file" - Save to the file named by `file`, inside a Markdown code
+    fence, after a heading with the `title` if one is given
 
-  - "clipboard" - Copy to clipboard (if available)
+  - "file_raw" - Save the bare Mermaid code to the file named by `file`,
+    without the fence and the heading: for a `.mmd` file that
+    mermaid-cli renders. Without `file`, it writes
+    `workflow_diagram.mmd`
+
+  - "clipboard" - Copy to the clipboard inside a Markdown code fence, as
+    the console prints it: for a README or an issue
+
+  - "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
+    without the fence: for an editor that hands the text to Mermaid as
+    it is, since Mermaid's parser rejects the fence
 
   - "raw" - Return raw mermaid code without markdown fences (for
     knitr/pkgdown)
 
+  Both clipboard values need the clipr package; without it,
+  `put_diagram()` warns and prints the text instead.
+
 - file:
 
   Character string specifying output file path (used when output =
-  "file")
+  "file" or "file_raw"). Default `NULL`: `"workflow_diagram.md"` for
+  output = "file" and `"workflow_diagram.mmd"` for output = "file_raw"
 
 - title:
 
