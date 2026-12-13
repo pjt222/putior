@@ -355,6 +355,30 @@ test_that("an unknown output value names clipboard_raw among the valid ones (E8)
   )
 })
 
+test_that("an output value that is not one string stops (E8)", {
+  workflow <- create_test_workflow()
+  # In a scratch folder: switch() read a number as a position, and 3 wrote
+  # workflow_diagram.md
+  scratch_dir <- tempfile("putior_output_type_")
+  dir.create(scratch_dir)
+  old_dir <- setwd(scratch_dir)
+  on.exit({
+    setwd(old_dir)
+    unlink(scratch_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  not_one_string <- list(3, 0L, NA, NA_character_, TRUE, factor("raw"), c("console", "raw"),
+                         character(0), NULL)
+  for (output_value in not_one_string) {
+    expect_error(
+      capture.output(put_diagram(workflow, output = output_value)),
+      "output must be one string",
+      fixed = TRUE
+    )
+  }
+  expect_identical(list.files(), character(0))
+})
+
 test_that("an unknown output value that looks like a file name gets a hint (E8)", {
   workflow <- create_test_workflow()
   output_warning <- function(output) {

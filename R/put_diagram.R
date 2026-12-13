@@ -274,6 +274,15 @@ put_diagram <- function(workflow,
   direction <- match.arg(direction, c("TD", "TB", "LR", "BT", "RL"))
   artifact_edges <- match.arg(artifact_edges)
 
+  # output picks a switch() branch, which reads a number as a position
+  if (!is.character(output) || length(output) != 1L || is.na(output)) {
+    stop(
+      "output must be one string, such as \"console\" or \"file\".\n",
+      "Valid options: \"console\", \"file\", \"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\".",
+      call. = FALSE
+    )
+  }
+
   putior_log("DEBUG", "Diagram parameters: direction='{direction}', theme='{theme}', show_artifacts={show_artifacts}")
 
   # Input validation

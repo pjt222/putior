@@ -348,8 +348,10 @@ versions of 0.2.0, not putior 0.1.0.
   a backslash, the warning suggests `output = "file_raw"` if it ends in
   `.mmd` or `.mermaid` and `output = "file"` otherwise, with the value as
   `file`; a value without them, such as `"file_rw"`, gets only the list.
-  The MCP tools are unchanged: none of them writes to the clipboard or to
-  a file
+  An `output` value that is not one string, such as a number or `NA`, now
+  stops with an error; before, a number picked an output by its position
+  in the list, without a warning. The MCP tools are unchanged: none of
+  them writes to the clipboard or to a file
 * `put()`'s warning about repeated ids says where they are: for each id, the
   file and line of the annotations that use it, as in
   `load_data: load.R line 2, old/load.R line 2`; a file is named by its
