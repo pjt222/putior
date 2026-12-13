@@ -327,7 +327,7 @@ test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
   raw_code <- put_diagram(workflow, output = "raw")
   expect_message(
     returned <- put_diagram(workflow, output = "clipboard_raw"),
-    "copied to clipboard without the",
+    "Diagram copied to clipboard (without the ```mermaid fence)",
     fixed = TRUE
   )
   expect_length(copied, 1)

@@ -2012,7 +2012,7 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
       # that passes the clipboard to Mermaid unchanged needs it without (E8)
       copy_to_clipboard(
         content = mermaid_code,
-        success_msg = "Diagram copied to clipboard without the ```mermaid fence"
+        success_msg = "Diagram copied to clipboard (without the ```mermaid fence)"
       )
     },
     "raw" = {
