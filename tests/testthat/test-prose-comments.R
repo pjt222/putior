@@ -115,6 +115,13 @@ test_that("a property with a quoted value after a comma counts, as before (#137)
     expect_identical(scan$ids, comma_line[[3]], label = shown)
     expect_length(scan$warnings, comma_line[[4]])
   }
+  # After the comma also a property with = or a quoted key, as the first
+  # property may have: put() takes the line and warns, as before
+  for (comma_line in c('# put node type:process, id="a"', '# put node type:process, "id":"a"')) {
+    scan <- scan_one_file("a.R", c(comma_line, "x <- 1"))
+    expect_identical(scan$nodes, 0L, label = comma_line)
+    expect_length(scan$warnings, 1)
+  }
   # No property first, but one after the comma: one node with a generated
   # id, and the warning about id "x"
   scan <- scan_one_file("a.R", c('# put id "x", label:"Load"', "x <- 1"))
