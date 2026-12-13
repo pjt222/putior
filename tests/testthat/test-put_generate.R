@@ -665,7 +665,39 @@ test_that("put_generate(insert = TRUE) adds blank lines only between the annotat
   expect_identical(header_blank$lines, c("# Title", "", header_blank$suggestion, "", code_lines[1]))
   blank_first <- insert_into("blank_first.R", c("", code_lines[1]))
   expect_identical(blank_first$lines, c(blank_first$suggestion, "", code_lines[1]))
-  # A line of spaces counts as blank
-  spaces_first <- insert_into("spaces_first.R", c("   ", code_lines[1]))
-  expect_identical(spaces_first$lines, c(spaces_first$suggestion, "   ", code_lines[1]))
+  # A line of spaces and tabs counts as blank
+  spaces_first <- insert_into("spaces_first.R", c(" \t ", code_lines[1]))
+  expect_identical(spaces_first$lines, c(spaces_first$suggestion, " \t ", code_lines[1]))
+})
+
+test_that("put_generate(insert = TRUE) inserts above a line that is not valid UTF-8", {
+  insert_dir <- file.path(tempdir(), "putior_insert_latin1")
+  unlink(insert_dir, recursive = TRUE)
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+
+  # A latin1 byte (0xE9) on the first line after the header
+  latin1_path <- file.path(insert_dir, "latin1.R")
+  writeBin(c(charToRaw("# Title\ny <- 'caf"), as.raw(0xe9),
+             charToRaw("'\nx <- read.csv('data.csv')\n")), latin1_path)
+
+  # Detection warns about the invalid bytes; collect the conditions rather
+  # than fail on them, and check that the insert itself went through
+  insert_messages <- character()
+  insert_warnings <- character()
+  withCallingHandlers(
+    put_generate(latin1_path, output = "raw", insert = TRUE),
+    message = function(m) {
+      insert_messages <<- c(insert_messages, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    },
+    warning = function(w) {
+      insert_warnings <<- c(insert_warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("^Inserted annotation into: latin1.R", insert_messages)))
+  expect_false(any(grepl("^Failed to insert", insert_warnings)))
+  file_lines <- readLines(latin1_path, warn = FALSE)
+  expect_true(any(grepl('^#put id:"latin1"', file_lines, useBytes = TRUE)))
 })
