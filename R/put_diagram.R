@@ -1984,8 +1984,8 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
     },
     "file_raw" = {
       # Bare code, without the fence and the heading: mermaid-cli rejects a
-      # .mmd file that starts with ```mermaid (Q12b of the E8 review). The
-      # title is in the code's frontmatter already
+      # .mmd file that starts with ```mermaid (E8). The title is in the
+      # code's frontmatter already
       if (is.null(file)) {
         file <- "workflow_diagram.mmd"
       }
