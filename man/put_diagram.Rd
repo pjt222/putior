@@ -50,7 +50,8 @@ Both clipboard values need the clipr package; without it,
 \code{put_diagram()} warns and prints the text instead.}
 
 \item{file}{Character string specifying output file path (used when
-output = "file" or "file_raw")}
+output = "file" or "file_raw"). Default \code{"workflow_diagram.md"};
+with output = "file_raw" and no \code{file}, \code{"workflow_diagram.mmd"}}
 
 \item{title}{Character string for diagram title (optional). The drawn
 title shows it as written, except when it contains a \code{<}: Mermaid
