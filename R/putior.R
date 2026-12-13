@@ -711,12 +711,13 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 has_annotation_property <- function(annotation_lines) {
   # The engine and the whitespace of the patterns that find annotation
   # lines, so that a Unicode space after put counts here as it does there.
-  # [^p]* reaches the first "put": no comment prefix contains a p. After
+  # [^[:alnum:]]* reaches the put after the comment prefix, which has no
+  # letter or digit, so the put in a word such as input: does not count. After
   # the separator may come a | or : after spaces (# put : id:"a"), which
   # put() then tries to read, as it did before. A key in quotes or an =
   # (# put "id":"a", # put id="a") counts too, so that put() still warns
   # about those common mistakes
-  after_separator <- "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*"
+  after_separator <- "^[^[:alnum:]]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*"
   property_start <- "[\"']?[^[:space:],:\"'=]+[\"']?\\s*[:=]"
   # A property with a quoted value after a comma counts as well, so that a
   # line whose first property is mistyped (# put node type:"process",

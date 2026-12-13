@@ -183,8 +183,11 @@ test_that("is_valid_put_annotation() rejects the lines put() does not take for a
   expect_true(is_valid_put_annotation(' * put id:"a"'))
   # A property with a quoted value after a comma counts, as for put()
   expect_true(is_valid_put_annotation('# put node type:"process", id:"a"'))
-  # A line without put is no annotation on its own
+  # A line without put is no annotation on its own, also when a word in it
+  # contains put, and nor is a put comment after code
   expect_false(is_valid_put_annotation('#   label:"x"'))
+  expect_false(is_valid_put_annotation('#   input:"raw.csv", output:"clean.csv"'))
+  expect_false(is_valid_put_annotation('x <- 1  # put id:"a"'))
 })
 
 test_that("put_generate(insert = TRUE) annotates a file whose put comments are prose (#137)", {
