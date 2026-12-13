@@ -195,6 +195,9 @@ test_that("is_valid_put_annotation() rejects the lines put() does not take for a
   expect_false(is_valid_put_annotation('#   label:"x"'))
   expect_false(is_valid_put_annotation('#   input:"raw.csv", output:"clean.csv"'))
   expect_false(is_valid_put_annotation('x <- 1  # put id:"a"'))
+  # put() reads put in lower case only
+  expect_false(is_valid_put_annotation('# PUT id:"a"'))
+  expect_false(is_valid_put_annotation('# Put id:"a"'))
 })
 
 test_that("put_generate(insert = TRUE) annotates a file whose put comments are prose (#137)", {
