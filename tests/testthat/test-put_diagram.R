@@ -377,6 +377,9 @@ test_that("an output value that is not one string stops (E8)", {
     )
   }
   expect_identical(list.files(), character(0))
+  # The error lists the valid values
+  expect_error(put_diagram(workflow, output = 3), "\"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\"",
+               fixed = TRUE)
 })
 
 test_that("an unknown output value that looks like a file name gets a hint (E8)", {
