@@ -481,6 +481,22 @@ test_that("output = \"file_raw\" without a file writes workflow_diagram.mmd (E8)
   expect_message(put_diagram(workflow, output = "file"), "workflow_diagram.md", fixed = TRUE)
   expect_identical(list.files(), "workflow_diagram.md")
   expect_true("```mermaid" %in% readLines("workflow_diagram.md"))
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file", file = NULL), "workflow_diagram.md",
+                 fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
+
+  # A wrapper that passes put_diagram()'s own default on gets the same
+  # names: the default is NULL, not the name for "file"
+  wrapper <- function(output, file = formals(put_diagram)$file) {
+    put_diagram(workflow, output = output, file = file)
+  }
+  unlink(list.files())
+  expect_message(wrapper("file_raw"), "workflow_diagram.mmd", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  unlink(list.files())
+  expect_message(wrapper("file"), "workflow_diagram.md", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
 })
 
 # ============================================================================

@@ -341,13 +341,15 @@ versions of 0.2.0, not putior 0.1.0.
   an issue needs; Mermaid's parser rejects the fence ("No diagram type
   detected"), so an editor that hands the text to Mermaid as it is needs
   the bare code. Likewise `put_diagram(output = "file_raw")` writes the
-  bare code to `file` (default `workflow_diagram.mmd`), for a `.mmd` file
-  that mermaid-cli renders; `output = "file"` still writes the fence. An
-  unknown `output` value now warns and lists the valid values (0.1.0
-  printed the diagram without a word). For a value with a dot, a slash or
-  a backslash, the warning suggests `output = "file_raw"` if it ends in
-  `.mmd` or `.mermaid` and `output = "file"` otherwise, with the value as
-  `file`; a value without them, such as `"file_rw"`, gets only the list.
+  bare code to `file`, for a `.mmd` file that mermaid-cli renders;
+  `output = "file"` still writes the fence. `file` now defaults to `NULL`,
+  which means `workflow_diagram.md` for `"file"`, as before, and
+  `workflow_diagram.mmd` for `"file_raw"`. An unknown `output` value now
+  warns and lists the valid values (0.1.0 printed the diagram without a
+  word). For a value with a dot, a slash or a backslash, the warning
+  suggests `output = "file_raw"` if it ends in `.mmd` or `.mermaid` and
+  `output = "file"` otherwise, with the value as `file`; a value without
+  them, such as `"file_rw"`, gets only the list.
   An `output` value that is not one string, such as a number or `NA`, now
   stops with an error; before, a number picked an output by its position
   in the list, without a warning. The MCP tools are unchanged: none of

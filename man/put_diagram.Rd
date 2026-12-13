@@ -7,7 +7,7 @@
 put_diagram(
   workflow,
   output = "console",
-  file = "workflow_diagram.md",
+  file = NULL,
   title = NULL,
   direction = "TD",
   node_labels = "label",
@@ -50,8 +50,9 @@ Both clipboard values need the clipr package; without it,
 \code{put_diagram()} warns and prints the text instead.}
 
 \item{file}{Character string specifying output file path (used when
-output = "file" or "file_raw"). Default \code{"workflow_diagram.md"};
-with output = "file_raw" and no \code{file}, \code{"workflow_diagram.mmd"}}
+output = "file" or "file_raw"). Default \code{NULL}:
+\code{"workflow_diagram.md"} for output = "file" and
+\code{"workflow_diagram.mmd"} for output = "file_raw"}
 
 \item{title}{Character string for diagram title (optional). The drawn
 title shows it as written, except when it contains a \code{<}: Mermaid

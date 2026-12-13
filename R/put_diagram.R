@@ -24,8 +24,9 @@
 #'   Both clipboard values need the clipr package; without it,
 #'   \code{put_diagram()} warns and prints the text instead.
 #' @param file Character string specifying output file path (used when
-#'   output = "file" or "file_raw"). Default \code{"workflow_diagram.md"};
-#'   with output = "file_raw" and no \code{file}, \code{"workflow_diagram.mmd"}
+#'   output = "file" or "file_raw"). Default \code{NULL}:
+#'   \code{"workflow_diagram.md"} for output = "file" and
+#'   \code{"workflow_diagram.mmd"} for output = "file_raw"
 #' @param title Character string for diagram title (optional). The drawn
 #'   title shows it as written, except when it contains a \code{<}: Mermaid
 #'   then shows HTML entities such as \code{&lt;}, \code{&gt;} and
@@ -245,7 +246,7 @@
 #' }
 put_diagram <- function(workflow,
                         output = "console",
-                        file = "workflow_diagram.md",
+                        file = NULL,
                         title = NULL,
                         direction = "TD",
                         node_labels = "label",
@@ -553,10 +554,7 @@ put_diagram <- function(workflow,
   putior_log("INFO", "Diagram generation complete: {nrow(combined_workflow)} node(s), {length(connections)} connection(s)")
   putior_log("DEBUG", "Output format: '{output}'")
 
-  # Handle output. Bare code goes to a .mmd file unless a file is named
-  if (identical(output, "file_raw") && missing(file)) {
-    file <- "workflow_diagram.mmd"
-  }
+  # Handle output; without a file, each file value picks its own name
   handle_output(mermaid_code, output, file, title)
 
   return(invisible(mermaid_code))
