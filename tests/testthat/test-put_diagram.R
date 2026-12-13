@@ -399,6 +399,17 @@ test_that("output = \"file_raw\" without a file writes workflow_diagram.mmd (E8)
   expect_message(put_diagram(workflow, output = "file_raw", file = "workflow_diagram.md"),
                  "workflow_diagram.md", fixed = TRUE)
   expect_false(any(grepl("```", readLines("workflow_diagram.md"), fixed = TRUE)))
+
+  # file = NULL counts as no file, as it does for output = "file"
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file_raw", file = NULL), "workflow_diagram.mmd",
+                 fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  # output = "file" without a file keeps its own default, with the fence
+  unlink(list.files())
+  expect_message(put_diagram(workflow, output = "file"), "workflow_diagram.md", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.md")
+  expect_true("```mermaid" %in% readLines("workflow_diagram.md"))
 })
 
 # ============================================================================
