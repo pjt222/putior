@@ -381,6 +381,8 @@ test_that("an unknown output value that looks like a file name gets a hint (E8)"
   expect_no_match(typo_warning, "Did you mean", fixed = TRUE)
   # Each part of the rule: any case, a dot, a slash or a backslash alone, the end of the name
   expect_match(output_warning("workflow.MMD"), "output = \"file_raw\"", fixed = TRUE)
+  expect_match(output_warning("workflow.mermaid"), "output = \"file_raw\"", fixed = TRUE)
+  expect_match(output_warning("workflow.mermaid.md"), "output = \"file\", file = ", fixed = TRUE)
   expect_match(output_warning("workflow.md"), "output = \"file\", file = ", fixed = TRUE)
   expect_match(output_warning("out/workflow"), "output = \"file\", file = ", fixed = TRUE)
   expect_match(output_warning("out\\workflow"), "output = \"file\", file = ", fixed = TRUE)

@@ -2015,9 +2015,10 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
     },
     {
       # Unrecognized output value - warn and fall back to console. A value
-      # that looks like a file name was probably meant as `file`; a .mmd file
-      # needs "file_raw", since mermaid-cli rejects the fence there (E8)
-      suggested_output <- if (grepl("\\.mmd$", output, ignore.case = TRUE, useBytes = TRUE)) {
+      # that looks like a file name was probably meant as `file`; a .mmd or
+      # .mermaid file needs "file_raw", since mermaid-cli rejects the fence
+      # there (E8)
+      suggested_output <- if (grepl("\\.(mmd|mermaid)$", output, ignore.case = TRUE, useBytes = TRUE)) {
         "file_raw"
       } else if (grepl("[./\\\\]", output, useBytes = TRUE)) {
         "file"
