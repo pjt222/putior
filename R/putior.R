@@ -702,12 +702,15 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #'   and a colon
 #' @noRd
 has_leading_property <- function(annotation_lines) {
-  # useBytes: sub() fails on a line that is not valid UTF-8
-  after_put <- sub("^.*?put(\\||\\s+|:)", "", annotation_lines,
-                   perl = TRUE, useBytes = TRUE)
-  # A | or : after spaces (# put | id:"a") is a separator too, as before
-  grepl("^\\s*[|:]?\\s*,?\\s*[^\\s,:\"']+\\s*:", after_put,
-        perl = TRUE, useBytes = TRUE)
+  # The engine and the whitespace of the patterns that find annotation
+  # lines, so that a Unicode space after put counts here as it does there.
+  # [^p]* reaches the first "put": no comment prefix contains a p. After
+  # the separator may come a | or : after spaces (# put : id:"a"), which
+  # put() then tries to read, as it did before.
+  grepl(
+    "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*[^[:space:],:\"']+\\s*:",
+    annotation_lines
+  )
 }
 
 #' Find the lines that put() takes for PUT annotations

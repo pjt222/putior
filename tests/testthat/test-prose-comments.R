@@ -81,6 +81,10 @@ test_that("the annotation forms that put() read before keep their node (#137)", 
     list("a.R", "# put id:\"a\", label:'It\"s'"),
     list("a.R", '# put id : "a", label : "A"'),
     list("a.R", '# put , id:"a"'),
+    # Unicode spaces after put, which the patterns that find annotation
+    # lines and the parser read as spaces (U+3000 ideographic, U+2003 em)
+    list("a.R", paste0("# put", intToUtf8(0x3000), 'id:"a"')),
+    list("a.R", paste0("# put", intToUtf8(0x2003), 'id:"a"')),
     list("a.R", c("# put \\", '#   id:"a", label:"A"')),
     list("a.R", c('# put id:"a", \\', '#   label:"A"')),
     list("a.sql", '--put id:"a"'),
