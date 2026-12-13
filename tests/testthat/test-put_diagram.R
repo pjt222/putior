@@ -729,11 +729,14 @@ test_that("a node without node_type gets the process style (E5)", {
   dark_code <- put_diagram(workflow, theme = "dark", output = "raw")
   expect_match(dark_code, paste("classDef processStyle", get_theme_colors("dark")$process),
                fixed = TRUE)
-  expect_identical(class_assignments(dark_code)[["untyped"]], "processStyle")
+  expect_identical(class_assignments(dark_code),
+                   c(typed = "inputStyle", untyped = "processStyle", empty_type = "processStyle"))
 
-  # A type putior does not know (validation warns about it) stays unstyled
+  # A type putior does not know (validation warns about it) stays unstyled,
+  # and the other nodes keep their style
   workflow$node_type[3] <- "unknown_type"
-  expect_false("typed" %in% names(class_assignments(put_diagram(workflow, output = "raw"))))
+  expect_identical(class_assignments(put_diagram(workflow, output = "raw")),
+                   c(untyped = "processStyle", empty_type = "processStyle"))
 })
 
 test_that("a factor node_type column is styled like a character one (E5)", {
@@ -795,10 +798,15 @@ test_that("one class line lists all nodes of a style, in workflow order", {
   )
   diagram_code <- put_diagram(workflow, show_workflow_boundaries = TRUE, output = "raw")
   class_lines <- grep("^\\s*class ", strsplit(diagram_code, "\n", fixed = TRUE)[[1]], value = TRUE)
-  # One line per style, each after its classDef, in the theme's order of styles
+  # One line per style, in the theme's order of styles
   expect_identical(class_lines, c("    class raw inputStyle", "    class load,clean processStyle",
                                   "    class report outputStyle", "    class done endStyle"))
-  expect_match(diagram_code, "classDef processStyle [^\n]*\n    class load,clean processStyle\n")
+  # Each class line comes right after the classDef of its style
+  code_lines <- strsplit(diagram_code, "\n", fixed = TRUE)[[1]]
+  for (line_index in grep("^\\s*class ", code_lines)) {
+    style_name <- sub("^.* ", "", code_lines[line_index])
+    expect_match(code_lines[line_index - 1], paste0("^    classDef ", style_name, " "))
+  }
 
   # Every node keeps its style, once
   classes <- class_assignments(diagram_code)
