@@ -33,7 +33,12 @@ put_diagram(
 \item{output}{Character string specifying output format. Options:
 \itemize{
 \item "console" - Print to console (default)
-\item "file" - Save to file specified by \code{file} parameter
+\item "file" - Save to the file named by \code{file}, inside a Markdown
+code fence, after a heading with the \code{title} if one is given
+\item "file_raw" - Save the bare Mermaid code to the file named by
+\code{file}, without the fence and the heading: for a \code{.mmd}
+file that mermaid-cli renders. Without \code{file}, it writes
+\code{workflow_diagram.mmd}
 \item "clipboard" - Copy to the clipboard inside a Markdown code fence,
 as the console prints it: for a README or an issue
 \item "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
@@ -44,7 +49,8 @@ it is, since Mermaid's parser rejects the fence
 Both clipboard values need the clipr package; without it,
 \code{put_diagram()} warns and prints the text instead.}
 
-\item{file}{Character string specifying output file path (used when output = "file")}
+\item{file}{Character string specifying output file path (used when
+output = "file" or "file_raw")}
 
 \item{title}{Character string for diagram title (optional). The drawn
 title shows it as written, except when it contains a \code{<}: Mermaid

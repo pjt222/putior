@@ -180,6 +180,7 @@ put_diagram(workflow,
 put_diagram(workflow, output = "clipboard")        # Copy to clipboard, in a ```mermaid fence
 put_diagram(workflow, output = "clipboard_raw")    # Copy without the fence, for Mermaid editors
 put_diagram(workflow, output = "file", file = "workflow.md")  # Save to file
+put_diagram(workflow, output = "file_raw", file = "workflow.mmd")  # Save without the fence, for mermaid-cli
 mermaid_code <- put_diagram(workflow, output = "raw")  # Return as string
 
 # Mermaid configuration in the diagram's frontmatter

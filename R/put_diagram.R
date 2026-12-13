@@ -8,7 +8,12 @@
 #' @param output Character string specifying output format. Options:
 #'   \itemize{
 #'     \item "console" - Print to console (default)
-#'     \item "file" - Save to file specified by \code{file} parameter
+#'     \item "file" - Save to the file named by \code{file}, inside a Markdown
+#'       code fence, after a heading with the \code{title} if one is given
+#'     \item "file_raw" - Save the bare Mermaid code to the file named by
+#'       \code{file}, without the fence and the heading: for a \code{.mmd}
+#'       file that mermaid-cli renders. Without \code{file}, it writes
+#'       \code{workflow_diagram.mmd}
 #'     \item "clipboard" - Copy to the clipboard inside a Markdown code fence,
 #'       as the console prints it: for a README or an issue
 #'     \item "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
@@ -18,7 +23,8 @@
 #'   }
 #'   Both clipboard values need the clipr package; without it,
 #'   \code{put_diagram()} warns and prints the text instead.
-#' @param file Character string specifying output file path (used when output = "file")
+#' @param file Character string specifying output file path (used when
+#'   output = "file" or "file_raw")
 #' @param title Character string for diagram title (optional). The drawn
 #'   title shows it as written, except when it contains a \code{<}: Mermaid
 #'   then shows HTML entities such as \code{&lt;}, \code{&gt;} and
@@ -537,7 +543,10 @@ put_diagram <- function(workflow,
   putior_log("INFO", "Diagram generation complete: {nrow(combined_workflow)} node(s), {length(connections)} connection(s)")
   putior_log("DEBUG", "Output format: '{output}'")
 
-  # Handle output
+  # Handle output. Bare code goes to a .mmd file unless a file is named
+  if (identical(output, "file_raw") && missing(file)) {
+    file <- "workflow_diagram.mmd"
+  }
   handle_output(mermaid_code, output, file, title)
 
   return(invisible(mermaid_code))
@@ -1973,6 +1982,16 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
       # Use message() instead of cat() so expect_message() can catch it
       message("Diagram saved to: ", file)
     },
+    "file_raw" = {
+      # Bare code, without the fence and the heading: mermaid-cli rejects a
+      # .mmd file that starts with ```mermaid (Q12b of the E8 review). The
+      # title is in the code's frontmatter already
+      if (is.null(file)) {
+        file <- "workflow_diagram.mmd"
+      }
+      writeLines(mermaid_code, file)
+      message("Diagram saved to ", file, " without the ```mermaid fence")
+    },
     "clipboard" = {
       copy_to_clipboard(
         content = paste0("```mermaid\n", mermaid_code, "\n```"),
@@ -1997,7 +2016,7 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
       # Unrecognized output value - warn and fall back to console
       warning(
         "Unrecognized output value: '", output, "'.\n",
-        "Valid options: \"console\", \"file\", \"clipboard\", \"clipboard_raw\", \"raw\".\n",
+        "Valid options: \"console\", \"file\", \"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\".\n",
         "Did you mean: put_diagram(workflow, output = \"file\", file = \"", output, "\")?",
         call. = FALSE
       )

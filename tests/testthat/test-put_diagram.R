@@ -348,6 +348,57 @@ test_that("an unknown output value names clipboard_raw among the valid ones (E8)
     "\"clipboard_raw\"",
     fixed = TRUE
   )
+  expect_warning(
+    capture.output(put_diagram(workflow, output = "file_rw")),
+    "\"file_raw\"",
+    fixed = TRUE
+  )
+})
+
+test_that("output = \"file_raw\" writes the code without the fence (E8)", {
+  workflow <- create_test_workflow()
+  raw_code <- put_diagram(workflow, output = "raw", title = "Raw file test")
+  raw_file <- tempfile(fileext = ".mmd")
+  on.exit(unlink(raw_file), add = TRUE)
+
+  expect_message(
+    returned <- put_diagram(workflow, output = "file_raw", file = raw_file,
+                            title = "Raw file test"),
+    paste("saved to", raw_file, "without the ```mermaid fence"),
+    fixed = TRUE
+  )
+  expect_identical(returned, raw_code)
+  # Exactly the code that output = "raw" returns, title in its frontmatter,
+  # with no fence and no Markdown heading
+  expect_identical(readLines(raw_file), strsplit(raw_code, "\n", fixed = TRUE)[[1]])
+  expect_false(any(grepl("```", readLines(raw_file), fixed = TRUE)))
+
+  # output = "file" still writes the fence
+  fenced_file <- tempfile(fileext = ".md")
+  on.exit(unlink(fenced_file), add = TRUE)
+  expect_message(put_diagram(workflow, output = "file", file = fenced_file), "Diagram saved to: ",
+                 fixed = TRUE)
+  expect_true("```mermaid" %in% readLines(fenced_file))
+})
+
+test_that("output = \"file_raw\" without a file writes workflow_diagram.mmd (E8)", {
+  workflow <- create_test_workflow()
+  scratch_dir <- tempfile("putior_file_raw_")
+  dir.create(scratch_dir)
+  old_dir <- setwd(scratch_dir)
+  on.exit({
+    setwd(old_dir)
+    unlink(scratch_dir, recursive = TRUE)
+  }, add = TRUE)
+
+  raw_code <- put_diagram(workflow, output = "raw")
+  expect_message(put_diagram(workflow, output = "file_raw"), "workflow_diagram.mmd", fixed = TRUE)
+  expect_identical(list.files(), "workflow_diagram.mmd")
+  expect_identical(readLines("workflow_diagram.mmd"), strsplit(raw_code, "\n", fixed = TRUE)[[1]])
+  # A file named anyway wins, even with the .md default's name
+  expect_message(put_diagram(workflow, output = "file_raw", file = "workflow_diagram.md"),
+                 "workflow_diagram.md", fixed = TRUE)
+  expect_false(any(grepl("```", readLines("workflow_diagram.md"), fixed = TRUE)))
 })
 
 # ============================================================================

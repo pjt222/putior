@@ -340,8 +340,11 @@ versions of 0.2.0, not putior 0.1.0.
   ```` ```mermaid ```` fence, as the console prints it, which a README or
   an issue needs; Mermaid's parser rejects the fence ("No diagram type
   detected"), so an editor that hands the text to Mermaid as it is needs
-  the bare code. The MCP tools are unchanged: none of them
-  writes to the clipboard
+  the bare code. Likewise `put_diagram(output = "file_raw")` writes the
+  bare code to `file` (default `workflow_diagram.mmd`), for a `.mmd` file
+  that mermaid-cli renders; `output = "file"` still writes the fence. The
+  MCP tools are unchanged: none of them writes to the clipboard or to a
+  file
 * `put()`'s warning about repeated ids says where they are: for each id, the
   file and line of the annotations that use it, as in
   `load_data: load.R line 2, old/load.R line 2`; a file is named by its
