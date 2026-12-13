@@ -40,7 +40,9 @@ as the console prints it: for a README or an issue
 without the fence: for an editor that hands the text to Mermaid as
 it is, since Mermaid's parser rejects the fence
 \item "raw" - Return raw mermaid code without markdown fences (for knitr/pkgdown)
-}}
+}
+Both clipboard values need the clipr package; without it,
+\code{put_diagram()} warns and prints the text instead.}
 
 \item{file}{Character string specifying output file path (used when output = "file")}
 
