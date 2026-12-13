@@ -105,3 +105,22 @@ test_that("a comment that starts with put still says that a backslash is missing
   expect_length(scan$warnings, 1)
   expect_match(scan$warnings, "Line 1 does not end with `\\`", fixed = TRUE)
 })
+
+test_that("the expected format in the warning uses the line's comment prefix (#137)", {
+  prefix_cases <- list(
+    list("wrong.R", "# put id:x", "# put"),
+    list("wrong.sql", "-- put id:x", "-- put"),
+    list("wrong.js", "// put id:x", "// put"),
+    list("wrong.m", "% put id:x", "% put"),
+    list("wrong.js", c("/**", " * put id:x", " */"), "* put")
+  )
+  for (prefix_case in prefix_cases) {
+    scan <- scan_one_file(prefix_case[[1]], c(prefix_case[[2]], "x = 1;"))
+    expect_length(scan$warnings, 1)
+    expect_match(
+      scan$warnings,
+      paste0("\nExpected format: ", prefix_case[[3]], " id:\"node_id\", label:\"Description\"\n"),
+      fixed = TRUE, label = prefix_case[[1]]
+    )
+  }
+})

@@ -882,10 +882,16 @@ process_single_file <- function(file, include_line_numbers, validate,
 
           file_results[[length(file_results) + 1]] <- properties
         } else if (validate) {
+          # The example uses the prefix of the line: * inside a block comment
+          example_prefix <- if (line_idx %in% block_index_set) {
+            get_block_comment_syntax(file_ext)$block_line_prefix
+          } else {
+            comment_prefix
+          }
           warning(
             "Invalid PUT annotation syntax in ", file_label, " line ", line_idx, ":\n",
             "  ", full_content, "\n",
-            "Expected format: # put id:\"node_id\", label:\"Description\"\n",
+            "Expected format: ", example_prefix, " put id:\"node_id\", label:\"Description\"\n",
             if (length(continuation_issue) > 0) paste0(continuation_issue, "\n"),
             "See putior_help(\"annotation\") for syntax details.",
             call. = FALSE
