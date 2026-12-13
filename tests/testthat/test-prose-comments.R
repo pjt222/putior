@@ -167,7 +167,7 @@ test_that("put_generate(insert = TRUE) annotates a file whose put comments are p
 test_that("a Unicode space after put counts as it does when put() finds the line (#137)", {
   # In a UTF-8 locale the patterns that find annotation lines and the parser
   # read U+3000 (ideographic space) and U+2003 (em space) as spaces; in
-  # other locales they find no annotation on such a line, before and now
+  # the C locale they find no annotation on such a line, before and now
   skip_if_not(isTRUE(l10n_info()[["UTF-8"]]), "needs a UTF-8 locale")
   for (code_point in c(0x3000, 0x2003)) {
     scan <- scan_one_file("a.R", c(paste0("# put", intToUtf8(code_point), 'id:"a"'), "x <- 1"))
