@@ -9,7 +9,11 @@
 #'   \itemize{
 #'     \item "console" - Print to console (default)
 #'     \item "file" - Save to file specified by \code{file} parameter
-#'     \item "clipboard" - Copy to clipboard (if available)
+#'     \item "clipboard" - Copy to the clipboard inside a Markdown code fence,
+#'       as the console prints it: for a README, an issue or a Quarto file
+#'     \item "clipboard_raw" - Copy the bare Mermaid code to the clipboard,
+#'       without the fence: for an editor that hands the text to Mermaid as
+#'       it is, since Mermaid's parser rejects the fence
 #'     \item "raw" - Return raw mermaid code without markdown fences (for knitr/pkgdown)
 #'   }
 #' @param file Character string specifying output file path (used when output = "file")
@@ -1974,6 +1978,14 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
         fallback_content = paste0("```mermaid\n", mermaid_code, "\n```")
       )
     },
+    "clipboard_raw" = {
+      # Bare code: Mermaid's parser rejects the ```mermaid fence, so an editor
+      # that passes the clipboard to Mermaid unchanged needs it without (E8)
+      copy_to_clipboard(
+        content = mermaid_code,
+        success_msg = "Diagram copied to clipboard without the ```mermaid fence"
+      )
+    },
     "raw" = {
       # Return just the raw mermaid code without any output
       # This is useful for knitr/pkgdown where markdown fences are handled externally
@@ -1983,7 +1995,7 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
       # Unrecognized output value - warn and fall back to console
       warning(
         "Unrecognized output value: '", output, "'.\n",
-        "Valid options: \"console\", \"file\", \"clipboard\", \"raw\".\n",
+        "Valid options: \"console\", \"file\", \"clipboard\", \"clipboard_raw\", \"raw\".\n",
         "Did you mean: put_diagram(workflow, output = \"file\", file = \"", output, "\")?",
         call. = FALSE
       )
