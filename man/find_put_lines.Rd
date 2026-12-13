@@ -24,4 +24,16 @@ annotation lines inside block comments. \code{process_single_file()}
 reads the annotations from them; \code{put_generate(insert = TRUE)} skips
 a file in which there is one.
 }
+\details{
+A line counts when the text after put starts with a property
+(\code{key:}, or a mistyped one such as \code{"key":} or \code{key=}),
+or when a comma after put is followed by a property with a quoted value
+(\code{, id:"a"}).
+A single-line comment counts as well when it ends with a continuation
+backslash, as the first line of a multiline annotation may, or when the
+next non-blank line starts with the comment prefix and a property with a
+quoted value, so that put() can say that a backslash is missing (#122). Other comments
+that start with put, such as \code{# put the results in a list}, are
+ordinary comments (#137).
+}
 \keyword{internal}

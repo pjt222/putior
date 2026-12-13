@@ -571,8 +571,39 @@ development version.
   outlier filter`. It added a second annotation to a file annotated inside
   a block, so that `put()` showed two nodes for it. A line that `put()`
   takes for an annotation but cannot read (it warns about it unless
-  `validate = FALSE`), such as `# put the results in a list` or `*   put:`
-  in a block comment, also makes it skip the file.
+  `validate = FALSE`), such as `# put id:load` without quotes, also makes
+  it skip the file.
+* A comment that starts with `put` is an annotation only when a property
+  comes first after `put` and its separator, as in `# put id:"load"` or
+  `# put| label:"Load"`, or when a comma is followed by a property with a
+  quoted value, as in `# put node type:"process", id:"a"` (#137). `put()`
+  no longer warns about prose comments such as
+  `# put the results in a list`, `-- put the rows into staging` or
+  `// put the data aside`, or about the `put:` keys of swagger-jsdoc
+  blocks in JavaScript and TypeScript block comments, and
+  `put_generate(insert = TRUE)` no longer skips a file because of them. A
+  comment such as `# put the output in: "results.csv"` no longer gives a
+  node with a generated id. A first property with a quoted key or an `=`
+  (`# put "id":"load"`, `# put id="load"`) still counts, so `put()` still
+  warns about it, and so does a comment whose first word ends with a
+  colon, such as `# put TODO: fix later`. The first line of a multiline
+  annotation still counts when it ends with `\`, and a comment followed by
+  a line with the comment prefix and a property (`key:"value"`) still gets
+  the warning that a backslash is missing. A comment with no property in
+  either place, such as `# put id "x"` (neither a colon nor an `=` after
+  `id`), is now an ordinary comment. `is_valid_put_annotation()` now
+  returns `FALSE` where it returned `TRUE` for three kinds of line: a line
+  without a property in either place, also when `put()` reads it as the
+  first line of a multiline annotation (`# put my key:"v", \`); a line on
+  which `put` does not follow the comment prefix, such as a continuation
+  line on its own or `x <- 1  # put id:"a"`; and a line that writes `PUT`
+  in capitals, which the troubleshooting guide already gave as `FALSE`.
+  `put()` takes no line of the last two kinds for the start of an
+  annotation. For `NA` it returns `FALSE` instead of an error.
+* The warning about an annotation that `put()` cannot read shows the
+  expected format with the line's comment prefix (`-- put`, `// put`,
+  `% put`; `* put` inside a block comment and `/* put` on the line that
+  opens one); it always showed `# put`.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
