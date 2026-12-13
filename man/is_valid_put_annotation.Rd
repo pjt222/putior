@@ -18,9 +18,11 @@ Test helper function to validate PUT annotation syntax
 \details{
 An annotation is valid when every property in it can be read; one that
 \code{put()} would partly ignore (and warn about) is not. Nor is a line
-whose text after put does not start with a property (\code{key:}), such
-as \code{# put the output in: "results.csv"}: \code{put()} does not take
-it for an annotation.
+on which no property follows put, neither first nor after a comma with a
+quoted value, such as \code{# put the output in: "results.csv"}
+(\code{put()} takes such a line only as the start of a multiline
+annotation), or a line without put, such as the continuation line of a
+multiline annotation.
 }
 \examples{
 is_valid_put_annotation('# put id:"test", label:"Test"') # TRUE

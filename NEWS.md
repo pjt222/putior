@@ -575,25 +575,26 @@ development version.
   it skip the file.
 * A comment that starts with `put` is an annotation only when a property
   comes first after `put` and its separator, as in `# put id:"load"` or
-  `# put| label:"Load"` (#137). `put()` no longer warns about prose
-  comments such as `# put the results in a list`,
-  `-- put the rows into staging` or `// put the data aside`, or about the
-  `put:` keys of swagger-jsdoc blocks in JavaScript and TypeScript block
-  comments, and `put_generate(insert = TRUE)` no longer skips a file
-  because of them. A comment such as `# put the output in: "results.csv"`
-  no longer gives a node with a generated id; a first key with spaces
-  counts only when a quoted value and another property follow, as in
-  `# put node type:"process", id:"a"`. A first property with a quoted key
-  or an `=` (`# put "id":"load"`, `# put id="load"`) still counts, so
-  `put()` still warns about it, and so does a comment whose first word
-  ends with a colon, such as `# put TODO: fix later`. The first line of a
-  multiline annotation still counts when it ends with `\`, and a comment
-  followed by a line with the comment prefix and a property
-  (`key:"value"`) still gets the warning that a backslash is missing.
-  `# put id "x", label:"Load"`, whose first property has neither a colon
-  nor an `=`, is now an ordinary comment: `put()` read its label and
-  warned about `id "x"`. `is_valid_put_annotation()` returns `FALSE` for
-  the comments that `put()` no longer takes for annotations.
+  `# put| label:"Load"`, or when a comma is followed by a property with a
+  quoted value, as in `# put node type:"process", id:"a"` (#137). `put()`
+  no longer warns about prose comments such as
+  `# put the results in a list`, `-- put the rows into staging` or
+  `// put the data aside`, or about the `put:` keys of swagger-jsdoc
+  blocks in JavaScript and TypeScript block comments, and
+  `put_generate(insert = TRUE)` no longer skips a file because of them. A
+  comment such as `# put the output in: "results.csv"` no longer gives a
+  node with a generated id. A first property with a quoted key or an `=`
+  (`# put "id":"load"`, `# put id="load"`) still counts, so `put()` still
+  warns about it, and so does a comment whose first word ends with a
+  colon, such as `# put TODO: fix later`. The first line of a multiline
+  annotation still counts when it ends with `\`, and a comment followed by
+  a line with the comment prefix and a property (`key:"value"`) still gets
+  the warning that a backslash is missing. A comment with no property in
+  either place, such as `# put id "x"` (neither a colon nor an `=` after
+  `id`), is now an ordinary comment. `is_valid_put_annotation()` returns
+  `FALSE` for the comments that `put()` no longer takes for annotations,
+  and for a line without `put`, such as the continuation line of a
+  multiline annotation, for which it returned `TRUE`.
 * The warning about an annotation that `put()` cannot read shows the
   expected format with the line's comment prefix (`-- put`, `// put`,
   `% put`; `* put` inside a block comment and `/* put` on the line that
