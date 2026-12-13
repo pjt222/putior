@@ -342,12 +342,13 @@ versions of 0.2.0, not putior 0.1.0.
   detected"), so an editor that hands the text to Mermaid as it is needs
   the bare code. Likewise `put_diagram(output = "file_raw")` writes the
   bare code to `file` (default `workflow_diagram.mmd`), for a `.mmd` file
-  that mermaid-cli renders; `output = "file"` still writes the fence. For
-  an unknown `output` value that looks like a file name, the warning
-  suggests `output = "file_raw"` if it ends in `.mmd` and `output = "file"`
-  otherwise; a misspelt value such as `"file_rw"` gets only the list of
-  valid values. The MCP tools are unchanged: none of them writes to the
-  clipboard or to a file
+  that mermaid-cli renders; `output = "file"` still writes the fence. An
+  unknown `output` value now warns and lists the valid values (0.1.0
+  printed the diagram without a word). For a value with a dot, a slash or
+  a backslash, the warning suggests `output = "file_raw"` if it ends in
+  `.mmd` and `output = "file"` otherwise, with the value as `file`; a value
+  without them, such as `"file_rw"`, gets only the list. The MCP tools are
+  unchanged: none of them writes to the clipboard or to a file
 * `put()`'s warning about repeated ids says where they are: for each id, the
   file and line of the annotations that use it, as in
   `load_data: load.R line 2, old/load.R line 2`; a file is named by its

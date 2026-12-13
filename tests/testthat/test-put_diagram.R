@@ -375,7 +375,7 @@ test_that("an unknown output value that looks like a file name gets a hint (E8)"
   expect_match(output_warning("out/workflow.md"),
                "Did you mean: put_diagram(workflow, output = \"file\", file = \"out/workflow.md\")?",
                fixed = TRUE)
-  # A misspelt value is not a file name: only the valid values
+  # A value without a dot, a slash or a backslash gets only the valid values
   typo_warning <- output_warning("file_rw")
   expect_match(typo_warning, "\"file_raw\", \"clipboard\"", fixed = TRUE)
   expect_no_match(typo_warning, "Did you mean", fixed = TRUE)
