@@ -15,6 +15,9 @@ NULL
 #' @param path Character string specifying the path to the folder containing files,
 #'   or path to a single file
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
+#'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
+#'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
 #'   Default: TRUE
 #' @param detect_inputs Logical. Should file inputs be detected? Default: TRUE
@@ -74,8 +77,9 @@ put_auto <- function(path,
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
 
-  # Default pattern covers languages with detection support
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
+  ignore_case <- pattern_ignores_case(pattern)
 
   putior_log("INFO", "Starting auto-detection scan")
   putior_log("DEBUG", "Auto-detection parameters: path='{path}', detect_inputs={detect_inputs}, detect_outputs={detect_outputs}, detect_dependencies={detect_dependencies}")
@@ -91,12 +95,14 @@ put_auto <- function(path,
       path = path,
       pattern = pattern,
       full.names = TRUE,
-      recursive = recursive
+      recursive = recursive,
+      ignore.case = ignore_case
     )
   } else {
     # Single file case — match basename like list.files() does
-    if (!grepl(pattern, basename(path))) {
-      warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
+    if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
+      warning("File does not match pattern ", describe_file_pattern(pattern), ": ", path,
+              call. = FALSE)
       return(as_putior_workflow(empty_auto_result_df(include_line_numbers)))
     }
     files <- path
@@ -106,8 +112,9 @@ put_auto <- function(path,
   files <- filter_excluded_files(files, exclude)
 
   if (length(files) == 0) {
-    putior_log("WARN", "No files matching pattern '{pattern}' found in: {path}")
-    warning("No files matching pattern '", pattern, "' found in: ", path, call. = FALSE)
+    pattern_label <- describe_file_pattern(pattern)
+    putior_log("WARN", "No files matching pattern {pattern_label} found in: {path}")
+    warning("No files matching pattern ", pattern_label, " found in: ", path, call. = FALSE)
     return(as_putior_workflow(empty_auto_result_df(include_line_numbers)))
   }
 
@@ -158,6 +165,9 @@ put_auto <- function(path,
 #'
 #' @param path Character string specifying the path to a file or directory
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
+#'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
+#'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
 #'   Default: TRUE
 #' @param output Character string specifying output destination:
@@ -212,8 +222,9 @@ put_generate <- function(path,
                          style = "multiline",
                          exclude = NULL,
                          log_level = NULL) {
-  # Default pattern covers languages with detection support
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
+  ignore_case <- pattern_ignores_case(pattern)
 
   # Set log level for this call
   restore_log_level <- with_log_level(log_level)
@@ -256,12 +267,14 @@ put_generate <- function(path,
       path = path,
       pattern = pattern,
       full.names = TRUE,
-      recursive = recursive
+      recursive = recursive,
+      ignore.case = ignore_case
     )
   } else {
     # Single file case — match basename like list.files() does
-    if (!grepl(pattern, basename(path))) {
-      warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
+    if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
+      warning("File does not match pattern ", describe_file_pattern(pattern), ": ", path,
+              call. = FALSE)
       return(invisible(character(0)))
     }
     files <- path
@@ -271,7 +284,8 @@ put_generate <- function(path,
   files <- filter_excluded_files(files, exclude)
 
   if (length(files) == 0) {
-    warning("No files matching pattern '", pattern, "' found in: ", path, call. = FALSE)
+    warning("No files matching pattern ", describe_file_pattern(pattern), " found in: ", path,
+            call. = FALSE)
     return(invisible(character(0)))
   }
 
@@ -347,6 +361,9 @@ put_generate <- function(path,
 #'
 #' @param path Character string specifying the path to a file or directory
 #' @param pattern Regex pattern for filtering files (e.g., `\\.R$` for R files only).
+#'   The default, `NULL`, scans the file types with auto-detection, ignoring
+#'   case (`APP.PY` and `makefile` too). A pattern you pass is matched as
+#'   written, case included.
 #' @param recursive Logical. Should subdirectories be searched recursively?
 #'   Default: TRUE
 #' @param merge_strategy Character string specifying how to merge:
@@ -395,8 +412,9 @@ put_merge <- function(path,
                       validate = TRUE,
                       exclude = NULL,
                       log_level = NULL) {
-  # Default pattern covers languages with detection support
-  if (is.null(pattern)) pattern <- build_file_pattern(detection_only = TRUE)
+  # Default pattern covers languages with detection support, ignoring case;
+  # its mark goes on to put() and put_auto()
+  if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
 
   # Set log level for this call
   restore_log_level <- with_log_level(log_level)
@@ -643,8 +661,8 @@ is_likely_file_path <- function(str) {
   # Check for common non-file patterns to exclude
   not_excluded <- !grepl("^(TRUE|FALSE|NULL|NA|NaN|Inf)$", str, ignore.case = TRUE)
 
-  # Check if it's a known extensionless filename (e.g., Dockerfile)
-  is_known_filename <- basename(str) %in% names(.FILENAME_MAP)
+  # Check if it's a known extensionless filename (e.g., Dockerfile), ignoring case
+  is_known_filename <- is_mapped_filename(basename(str))
 
   return((has_extension || has_path_sep || is_known_filename) && reasonable_length && not_url && not_excluded)
 }

@@ -191,7 +191,8 @@ get_supported_extensions <- function() {
   "tex" = "latex"
 )
 
-# Exact filename to language mapping for extensionless files (e.g., Dockerfile)
+# Filename to language mapping for extensionless files (e.g., Dockerfile),
+# looked up ignoring case
 .FILENAME_MAP <- list(
   "Dockerfile" = "dockerfile",
   "Makefile" = "makefile",
@@ -201,7 +202,10 @@ get_supported_extensions <- function() {
 #' Get Language Name from File Extension
 #'
 #' Converts a file extension to a standardized language name used internally
-#' for detection pattern lookup.
+#' for detection pattern lookup. Case does not matter, except that the
+#' upper-case extensions \code{C} and \code{H} give \code{"cpp"}, as compilers
+#' such as gcc read \code{x.C} and \code{x.H} as C++, while \code{c} and
+#' \code{h} give \code{"c"}.
 #'
 #' @param ext Character string of the file extension (without dot)
 #' @return Character string of the language name, or NULL if not supported
@@ -214,8 +218,13 @@ get_supported_extensions <- function() {
 #' ext_to_language("py")    # Returns "python"
 #' ext_to_language("sql")   # Returns "sql"
 #' ext_to_language("js")    # Returns "javascript"
+#' ext_to_language("C")     # Returns "cpp"
 #' ext_to_language("xyz")   # Returns NULL
 ext_to_language <- function(ext) {
+  # Upper-case .C and .H are C++ (gcc reads them so), unlike .c and .h
+  if (ext %in% c("C", "H")) {
+    return("cpp")
+  }
   ext <- tolower(ext)
 
   if (ext %in% names(.LANGUAGE_MAP)) {
@@ -227,25 +236,27 @@ ext_to_language <- function(ext) {
 
 #' Resolve Language from File Path
 #'
-#' Tries file extension first, then falls back to exact filename matching
-#' for extensionless files like Dockerfile.
+#' Tries file extension first, then falls back to filename matching, ignoring
+#' case, for extensionless files like Dockerfile.
 #'
 #' @param file_path Path to the file
 #' @return Named list with language, ext, and comment_prefix
 #' @noRd
 resolve_language_from_file <- function(file_path) {
-  file_ext <- tolower(tools::file_ext(file_path))
+  # The language is looked up with the extension as written (x.C is C++);
+  # ext and the comment syntax take it in lower case
+  written_ext <- tools::file_ext(file_path)
+  file_ext <- tolower(written_ext)
   if (nchar(file_ext) > 0) {
     return(list(
-      language = ext_to_language(file_ext),
+      language = ext_to_language(written_ext),
       ext = file_ext,
       comment_prefix = get_comment_prefix(file_ext)
     ))
   }
-  # Extensionless: check .FILENAME_MAP
-  file_base <- basename(file_path)
-  if (file_base %in% names(.FILENAME_MAP)) {
-    lang <- .FILENAME_MAP[[file_base]]
+  # Extensionless: check .FILENAME_MAP, ignoring case
+  lang <- filename_map_language(basename(file_path))
+  if (!is.null(lang)) {
     return(list(
       language = lang,
       ext = lang,
@@ -276,11 +287,47 @@ get_comment_group <- function(ext) {
   return("hash")  # Default
 }
 
+# Language of an extensionless file named in .FILENAME_MAP, matched without
+# regard to case (GNU make reads a "makefile"); NULL for any other name
+filename_map_language <- function(file_name) {
+  map_index <- match(tolower(file_name), tolower(names(.FILENAME_MAP)))
+  if (is.na(map_index)) NULL else .FILENAME_MAP[[map_index]]
+}
+
+# Whether each name is one of .FILENAME_MAP's, ignoring case
+is_mapped_filename <- function(file_names) {
+  tolower(file_names) %in% tolower(names(.FILENAME_MAP))
+}
+
+# The default file-name pattern of a scan without `pattern`, marked so that
+# it is matched ignoring case: APP.PY, query.SQL and makefile are scanned.
+# Only a pattern built here carries the mark, so a pattern the user passes is
+# matched as written, even a copy of this one. put_merge() hands its default
+# on to put() and put_auto(), and the mark goes with it.
+default_file_pattern <- function(detection_only) {
+  structure(build_file_pattern(detection_only = detection_only),
+            putior_ignore_case = TRUE)
+}
+
+# Whether a file-name pattern is a default built by default_file_pattern()
+pattern_ignores_case <- function(pattern) {
+  isTRUE(attr(pattern, "putior_ignore_case", exact = TRUE))
+}
+
+# A file-name pattern as warnings show it, quoted. A default says that it
+# ignores case: a copy of it passed back as `pattern` is matched as written
+# (E14)
+describe_file_pattern <- function(pattern) {
+  quoted <- paste0("'", pattern, "'")
+  if (pattern_ignores_case(pattern)) paste(quoted, "(ignoring case)") else quoted
+}
+
 #' Build File Pattern for Supported Extensions
 #'
 #' Builds a regular expression pattern to match all supported file extensions.
 #' Useful for the default pattern parameter in \code{\link{put}} and
-#' \code{\link{put_auto}}.
+#' \code{\link{put_auto}}, which match it ignoring case when they build it
+#' themselves (see \code{default_file_pattern()}).
 #'
 #' @param detection_only Logical. If TRUE, only include extensions with
 #'   detection pattern support (R, Python, SQL, Shell, Julia). Default: FALSE
@@ -304,7 +351,7 @@ build_file_pattern <- function(detection_only = FALSE) {
 
   ext_pattern <- paste0("\\.(", paste(exts, collapse = "|"), ")$")
 
-  # Add exact filename patterns for extensionless files
+  # Add filename patterns for extensionless files
   filenames <- names(.FILENAME_MAP)
   if (length(filenames) > 0) {
     fn_pattern <- paste0("(^", paste(filenames, collapse = "$|^"), "$)")

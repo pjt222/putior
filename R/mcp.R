@@ -805,7 +805,10 @@ make_tool_put <- function() {
         description = "Path to directory or file to scan for PUT annotations"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: all supported extensions, ignoring ",
+          "case; a pattern you pass is matched as written, case included)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -873,8 +876,10 @@ make_tool_put_diagram <- function() {
       ),
       pattern = ellmer::type_string(
         description = paste0(
-          "File pattern regex (default: all supported extensions; with auto ",
-          "or merge, the languages with auto-detection)"
+          "File pattern regex (default, matched ignoring case: all supported ",
+          "extensions, or with auto or merge the languages with ",
+          "auto-detection; a pattern you pass is matched as written, case ",
+          "included)"
         ),
         required = FALSE
       ),
@@ -1000,7 +1005,10 @@ make_tool_put_auto <- function() {
         description = "Path to directory or file to analyze"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -1061,7 +1069,10 @@ make_tool_put_generate <- function() {
         description = "Path to file or directory to analyze"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -1110,7 +1121,10 @@ make_tool_put_merge <- function() {
         description = "Path to file or directory"
       ),
       pattern = ellmer::type_string(
-        description = "File pattern regex (default: all supported extensions)",
+        description = paste0(
+          "File pattern regex (default: the languages with auto-detection, ",
+          "ignoring case; a pattern you pass is matched as written, case included)"
+        ),
         required = FALSE
       ),
       recursive = ellmer::type_boolean(
@@ -1368,7 +1382,9 @@ make_tool_ext_to_language <- function() {
     fun = mcp_ext_to_language,
     description = paste0(
       "Convert a file extension to a standardized language name. ",
-      "Used for detection pattern lookup. For an unsupported extension, says so."
+      "Used for detection pattern lookup. Case does not matter, except that ",
+      "upper-case 'C' and 'H' give 'cpp' (C++), as gcc reads them. ",
+      "For an unsupported extension, says so."
     ),
     name = "ext_to_language",
     annotations = list(

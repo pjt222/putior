@@ -18,7 +18,10 @@ put_merge(
 \arguments{
 \item{path}{Character string specifying the path to a file or directory}
 
-\item{pattern}{Regex pattern for filtering files (e.g., \verb{\\\\.R$} for R files only).}
+\item{pattern}{Regex pattern for filtering files (e.g., \verb{\\\\.R$} for R files only).
+The default, \code{NULL}, scans the file types with auto-detection, ignoring
+case (\code{APP.PY} and \code{makefile} too). A pattern you pass is matched as
+written, case included.}
 
 \item{recursive}{Logical. Should subdirectories be searched recursively?
 Default: TRUE}

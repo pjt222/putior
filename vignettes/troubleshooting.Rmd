@@ -452,20 +452,22 @@ workflow <- put("./src/", pattern = pattern)
 
 **Problem**: Files not found due to case mismatch.
 
+The default pattern ignores case: `put("./src/")` scans `script.R`, `script.r`,
+`APP.PY`, `query.SQL` and `makefile`. A pattern you pass is matched as written,
+case included:
+
 ```{r}
-# Pattern is case-sensitive by default
-list.files("./src/", pattern = "\\.R$")   # Finds script.R
-list.files("./src/", pattern = "\\.r$")   # Finds script.r
+workflow <- put("./src/", pattern = "\\.py$")   # Finds app.py, not APP.PY
 ```
 
-**Solution**: Include both cases in pattern.
+**Solution**: Leave out `pattern`, or include both cases in it.
 
 ```{r}
-# Match both .R and .r
-workflow <- put("./src/", pattern = "\\.(R|r)$")
+# Match both .py and .PY
+workflow <- put("./src/", pattern = "\\.(py|PY)$")
 
-# Or use the default pattern which includes both
-workflow <- put("./src/")  # Default: "\\.(R|r|py|sql|sh|jl)$"
+# Or use the default pattern, which ignores case
+workflow <- put("./src/")
 ```
 
 ---
