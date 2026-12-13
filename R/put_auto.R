@@ -101,7 +101,8 @@ put_auto <- function(path,
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
-      warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
+      warning("File does not match pattern ", describe_file_pattern(pattern), ": ", path,
+              call. = FALSE)
       return(as_putior_workflow(empty_auto_result_df(include_line_numbers)))
     }
     files <- path
@@ -111,8 +112,9 @@ put_auto <- function(path,
   files <- filter_excluded_files(files, exclude)
 
   if (length(files) == 0) {
-    putior_log("WARN", "No files matching pattern '{pattern}' found in: {path}")
-    warning("No files matching pattern '", pattern, "' found in: ", path, call. = FALSE)
+    pattern_label <- describe_file_pattern(pattern)
+    putior_log("WARN", "No files matching pattern {pattern_label} found in: {path}")
+    warning("No files matching pattern ", pattern_label, " found in: ", path, call. = FALSE)
     return(as_putior_workflow(empty_auto_result_df(include_line_numbers)))
   }
 
@@ -271,7 +273,8 @@ put_generate <- function(path,
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
-      warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
+      warning("File does not match pattern ", describe_file_pattern(pattern), ": ", path,
+              call. = FALSE)
       return(invisible(character(0)))
     }
     files <- path
@@ -281,7 +284,8 @@ put_generate <- function(path,
   files <- filter_excluded_files(files, exclude)
 
   if (length(files) == 0) {
-    warning("No files matching pattern '", pattern, "' found in: ", path, call. = FALSE)
+    warning("No files matching pattern ", describe_file_pattern(pattern), " found in: ", path,
+            call. = FALSE)
     return(invisible(character(0)))
   }
 

@@ -781,9 +781,10 @@ test_that("sandbox scan does not list a warning about its scratch folder as put(
   expect_false(any(outside_warnings %in% scan$warnings))
 
   # put() is given that file instead of a folder and names it in its warning;
-  # the warning shows it as <sandbox>
+  # the warning shows it as <sandbox>. The sandbox scans with put()'s default
+  # pattern, so the warning says that it ignores case
   expect_length(scan$warnings, 1)
-  expect_match(scan$warnings, "^File does not match pattern '.+': <sandbox>$")
+  expect_match(scan$warnings, "^File does not match pattern '.+' \\(ignoring case\\): <sandbox>$")
   expect_false(grepl(blocked_path, scan$warnings, fixed = TRUE))
 })
 

@@ -161,7 +161,8 @@ put <- function(path,
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
-      warning("File does not match pattern '", pattern, "': ", path, call. = FALSE)
+      warning("File does not match pattern ", describe_file_pattern(pattern), ": ", path,
+              call. = FALSE)
       return(as_putior_workflow(empty_result_df(include_line_numbers)))
     }
     files <- path
@@ -171,9 +172,10 @@ put <- function(path,
   files <- filter_excluded_files(files, exclude)
 
   if (length(files) == 0) {
-    putior_log("WARN", "No files matching pattern '{pattern}' found in: {path}")
+    pattern_label <- describe_file_pattern(pattern)
+    putior_log("WARN", "No files matching pattern {pattern_label} found in: {path}")
     warning(
-      "No files matching pattern '", pattern, "' found in: ", path, "\n",
+      "No files matching pattern ", pattern_label, " found in: ", path, "\n",
       "Check that:\n",
       "- The directory contains source files with the expected extensions\n",
       "- The pattern matches your file types (default covers all supported extensions)\n",

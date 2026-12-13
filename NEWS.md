@@ -363,7 +363,9 @@ versions of 0.2.0, not putior 0.1.0.
   not `.PY` or `.SQL`. A pattern you pass is still matched as written,
   case included, even a copy of the default, and so are `exclude`
   patterns. On a file system that tells case apart, `x.py` and `x.PY` in
-  one folder are now both scanned
+  one folder are now both scanned. A warning of `put()`, `put_auto()`,
+  `put_generate()` or `put_merge()` that shows the default pattern adds
+  "(ignoring case)" after it
 
 ## Bug Fixes
 

@@ -112,6 +112,51 @@ test_that("put() matches a pattern the user passes as written", {
   expect_identical(put(scan_dir, pattern = "\\.(py|PY)$")$id, "py")
 })
 
+test_that("describe_file_pattern() marks only a default that putior built", {
+  expect_identical(describe_file_pattern("\\.py$"), "'\\.py$'")
+  expect_identical(describe_file_pattern(build_file_pattern(detection_only = FALSE)),
+                   paste0("'", build_file_pattern(detection_only = FALSE), "'"))
+  expect_identical(describe_file_pattern(default_file_pattern(detection_only = FALSE)),
+                   paste0("'", build_file_pattern(detection_only = FALSE), "' (ignoring case)"))
+  expect_identical(describe_file_pattern(default_file_pattern(detection_only = TRUE)),
+                   paste0("'", build_file_pattern(detection_only = TRUE), "' (ignoring case)"))
+})
+
+test_that("a warning that shows the default pattern says that it ignores case", {
+  scan_dir <- make_case_dir("putior_case_warning", list("notes.TXT" = "no annotations"))
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  single_file <- file.path(scan_dir, "notes.TXT")
+  folder_default <- "^No files matching pattern '.+' \\(ignoring case\\) found in: "
+  file_default <- "^File does not match pattern '.+' \\(ignoring case\\): "
+
+  scan_functions <- list(
+    put = function(target, ...) put(target, ...),
+    put_auto = function(target, ...) put_auto(target, ...),
+    put_generate = function(target, ...) put_generate(target, output = "raw", ...)
+  )
+  for (function_name in names(scan_functions)) {
+    scan_function <- scan_functions[[function_name]]
+    # A folder without a matching file, and a single file that does not match
+    expect_match(collect_case_warnings(scan_function(scan_dir))$warnings, folder_default,
+                 all = FALSE, label = paste(function_name, "on a folder"))
+    expect_match(collect_case_warnings(scan_function(single_file))$warnings, file_default,
+                 all = FALSE, label = paste(function_name, "on a file"))
+    # A pattern the user passes, even a copy of the default, is quoted alone
+    for (passed_pattern in c("\\.py$", build_file_pattern(detection_only = TRUE))) {
+      passed_warnings <- c(
+        collect_case_warnings(scan_function(scan_dir, pattern = passed_pattern))$warnings,
+        collect_case_warnings(scan_function(single_file, pattern = passed_pattern))$warnings
+      )
+      expect_length(passed_warnings, 2)
+      expect_false(any(grepl("ignoring case", passed_warnings, fixed = TRUE)),
+                   label = paste(function_name, "with a passed pattern"))
+    }
+  }
+  # put_merge() hands its default on to both of its scans, and each says so
+  merge_warnings <- collect_case_warnings(put_merge(scan_dir))$warnings
+  expect_equal(sum(grepl(folder_default, merge_warnings)), 2)
+})
+
 test_that("exclude patterns are matched as written, case included", {
   scan_dir <- make_case_dir("putior_case_exclude", list("APP.PY" = python_lines))
   on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)

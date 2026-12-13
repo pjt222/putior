@@ -303,6 +303,14 @@ pattern_ignores_case <- function(pattern) {
   isTRUE(attr(pattern, "putior_ignore_case", exact = TRUE))
 }
 
+# A file-name pattern as warnings show it, quoted. A default says that it
+# ignores case: a copy of it passed back as `pattern` is matched as written
+# (Q5 of the E14 review)
+describe_file_pattern <- function(pattern) {
+  quoted <- paste0("'", pattern, "'")
+  if (pattern_ignores_case(pattern)) paste(quoted, "(ignoring case)") else quoted
+}
+
 #' Build File Pattern for Supported Extensions
 #'
 #' Builds a regular expression pattern to match all supported file extensions.
