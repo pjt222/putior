@@ -676,5 +676,6 @@ test_that("an annotation in a block comment is read as one line, without continu
   expect_length(block_warnings, 1)
   expect_match(block_warnings, "Ignored `label:\"Load\" \\`", fixed = TRUE)
   expect_no_match(block_warnings, "continues the annotation", fixed = TRUE)
-  expect_null(workflow$input)
+  # Read as one line, the pair before the "\" is not read at all
+  expect_null(workflow$label)
 })
