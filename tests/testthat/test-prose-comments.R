@@ -105,6 +105,15 @@ test_that("the annotation forms that put() read before keep their node (#137)", 
   expect_identical(label_only$nodes, 1L)
 })
 
+test_that("is_valid_put_annotation() rejects the lines put() does not take for annotations (#137)", {
+  # Readable pairs, but no property first: put() reads no node from them
+  expect_false(is_valid_put_annotation('# put the output in: "results.csv"'))
+  expect_false(is_valid_put_annotation('# put my key:"v"'))
+  expect_false(is_valid_put_annotation("# put the results in a list"))
+  expect_true(is_valid_put_annotation('# put id:"a", label:"A"'))
+  expect_true(is_valid_put_annotation(' * put id:"a"'))
+})
+
 test_that("put_generate(insert = TRUE) annotates a file whose put comments are prose (#137)", {
   insert_dir <- tempfile("putior_prose_insert_")
   dir.create(insert_dir)

@@ -17,7 +17,10 @@ Test helper function to validate PUT annotation syntax
 }
 \details{
 An annotation is valid when every property in it can be read; one that
-\code{put()} would partly ignore (and warn about) is not.
+\code{put()} would partly ignore (and warn about) is not. Nor is a line
+whose text after put does not start with a property (\code{key:}), such
+as \code{# put the output in: "results.csv"}: \code{put()} does not take
+it for an annotation.
 }
 \examples{
 is_valid_put_annotation('# put id:"test", label:"Test"') # TRUE

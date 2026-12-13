@@ -1301,7 +1301,10 @@ summary.putior_workflow <- function(object, ...) {
 #' Test helper function to validate PUT annotation syntax
 #'
 #' An annotation is valid when every property in it can be read; one that
-#' \code{put()} would partly ignore (and warn about) is not.
+#' \code{put()} would partly ignore (and warn about) is not. Nor is a line
+#' whose text after put does not start with a property (\code{key:}), such
+#' as \code{# put the output in: "results.csv"}: \code{put()} does not take
+#' it for an annotation.
 #'
 #' @param line Character string containing a PUT annotation
 #' @return Logical indicating if the annotation is valid
@@ -1312,6 +1315,10 @@ summary.putior_workflow <- function(object, ...) {
 #' is_valid_put_annotation('# put id:"test", label:"Test"') # TRUE
 #' is_valid_put_annotation("# put invalid syntax") # FALSE
 is_valid_put_annotation <- function(line) {
+  # put() takes no line for an annotation without a property first
+  if (!has_leading_property(line)) {
+    return(FALSE)
+  }
   # The first line of a multiline annotation ends with a continuation
   # backslash, which put() does not read as a property. Inside a block
   # comment there is no continuation, so there the backslash stays.
