@@ -698,7 +698,10 @@ find_block_comment_annotations <- function(lines, block_syntax) {
 #' \code{# put id:my_node} still counts, and put() warns that it cannot read
 #' it. For the same reason a key in quotes and an \code{=} in place of the
 #' colon count too: \code{# put "id":"a"} and \code{# put id="a"} are
-#' annotations that put() warns about.
+#' annotations that put() warns about. A first key with spaces counts only
+#' when its quoted value is followed by a comma and another property, as in
+#' \code{# put node type:"process", id:"a"}, so that such a line keeps its
+#' node while \code{# put the output in: "results.csv"} gives none.
 #'
 #' @param annotation_lines Lines that match a PUT annotation pattern
 #' @return A logical vector, TRUE where the text after put starts with a key
@@ -712,10 +715,16 @@ has_leading_property <- function(annotation_lines) {
   # put() then tries to read, as it did before. A key in quotes or an =
   # (# put "id":"a", # put id="a") counts too, so that put() still warns
   # about those common mistakes
-  grepl(
-    "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*[\"']?[^[:space:],:\"'=]+[\"']?\\s*[:=]",
-    annotation_lines
+  after_separator <- "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*"
+  property_start <- "[\"']?[^[:space:],:\"'=]+[\"']?\\s*[:=]"
+  # A first key with spaces (# put node type:"process", id:"a") counts
+  # when a quoted value and another property follow; a phrase before a
+  # colon without one (# put the output in: "results.csv") does not
+  spaced_key_then_property <- paste0(
+    "[^,:\"']+:\\s*(\"[^\"]*\"|'[^']*')\\s*,\\s*", property_start
   )
+  grepl(paste0(after_separator, property_start), annotation_lines) |
+    grepl(paste0(after_separator, spaced_key_then_property), annotation_lines)
 }
 
 #' Find the lines that put() takes for PUT annotations

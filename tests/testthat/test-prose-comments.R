@@ -36,6 +36,8 @@ test_that("a comment that starts with put but has no property is no annotation (
     colon_prose.R = c("# put: see below for the details", "x <- 1"),
     # A phrase before the colon is no key: no node with a generated id
     phrase_colon.R = c('# put the output in: "results.csv"', "x <- 1"),
+    # After the comma comes a value, not a property
+    phrase_colon_list.R = c('# put the files in: "a.csv", "b.csv"', "x <- 1"),
     # No key and colon first: the whole line is a comment, without a warning
     mistyped.R = c('# put id "x", label:"Load"', "x <- 1"),
     mistyped_only.R = c('# put id "x"', "x <- 1"),
@@ -99,6 +101,9 @@ test_that("the annotation forms that put() read before keep their node (#137)", 
     list("a.R", "# put id:\"a\", label:'It\"s'"),
     list("a.R", '# put id : "a", label : "A"'),
     list("a.R", '# put , id:"a"'),
+    # A first key with spaces, followed by another property (#137)
+    list("a.R", '# put node type:"process", id:"a"'),
+    list("a.R", "# put input file:'in.csv', id:'a'"),
     list("a.R", c("# put \\", '#   id:"a", label:"A"')),
     list("a.R", c('# put id:"a", \\', '#   label:"A"')),
     list("a.sql", '--put id:"a"'),
