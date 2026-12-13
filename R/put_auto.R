@@ -805,9 +805,9 @@ insert_annotation_into_file <- function(file, annotation, file_label = basename(
     comment_prefix <- resolved$comment_prefix
     escaped_prefix <- gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", comment_prefix)
 
-    # Check if file already has PUT annotation (using the appropriate prefix)
-    put_pattern <- sprintf("^\\s*%s\\s*put", escaped_prefix)
-    has_put <- any(grepl(put_pattern, content, ignore.case = FALSE))
+    # Skip a file in which put() reads an annotation, in a single-line or
+    # in a block comment; a comment such as "# putative" is none
+    has_put <- length(find_put_lines(content, resolved$ext, escaped_prefix)$all) > 0
 
     if (has_put) {
       message("Skipping ", file_label, " - already has PUT annotation")
