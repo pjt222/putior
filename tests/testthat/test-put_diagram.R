@@ -312,6 +312,39 @@ test_that("put_diagram() handles clipboard output", {
   }
 })
 
+test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
+  workflow <- create_test_workflow()
+  # Mock putior's own copy_to_clipboard(), so that no real clipboard and no
+  # other package's namespace is touched
+  copied <- list()
+  local_mocked_bindings(
+    copy_to_clipboard = function(content, success_msg, fallback_content = NULL) {
+      copied[[length(copied) + 1]] <<- list(content = content, fallback = fallback_content)
+      invisible(NULL)
+    }
+  )
+  raw_code <- put_diagram(workflow, output = "raw")
+  returned <- put_diagram(workflow, output = "clipboard_raw")
+  expect_length(copied, 1)
+  expect_identical(copied[[1]]$content, raw_code)
+  expect_null(copied[[1]]$fallback)
+  expect_identical(returned, raw_code)
+  expect_no_match(copied[[1]]$content, "```", fixed = TRUE)
+
+  # The fenced clipboard default is unchanged
+  put_diagram(workflow, output = "clipboard")
+  expect_identical(copied[[2]]$content, paste0("```mermaid\n", raw_code, "\n```"))
+})
+
+test_that("an unknown output value names clipboard_raw among the valid ones (E8)", {
+  workflow <- create_test_workflow()
+  expect_warning(
+    capture.output(put_diagram(workflow, output = "clipbord_raw")),
+    "\"clipboard_raw\"",
+    fixed = TRUE
+  )
+})
+
 # ============================================================================
 # Artifact functionality tests
 # ============================================================================
