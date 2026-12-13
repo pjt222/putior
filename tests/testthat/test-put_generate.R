@@ -655,4 +655,8 @@ test_that("put_generate(insert = TRUE) adds blank lines only between the annotat
   expect_identical(header_only$lines, c(header_lines, "", header_only$suggestion))
   roxygen_only <- insert_into("roxygen_only.R", header_lines[2])
   expect_identical(roxygen_only$lines, c(header_lines[2], "", roxygen_only$suggestion))
+
+  # An empty file gets the annotation alone
+  empty_file <- insert_into("empty.R", character())
+  expect_identical(empty_file$lines, empty_file$suggestion)
 })
