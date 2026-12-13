@@ -3,7 +3,9 @@
 Builds a regular expression pattern to match all supported file
 extensions. Useful for the default pattern parameter in
 [`put`](https://pjt222.github.io/putior/reference/put.md) and
-[`put_auto`](https://pjt222.github.io/putior/reference/put_auto.md).
+[`put_auto`](https://pjt222.github.io/putior/reference/put_auto.md),
+which match it ignoring case when they build it themselves (see
+`default_file_pattern()`).
 
 ## Usage
 

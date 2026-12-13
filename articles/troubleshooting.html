@@ -655,17 +655,20 @@ types.</p>
 <h3 id="case-sensitivity">Case Sensitivity<a class="anchor" aria-label="anchor" href="#case-sensitivity"></a>
 </h3>
 <p><strong>Problem</strong>: Files not found due to case mismatch.</p>
+<p>The default pattern ignores case: <code>put("./src/")</code> scans
+<code>script.R</code>, <code>script.r</code>, <code>APP.PY</code>,
+<code>query.SQL</code> and <code>makefile</code>. A pattern you pass is
+matched as written, case included:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Pattern is case-sensitive by default</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.R$"</span><span class="op">)</span>   <span class="co"># Finds script.R</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.r$"</span><span class="op">)</span>   <span class="co"># Finds script.r</span></span></code></pre></div>
-<p><strong>Solution</strong>: Include both cases in pattern.</p>
+<code class="sourceCode R"><span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.py$"</span><span class="op">)</span>   <span class="co"># Finds app.py, not APP.PY</span></span></code></pre></div>
+<p><strong>Solution</strong>: Leave out <code>pattern</code>, or include
+both cases in it.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Match both .R and .r</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.(R|r)$"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Match both .py and .PY</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.(py|PY)$"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Or use the default pattern which includes both</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span>  <span class="co"># Default: "\\.(R|r|py|sql|sh|jl)$"</span></span></code></pre></div>
+<span><span class="co"># Or use the default pattern, which ignores case</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 </div>

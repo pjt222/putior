@@ -28,6 +28,9 @@ put_generate(
 - pattern:
 
   Regex pattern for filtering files (e.g., `\\.R$` for R files only).
+  The default, `NULL`, scans the file types with auto-detection,
+  ignoring case (`APP.PY` and `makefile` too). A pattern you pass is
+  matched as written, case included.
 
 - recursive:
 

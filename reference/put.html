@@ -228,7 +228,10 @@ or path to a single file</p></dd>
 
 
 <dt id="arg-pattern">pattern<a class="anchor" aria-label="anchor" href="#arg-pattern"></a></dt>
-<dd><p>Regex pattern for filtering files (e.g., <code>\\.R$</code> for R files only).</p></dd>
+<dd><p>Regex pattern for filtering files (e.g., <code>\\.R$</code> for R files only).
+The default, <code>NULL</code>, scans every supported file type, ignoring case
+(<code>APP.PY</code>, <code>query.SQL</code> and <code>makefile</code> too). A pattern you pass is matched
+as written, case included.</p></dd>
 
 
 <dt id="arg-recursive">recursive<a class="anchor" aria-label="anchor" href="#arg-recursive"></a></dt>

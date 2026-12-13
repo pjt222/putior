@@ -1,7 +1,9 @@
 # Get Language Name from File Extension
 
 Converts a file extension to a standardized language name used
-internally for detection pattern lookup.
+internally for detection pattern lookup. Case does not matter, except
+that the upper-case extensions `C` and `H` give `"cpp"`, as compilers
+such as gcc read `x.C` and `x.H` as C++, while `c` and `h` give `"c"`.
 
 ## Usage
 
@@ -38,6 +40,8 @@ ext_to_language("sql")   # Returns "sql"
 #> [1] "sql"
 ext_to_language("js")    # Returns "javascript"
 #> [1] "javascript"
+ext_to_language("C")     # Returns "cpp"
+#> [1] "cpp"
 ext_to_language("xyz")   # Returns NULL
 #> NULL
 ```
