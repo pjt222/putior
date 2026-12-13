@@ -55,3 +55,16 @@ create_merge_validation_project <- function(dir_name, with_duplicate_id = TRUE) 
   }
   project_dir
 }
+
+# The class of each node in Mermaid code, as a character vector named by
+# node id. A class line may list several ids, separated by commas
+# (class a,b processStyle); an id on two class lines appears twice.
+class_assignments <- function(diagram_code) {
+  code_lines <- strsplit(diagram_code, "\n", fixed = TRUE)[[1]]
+  matches <- regmatches(code_lines, regexec("^\\s*class\\s+(\\S+)\\s+(\\S+)\\s*$", code_lines))
+  matches <- Filter(length, matches)
+  unlist(lapply(matches, function(match) {
+    node_ids <- strsplit(match[2], ",", fixed = TRUE)[[1]]
+    stats::setNames(rep(match[3], length(node_ids)), node_ids)
+  }))
+}

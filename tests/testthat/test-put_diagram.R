@@ -722,19 +722,18 @@ test_that("a node without node_type gets the process style (E5)", {
     stringsAsFactors = FALSE
   )
   diagram_code <- put_diagram(workflow, output = "raw")
-  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
-  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
-  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
+  expect_identical(class_assignments(diagram_code),
+                   c(typed = "inputStyle", untyped = "processStyle", empty_type = "processStyle"))
 
   # Under another theme, the theme's process colours
   dark_code <- put_diagram(workflow, theme = "dark", output = "raw")
   expect_match(dark_code, paste("classDef processStyle", get_theme_colors("dark")$process),
                fixed = TRUE)
-  expect_match(dark_code, "class untyped processStyle", fixed = TRUE)
+  expect_identical(class_assignments(dark_code)[["untyped"]], "processStyle")
 
   # A type putior does not know (validation warns about it) stays unstyled
   workflow$node_type[3] <- "unknown_type"
-  expect_no_match(put_diagram(workflow, output = "raw"), "class typed ", fixed = TRUE)
+  expect_false("typed" %in% names(class_assignments(put_diagram(workflow, output = "raw"))))
 })
 
 test_that("a factor node_type column is styled like a character one (E5)", {
@@ -746,10 +745,8 @@ test_that("a factor node_type column is styled like a character one (E5)", {
     stringsAsFactors = FALSE
   )
   diagram_code <- put_diagram(workflow, output = "raw")
-  expect_match(diagram_code, "class untyped processStyle", fixed = TRUE)
-  expect_match(diagram_code, "class typed inputStyle", fixed = TRUE)
-  expect_match(diagram_code, "class empty_type processStyle", fixed = TRUE)
-  expect_no_match(diagram_code, "class NA ", fixed = TRUE)
+  expect_identical(class_assignments(diagram_code),
+                   c(typed = "inputStyle", untyped = "processStyle", empty_type = "processStyle"))
 })
 
 test_that("a workflow without a node_type column is styled as processes (E5)", {
@@ -762,14 +759,14 @@ test_that("a workflow without a node_type column is styled as processes (E5)", {
     stringsAsFactors = FALSE
   )
   diagram_code <- put_diagram(workflow, output = "raw")
-  expect_match(diagram_code, "class first processStyle", fixed = TRUE)
-  expect_match(diagram_code, "class second processStyle", fixed = TRUE)
+  expect_identical(class_assignments(diagram_code),
+                   c(first = "processStyle", second = "processStyle"))
 
   # Data-file nodes keep their own style
   artifact_code <- put_diagram(workflow, show_artifacts = TRUE, output = "raw")
-  expect_match(artifact_code, "class first processStyle", fixed = TRUE)
-  expect_match(artifact_code, "class artifact_data_csv artifactStyle", fixed = TRUE)
-  expect_no_match(artifact_code, "class artifact_data_csv processStyle", fixed = TRUE)
+  expect_identical(class_assignments(artifact_code),
+                   c(first = "processStyle", second = "processStyle",
+                     artifact_data_csv = "artifactStyle"))
 
   # style_nodes = FALSE still draws no styles
   expect_no_match(put_diagram(workflow, style_nodes = FALSE, output = "raw"), "classDef",
@@ -786,6 +783,28 @@ test_that("put() annotations without node_type give process-styled nodes (E5)", 
   # put() leaves the column out when no annotation sets node_type
   expect_false("node_type" %in% names(workflow))
   expect_match(put_diagram(workflow, output = "raw"), "class load processStyle", fixed = TRUE)
+})
+
+test_that("one class line lists all nodes of a style, in workflow order", {
+  workflow <- data.frame(
+    file_name = "a.R",
+    id = c("report", "load", "raw", "clean", "done"),
+    label = c("Report", "Load", "Raw", "Clean", "Done"),
+    node_type = c("output", "process", "input", "process", "end"),
+    stringsAsFactors = FALSE
+  )
+  diagram_code <- put_diagram(workflow, show_workflow_boundaries = TRUE, output = "raw")
+  class_lines <- grep("^\\s*class ", strsplit(diagram_code, "\n", fixed = TRUE)[[1]], value = TRUE)
+  # One line per style, each after its classDef, in the theme's order of styles
+  expect_identical(class_lines, c("    class raw inputStyle", "    class load,clean processStyle",
+                                  "    class report outputStyle", "    class done endStyle"))
+  expect_match(diagram_code, "classDef processStyle [^\n]*\n    class load,clean processStyle\n")
+
+  # Every node keeps its style, once
+  classes <- class_assignments(diagram_code)
+  expect_identical(classes[order(names(classes))],
+                   c(clean = "processStyle", done = "endStyle", load = "processStyle",
+                     raw = "inputStyle", report = "outputStyle"))
 })
 
 test_that("the light theme's node text and outlines are legible (E7)", {

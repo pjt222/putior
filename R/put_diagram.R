@@ -607,12 +607,12 @@ generate_node_styling <- function(workflow, theme = "light", show_workflow_bound
       # Create class definition
       style_def <- paste0("    classDef ", class_name, " ", color_schemes[[node_type]])
 
-      # Apply class to each node individually to avoid line length issues
-      class_applications <- vapply(node_ids, function(id) {
-        paste0("    class ", id, " ", class_name)
-      }, character(1))
+      # One class line for all nodes of this type (class a,b,c processStyle),
+      # in their order in the workflow. Mermaid ids hold only letters,
+      # digits and underscores, so no id contains the comma
+      class_application <- paste0("    class ", paste(node_ids, collapse = ","), " ", class_name)
 
-      styling <- c(styling, style_def, class_applications)
+      styling <- c(styling, style_def, class_application)
     }
   }
 
