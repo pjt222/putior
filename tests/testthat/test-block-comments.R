@@ -650,3 +650,32 @@ test_that("a single-line block annotation keeps its edge to the next node (#72)"
   expect_equal(workflow$output[workflow$id == "transform"], "y.json")
   expect_match(diagram, "transform --> save", fixed = TRUE)
 })
+
+test_that("an annotation in a block comment is read as one line, without continuation", {
+  test_dir <- file.path(tempdir(), "putior_test_block_no_continuation")
+  dir.create(test_dir, showWarnings = FALSE)
+  on.exit(unlink(test_dir, recursive = TRUE))
+  create_test_file(c(
+    "/**",
+    ' * put id:"load", label:"Load" \\',
+    ' * input:"data.json"',
+    " */",
+    "const x = 1;"
+  ), "block.js", test_dir)
+
+  # A "\" at the end of a block line does not continue the annotation: the
+  # pair before it is not readable, and no line after it is taken in
+  block_warnings <- character()
+  workflow <- withCallingHandlers(
+    put(test_dir),
+    warning = function(w) {
+      block_warnings <<- c(block_warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(block_warnings, 1)
+  expect_match(block_warnings, "Ignored `label:\"Load\" \\`", fixed = TRUE)
+  expect_no_match(block_warnings, "continues the annotation", fixed = TRUE)
+  # Read as one line, the pair before the "\" is not read at all
+  expect_null(workflow$label)
+})

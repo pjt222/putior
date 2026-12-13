@@ -687,6 +687,39 @@ find_block_comment_annotations <- function(lines, block_syntax) {
   indices
 }
 
+#' Find the lines that put() takes for PUT annotations
+#'
+#' The lines on which a single-line comment annotation starts, and the
+#' annotation lines inside block comments. \code{process_single_file()}
+#' reads the annotations from them; \code{put_generate(insert = TRUE)} skips
+#' a file in which there is one.
+#'
+#' @param lines Character vector of file lines
+#' @param file_ext The file's extension, for its block comment syntax
+#' @param escaped_prefix The file's comment prefix, escaped for a regex
+#' @return A list: \code{pattern}, the regex for a single-line annotation;
+#'   \code{all}, the sorted line indices of all annotation lines; and
+#'   \code{block}, those found inside block comments
+#' @keywords internal
+find_put_lines <- function(lines, file_ext, escaped_prefix) {
+  # <prefix>put or <prefix> put, then a space, | or :
+  put_pattern <- sprintf("^\\s*%s\\s*put(\\||\\s+|:)", escaped_prefix)
+
+  # Pass 1: annotations in single-line comments
+  put_line_indices <- grep(put_pattern, lines)
+
+  # Pass 2: annotations inside block comments (if supported)
+  block_syntax <- get_block_comment_syntax(file_ext)
+  block_indices <- integer()
+  if (!is.null(block_syntax)) {
+    block_indices <- find_block_comment_annotations(lines, block_syntax)
+    # Merge, dedup, sort: avoid counting lines found by Pass 1 twice
+    put_line_indices <- sort(unique(c(put_line_indices, block_indices)))
+  }
+
+  list(pattern = put_pattern, all = put_line_indices, block = block_indices)
+}
+
 # put id:"process_file", label:"Process Single File", node_type:"process", input:"source_files", output:"annotations.rds"
 #' Process a single file for PUT annotations
 #' @param file Path to file
@@ -712,20 +745,11 @@ process_single_file <- function(file, include_line_numbers, validate,
       # Escape special regex characters in the prefix (e.g., // -> \/\/)
       escaped_prefix <- gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", comment_prefix)
 
-      # Build regex pattern dynamically: <prefix>put or <prefix> put or <prefix>put| or <prefix>put:
-      put_pattern <- sprintf("^\\s*%s\\s*put(\\||\\s+|:)", escaped_prefix)
-
-      # Pass 1: Find PUT annotation lines in single-line comments
-      put_line_indices <- grep(put_pattern, lines)
-
-      # Pass 2: Find PUT annotations inside block comments (if supported)
-      block_syntax <- get_block_comment_syntax(file_ext)
-      block_indices <- integer()
-      if (!is.null(block_syntax)) {
-        block_indices <- find_block_comment_annotations(lines, block_syntax)
-        # Merge, dedup, sort — avoid double-counting lines already found by Pass 1
-        put_line_indices <- sort(unique(c(put_line_indices, block_indices)))
-      }
+      # Lines with PUT annotations, in single-line and in block comments
+      put_lines <- find_put_lines(lines, file_ext, escaped_prefix)
+      put_pattern <- put_lines$pattern
+      put_line_indices <- put_lines$all
+      block_indices <- put_lines$block
 
       if (length(put_line_indices) == 0) {
         putior_log("DEBUG", "No PUT annotations found in {file_label}")
