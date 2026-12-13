@@ -1,0 +1,107 @@
+# A comment that starts with "put" is an annotation only when a property
+# (key:) comes first after put and its separator (#137)
+
+# put() on one file with the given lines: its node count, ids and warnings
+scan_one_file <- function(file_name, file_lines, validate = TRUE) {
+  scan_dir <- tempfile("putior_prose_")
+  dir.create(scan_dir)
+  on.exit(unlink(scan_dir, recursive = TRUE))
+  file_path <- file.path(scan_dir, file_name)
+  writeLines(file_lines, file_path)
+  scan_warnings <- character()
+  workflow <- withCallingHandlers(
+    put(file_path, validate = validate),
+    warning = function(w) {
+      scan_warnings <<- c(scan_warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  list(nodes = nrow(workflow), ids = workflow$id, warnings = scan_warnings)
+}
+
+test_that("a comment that starts with put but has no property is no annotation (#137)", {
+  swagger_block <- c(
+    "/**", " * @openapi", " * /items/{id}:", " *   put:",
+    " *     summary: Update an item", " * /users/{id}:", " *   put:",
+    " *     summary: Update a user", " */",
+    "router.put('/items/:id', updateItem);"
+  )
+  prose_files <- list(
+    prose.R = c("# put the results in a list", "results <- list()"),
+    query.sql = c("-- put the rows into staging", "SELECT 1;"),
+    app.js = c("// put the data aside", "const x = 1;"),
+    calc.m = c("% put the values in a matrix", "x = 1;"),
+    routes.js = swagger_block,
+    one_line_block.js = c("/* put the cache here */", "const x = 1;"),
+    colon_prose.R = c("# put: see below for the details", "x <- 1"),
+    # A phrase before the colon is no key: no node with a generated id
+    phrase_colon.R = c('# put the output in: "results.csv"', "x <- 1"),
+    # No key and colon first: the whole line is a comment, without a warning
+    mistyped.R = c('# put id "x", label:"Load"', "x <- 1"),
+    mistyped_only.R = c('# put id "x"', "x <- 1")
+  )
+  for (file_name in names(prose_files)) {
+    scan <- scan_one_file(file_name, prose_files[[file_name]])
+    expect_identical(scan$nodes, 0L, label = file_name)
+    expect_identical(scan$warnings, character(), label = file_name)
+  }
+})
+
+test_that("an annotation whose first property cannot be read still warns (#137)", {
+  # The three WRONG examples of the troubleshooting vignette, a value
+  # without quotes, and a colon as separator after a space
+  unreadable_lines <- c(
+    "# put id:my_node, label:My Process",
+    "# put id:\"my_node', label:\"My Process\"",
+    "# put id:\"my_node, label:\"My Process\"",
+    "# put id:x",
+    "# put : id:\"a\""
+  )
+  for (annotation_line in unreadable_lines) {
+    scan <- scan_one_file("wrong.R", c(annotation_line, "x <- 1"))
+    expect_identical(scan$nodes, 0L, label = annotation_line)
+    expect_length(scan$warnings, 1)
+    expect_match(scan$warnings, "^Invalid PUT annotation syntax in wrong\\.R line 1:\n",
+                 label = annotation_line)
+  }
+})
+
+test_that("the documented annotation forms keep their node (#137)", {
+  annotated_files <- list(
+    list("a.R", '#put id:"a"'),
+    list("a.R", '# put id:"a"'),
+    list("a.R", '# put| id:"a"'),
+    list("a.R", '#put|id:"a"'),
+    list("a.R", '#put: id:"a"'),
+    list("a.R", '# put:id:"a"'),
+    list("a.R", "# put id:'a'"),
+    list("a.R", "# put id:\"a\", label:'It\"s'"),
+    list("a.R", '# put id : "a", label : "A"'),
+    list("a.R", c("# put \\", '#   id:"a", label:"A"')),
+    list("a.R", c('# put id:"a", \\', '#   label:"A"')),
+    list("a.sql", '--put id:"a"'),
+    list("a.sql", '-- put id:"a"'),
+    list("a.js", '//put id:"a"'),
+    list("a.m", '% put id:"a"'),
+    list("a.js", c("/**", ' * put id:"a", label:"A"', " */")),
+    list("a.js", '/* put id:"a" */'),
+    list("a.js", '/** put id:"a" */')
+  )
+  for (annotated in annotated_files) {
+    scan <- scan_one_file(annotated[[1]], c(annotated[[2]], "x <- 1"))
+    expect_identical(scan$ids, "a", label = paste(annotated[[2]], collapse = " / "))
+    expect_identical(scan$warnings, character(), label = paste(annotated[[2]], collapse = " / "))
+  }
+  # Only a label: one node, with a generated id
+  label_only <- scan_one_file("a.R", c('# put label:"Load"', "x <- 1"))
+  expect_identical(label_only$nodes, 1L)
+})
+
+test_that("a comment that starts with put still says that a backslash is missing (#122, #137)", {
+  # No property after put, but the next line starts with # and a property:
+  # the backslash was probably forgotten, so the line stays an annotation
+  scan <- scan_one_file("step.R", c("# put the step below", '#   id:"a", label:"L"'))
+  expect_identical(scan$nodes, 0L)
+  expect_length(scan$warnings, 1)
+  expect_match(scan$warnings, "Line 1 does not end with `\\`", fixed = TRUE)
+})
