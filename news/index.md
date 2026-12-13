@@ -775,6 +775,18 @@ development version.
   lines, repeated the last one. It now adds a blank line between the
   annotation and the lines before and after it, where there are any,
   unless the next line is already blank (or holds only spaces and tabs).
+- `put_generate(insert = TRUE)` finds an existing annotation as
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) does: also
+  inside a `/* */` or `/** */` block, and no longer in a comment where
+  `put` is not followed by a space, `|` or `:`, such as
+  `# putative outlier filter`. It added a second annotation to a file
+  annotated inside a block, so that
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) showed two
+  nodes for it. A line that
+  [`put()`](https://pjt222.github.io/putior/reference/put.md) takes for
+  an annotation but cannot read (it warns about it unless
+  `validate = FALSE`), such as `# put the results in a list` or `* put:`
+  in a block comment, also makes it skip the file.
 - Renamed `putior_skills()` to
   [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md).
   The function, its MCP tool (`putior_guide`), and its ACP operation

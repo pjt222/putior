@@ -109,6 +109,8 @@ Internal implementation details (not part of the public API)
   : Extract file path from a line containing a matched function call
 - [`find_block_comment_annotations()`](https://pjt222.github.io/putior/reference/find_block_comment_annotations.md)
   : Find PUT annotations inside block comments
+- [`find_put_lines()`](https://pjt222.github.io/putior/reference/find_put_lines.md)
+  : Find the lines that put() takes for PUT annotations
 - [`generate_annotation_for_file()`](https://pjt222.github.io/putior/reference/generate_annotation_for_file.md)
   : Generate annotation text for a single file
 - [`generate_click_directives()`](https://pjt222.github.io/putior/reference/generate_click_directives.md)
