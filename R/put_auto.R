@@ -177,8 +177,11 @@ put_auto <- function(path,
 #'     \item "clipboard" - Copy to clipboard (requires clipr package)
 #'     \item "file" - Write to files with .put suffix
 #'   }
-#' @param insert Logical. If TRUE, insert annotations directly into source files
-#'   at the top. Use with caution. Default: FALSE
+#' @param insert Logical. If TRUE, insert each suggested annotation into its
+#'   source file, after the file's header lines (a shebang, roxygen lines, and
+#'   comment lines among its first three lines), and skip a file that already
+#'   has a PUT annotation. The whole file is written again. Use with caution.
+#'   Default: FALSE
 #' @param style Character string specifying annotation style:
 #'   \itemize{
 #'     \item "single" - Single-line annotations
