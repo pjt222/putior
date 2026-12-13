@@ -320,11 +320,16 @@ test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
   local_mocked_bindings(
     copy_to_clipboard = function(content, success_msg, fallback_content = NULL) {
       copied[[length(copied) + 1]] <<- list(content = content, fallback = fallback_content)
+      message(success_msg)
       invisible(NULL)
     }
   )
   raw_code <- put_diagram(workflow, output = "raw")
-  returned <- put_diagram(workflow, output = "clipboard_raw")
+  expect_message(
+    returned <- put_diagram(workflow, output = "clipboard_raw"),
+    "copied to clipboard without the",
+    fixed = TRUE
+  )
   expect_length(copied, 1)
   expect_identical(copied[[1]]$content, raw_code)
   expect_null(copied[[1]]$fallback)
@@ -332,7 +337,7 @@ test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
   expect_no_match(copied[[1]]$content, "```", fixed = TRUE)
 
   # The fenced clipboard default is unchanged
-  put_diagram(workflow, output = "clipboard")
+  expect_message(put_diagram(workflow, output = "clipboard"), "copied to clipboard", fixed = TRUE)
   expect_identical(copied[[2]]$content, paste0("```mermaid\n", raw_code, "\n```"))
 })
 
