@@ -379,6 +379,13 @@ test_that("an unknown output value that looks like a file name gets a hint (E8)"
   typo_warning <- output_warning("file_rw")
   expect_match(typo_warning, "\"file_raw\", \"clipboard\"", fixed = TRUE)
   expect_no_match(typo_warning, "Did you mean", fixed = TRUE)
+  # Each part of the rule: any case, a dot, a slash or a backslash alone, the end of the name
+  expect_match(output_warning("workflow.MMD"), "output = \"file_raw\"", fixed = TRUE)
+  expect_match(output_warning("workflow.md"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("out/workflow"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("out\\workflow"), "output = \"file\", file = ", fixed = TRUE)
+  expect_match(output_warning("workflow.mmd.md"), "output = \"file\", file = ", fixed = TRUE)
+  expect_no_match(output_warning("mmd"), "Did you mean", fixed = TRUE)
 })
 
 test_that("output = \"file_raw\" writes the code without the fence (E8)", {
