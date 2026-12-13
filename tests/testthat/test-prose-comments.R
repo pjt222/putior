@@ -178,7 +178,10 @@ test_that("the expected format in the warning uses the line's comment prefix (#1
     list("wrong.sql", "-- put id:x", "-- put"),
     list("wrong.js", "// put id:x", "// put"),
     list("wrong.m", "% put id:x", "% put"),
-    list("wrong.js", c("/**", " * put id:x", " */"), "* put")
+    list("wrong.js", c("/**", " * put id:x", " */"), "* put"),
+    list("wrong.js", "/** put id:x */", "/* put"),
+    list("wrong.js", "/* put id:x */", "/* put"),
+    list("wrong.js", c("/** put id:x", " */"), "/* put")
   )
   for (prefix_case in prefix_cases) {
     scan <- scan_one_file(prefix_case[[1]], c(prefix_case[[2]], "x = 1;"))

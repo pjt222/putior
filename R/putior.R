@@ -891,9 +891,15 @@ process_single_file <- function(file, include_line_numbers, validate,
 
           file_results[[length(file_results) + 1]] <- properties
         } else if (validate) {
-          # The example uses the prefix of the line: * inside a block comment
+          # The example uses the prefix of the line: /* on the line that
+          # opens a block comment, * on the lines inside it
           example_prefix <- if (line_idx %in% block_index_set) {
-            get_block_comment_syntax(file_ext)$block_line_prefix
+            block_syntax <- get_block_comment_syntax(file_ext)
+            if (startsWith(trimws(line_content, "left"), block_syntax$block_open)) {
+              block_syntax$block_open
+            } else {
+              block_syntax$block_line_prefix
+            }
           } else {
             comment_prefix
           }
