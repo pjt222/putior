@@ -355,6 +355,32 @@ test_that("an unknown output value names clipboard_raw among the valid ones (E8)
   )
 })
 
+test_that("an unknown output value that looks like a file name gets a hint (E8)", {
+  workflow <- create_test_workflow()
+  output_warning <- function(output) {
+    warning_text <- NULL
+    withCallingHandlers(
+      capture.output(put_diagram(workflow, output = output)),
+      warning = function(w) {
+        warning_text <<- conditionMessage(w)
+        invokeRestart("muffleWarning")
+      }
+    )
+    warning_text
+  }
+  # A .mmd file renders only without the fence
+  expect_match(output_warning("workflow.mmd"),
+               "Did you mean: put_diagram(workflow, output = \"file_raw\", file = \"workflow.mmd\")?",
+               fixed = TRUE)
+  expect_match(output_warning("out/workflow.md"),
+               "Did you mean: put_diagram(workflow, output = \"file\", file = \"out/workflow.md\")?",
+               fixed = TRUE)
+  # A misspelt value is not a file name: only the valid values
+  typo_warning <- output_warning("file_rw")
+  expect_match(typo_warning, "\"file_raw\", \"clipboard\"", fixed = TRUE)
+  expect_no_match(typo_warning, "Did you mean", fixed = TRUE)
+})
+
 test_that("output = \"file_raw\" writes the code without the fence (E8)", {
   workflow <- create_test_workflow()
   raw_code <- put_diagram(workflow, output = "raw", title = "Raw file test")

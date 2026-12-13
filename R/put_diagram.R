@@ -2014,11 +2014,21 @@ handle_output <- function(mermaid_code, output = "console", file = NULL, title =
       # Do nothing - the invisible return in put_diagram() will handle it
     },
     {
-      # Unrecognized output value - warn and fall back to console
+      # Unrecognized output value - warn and fall back to console. A value
+      # that looks like a file name was probably meant as `file`; a .mmd file
+      # needs "file_raw", since mermaid-cli rejects the fence there (E8)
+      suggested_output <- if (grepl("\\.mmd$", output, ignore.case = TRUE)) {
+        "file_raw"
+      } else if (grepl("[./\\\\]", output)) {
+        "file"
+      }
       warning(
         "Unrecognized output value: '", output, "'.\n",
-        "Valid options: \"console\", \"file\", \"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\".\n",
-        "Did you mean: put_diagram(workflow, output = \"file\", file = \"", output, "\")?",
+        "Valid options: \"console\", \"file\", \"file_raw\", \"clipboard\", \"clipboard_raw\", \"raw\".",
+        if (!is.null(suggested_output)) {
+          paste0("\nDid you mean: put_diagram(workflow, output = \"", suggested_output,
+                 "\", file = \"", output, "\")?")
+        },
         call. = FALSE
       )
       cat("```mermaid\n")
