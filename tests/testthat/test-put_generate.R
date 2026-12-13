@@ -659,4 +659,13 @@ test_that("put_generate(insert = TRUE) adds blank lines only between the annotat
   # An empty file gets the annotation alone
   empty_file <- insert_into("empty.R", character())
   expect_identical(empty_file$lines, empty_file$suggestion)
+
+  # A blank line already after the header, or at the top, is not doubled
+  header_blank <- insert_into("header_blank.R", c("# Title", "", code_lines[1]))
+  expect_identical(header_blank$lines, c("# Title", "", header_blank$suggestion, "", code_lines[1]))
+  blank_first <- insert_into("blank_first.R", c("", code_lines[1]))
+  expect_identical(blank_first$lines, c(blank_first$suggestion, "", code_lines[1]))
+  # A line of spaces counts as blank
+  spaces_first <- insert_into("spaces_first.R", c("   ", code_lines[1]))
+  expect_identical(spaces_first$lines, c(spaces_first$suggestion, "   ", code_lines[1]))
 })

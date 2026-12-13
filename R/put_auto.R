@@ -829,14 +829,15 @@ insert_annotation_into_file <- function(file, annotation, file_label = basename(
 
     # Insert annotation, with a blank line between it and the lines before
     # and after it, where there are any. The header can be the whole file,
-    # so the lines after it may be none
+    # so the lines after it may be none. A blank line after the header is
+    # kept as the one after the annotation, not doubled
     before <- content[seq_len(insert_line - 1)]
     after <- content[seq_along(content) >= insert_line]
     new_content <- c(
       before,
       if (length(before) > 0) "",
       annotation,
-      if (length(after) > 0) "",
+      if (length(after) > 0 && nzchar(trimws(after[1]))) "",
       after
     )
 
