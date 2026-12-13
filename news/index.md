@@ -733,6 +733,13 @@ development version.
   `sprintf(path, "frame_%u.raw", n >> shift);` for an input, as they do
   in a `.cpp` file. `ext_to_language("C")` and `ext_to_language("H")`
   give `"cpp"`. `.c` and `.h` stay C, and `.M` stays MATLAB.
+- `put_generate(insert = TRUE)` no longer starts a file with a blank
+  line, and no longer damages an empty file or one that holds only
+  header lines (a shebang, roxygen lines, or comments in its first three
+  lines): after the annotation it wrote a line `NA` and, if the file had
+  lines, repeated the last one. It now adds a blank line between the
+  annotation and the lines before and after it, where there are any,
+  unless the next line is already blank (or holds only spaces and tabs).
 - Renamed `putior_skills()` to
   [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md).
   The function, its MCP tool (`putior_guide`), and its ACP operation

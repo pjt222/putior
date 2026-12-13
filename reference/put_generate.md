@@ -50,8 +50,11 @@ put_generate(
 
 - insert:
 
-  Logical. If TRUE, insert annotations directly into source files at the
-  top. Use with caution. Default: FALSE
+  Logical. If TRUE, insert each suggested annotation into its source
+  file, after the file's header lines (a shebang, roxygen lines, and
+  comment lines among its first three lines), and skip a file that
+  already has a PUT annotation. The whole file is written again. Use
+  with caution. Default: FALSE
 
 - style:
 
