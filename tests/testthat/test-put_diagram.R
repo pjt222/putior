@@ -386,6 +386,15 @@ test_that("an unknown output value that looks like a file name gets a hint (E8)"
   expect_match(output_warning("out\\workflow"), "output = \"file\", file = ", fixed = TRUE)
   expect_match(output_warning("workflow.mmd.md"), "output = \"file\", file = ", fixed = TRUE)
   expect_no_match(output_warning("mmd"), "Did you mean", fixed = TRUE)
+  # The suggested call is R code that can be pasted, also for a Windows path
+  windows_hint <- output_warning("C:\\Users\\me\\workflow.mmd")
+  expect_match(windows_hint, "file = \"C:\\\\Users\\\\me\\\\workflow.mmd\")?", fixed = TRUE)
+  expect_no_error(parse(text = sub("^.*Did you mean: (.*)\\?$", "\\1", windows_hint)))
+  # A value that is not valid UTF-8 still gets its hint: the rule reads
+  # bytes. The warning quotes the value as given, so it is matched by bytes
+  latin1_value <- rawToChar(as.raw(c(0x63, 0x61, 0x66, 0xe9, 0x2e, 0x6d, 0x6d, 0x64)))
+  latin1_warning <- output_warning(latin1_value)
+  expect_true(grepl("output = \"file_raw\"", latin1_warning, fixed = TRUE, useBytes = TRUE))
 })
 
 test_that("output = \"file_raw\" writes the code without the fence (E8)", {
