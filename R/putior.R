@@ -904,7 +904,7 @@ process_single_file <- function(file, include_line_numbers, validate,
           # opens a block comment, * on the lines inside it
           example_prefix <- if (line_idx %in% block_index_set) {
             block_syntax <- get_block_comment_syntax(file_ext)
-            if (startsWith(trimws(line_content, "left"), block_syntax$block_open)) {
+            if (startsWith(sub("^\\s+", "", line_content), block_syntax$block_open)) {
               block_syntax$block_open
             } else {
               block_syntax$block_line_prefix
