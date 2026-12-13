@@ -571,8 +571,25 @@ development version.
   outlier filter`. It added a second annotation to a file annotated inside
   a block, so that `put()` showed two nodes for it. A line that `put()`
   takes for an annotation but cannot read (it warns about it unless
-  `validate = FALSE`), such as `# put the results in a list` or `*   put:`
-  in a block comment, also makes it skip the file.
+  `validate = FALSE`), such as `# put id:load` without quotes, also makes
+  it skip the file.
+* A comment that starts with `put` is an annotation only when a property
+  comes first after `put` and its separator, as in `# put id:"load"` or
+  `# put| label:"Load"` (#137). `put()` no longer warns about prose
+  comments such as `# put the results in a list`, `-- put the rows into
+  staging` or `// put the data aside`, or about the `put:` keys of
+  swagger-jsdoc blocks in JavaScript and TypeScript files, and
+  `put_generate(insert = TRUE)` no longer skips a file because of them. A
+  comment such as `# put the output in: "results.csv"` no longer gives a
+  node with a generated id. The first line of a multiline annotation still
+  counts when it ends with `\`, and a comment followed by a line that
+  starts with a property still gets the warning that a backslash is
+  missing. A line whose first property has no colon, such as
+  `# put id "x", label:"Load"`, is now an ordinary comment: `put()` read
+  its label and warned about `id "x"`.
+* The warning about an annotation that `put()` cannot read shows the
+  expected format with the line's comment prefix (`-- put`, `// put`,
+  `% put`, or `* put` inside a block comment); it always showed `# put`.
 * Renamed `putior_skills()` to `putior_guide()`. The function, its MCP tool
   (`putior_guide`), and its ACP operation (`guide`) all use the new name.
   `putior_help("skills")` still works as an alias for backward compatibility.
