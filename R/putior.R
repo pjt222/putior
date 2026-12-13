@@ -687,27 +687,28 @@ find_block_comment_annotations <- function(lines, block_syntax) {
   indices
 }
 
-#' Tell whether the text after "put" starts with a property
+#' Tell whether a property follows "put"
 #'
 #' A comment line that starts with put is an annotation only when a key and
 #' a colon come first after put and its separator, as in \code{# put id:"a"},
-#' \code{# put| label:'L'} or \code{# put: id:"a"}. A comment such as
-#' \code{# put the results in a list}, or a swagger-jsdoc \code{*   put:} key,
-#' has none (#137). The key has no spaces, commas, colons, quotes or equals
-#' signs. No quote is required after the colon, so that
-#' \code{# put id:my_node} still counts, and put() warns that it cannot read
-#' it. For the same reason a key in quotes and an \code{=} in place of the
-#' colon count too: \code{# put "id":"a"} and \code{# put id="a"} are
-#' annotations that put() warns about. A first key with spaces counts only
-#' when its quoted value is followed by a comma and another property, as in
-#' \code{# put node type:"process", id:"a"}, so that such a line keeps its
-#' node while \code{# put the output in: "results.csv"} gives none.
+#' \code{# put| label:'L'} or \code{# put: id:"a"}, or when a comma after
+#' put is followed by a key, a colon and a quoted value, as in
+#' \code{# put node type:"process", id:"a"}, whose first key is mistyped. A
+#' comment such as \code{# put the results in a list} or
+#' \code{# put the output in: "results.csv"}, or a swagger-jsdoc
+#' \code{*   put:} key, has none (#137). The key has no spaces, commas,
+#' colons, quotes or equals signs. No quote is required after a first key's
+#' colon, so that \code{# put id:my_node} still counts, and put() warns that
+#' it cannot read it. For the same reason a key in quotes and an \code{=} in
+#' place of the colon count too: \code{# put "id":"a"} and
+#' \code{# put id="a"} are annotations that put() warns about.
 #'
 #' @param annotation_lines Lines that match a PUT annotation pattern
 #' @return A logical vector, TRUE where the text after put starts with a key
-#'   (in quotes or not) and a colon or an equals sign
+#'   (in quotes or not) and a colon or an equals sign, or where a comma is
+#'   followed by such a key and a quoted value
 #' @noRd
-has_leading_property <- function(annotation_lines) {
+has_annotation_property <- function(annotation_lines) {
   # The engine and the whitespace of the patterns that find annotation
   # lines, so that a Unicode space after put counts here as it does there.
   # [^p]* reaches the first "put": no comment prefix contains a p. After
@@ -717,14 +718,13 @@ has_leading_property <- function(annotation_lines) {
   # about those common mistakes
   after_separator <- "^[^p]*put(\\||\\s+|:)\\s*[|:]?\\s*,?\\s*"
   property_start <- "[\"']?[^[:space:],:\"'=]+[\"']?\\s*[:=]"
-  # A first key with spaces (# put node type:"process", id:"a") counts
-  # when a quoted value and another property follow; a phrase before a
-  # colon without one (# put the output in: "results.csv") does not
-  spaced_key_then_property <- paste0(
-    "[^,:\"']+:\\s*(\"[^\"]*\"|'[^']*')\\s*,\\s*", property_start
-  )
+  # A property with a quoted value after a comma counts as well, so that a
+  # line whose first property is mistyped (# put node type:"process",
+  # id:"a") keeps its node and warning; the quote keeps out prose such as
+  # # put the file in: "a.csv", then: run it
+  quoted_property_after_comma <- paste0(".*,\\s*", property_start, "\\s*[\"']")
   grepl(paste0(after_separator, property_start), annotation_lines) |
-    grepl(paste0(after_separator, spaced_key_then_property), annotation_lines)
+    grepl(paste0(after_separator, quoted_property_after_comma), annotation_lines)
 }
 
 #' Find the lines that put() takes for PUT annotations
@@ -735,7 +735,9 @@ has_leading_property <- function(annotation_lines) {
 #' a file in which there is one.
 #'
 #' A line counts when the text after put starts with a property
-#' (\code{key:}, or a mistyped one such as \code{"key":} or \code{key=}).
+#' (\code{key:}, or a mistyped one such as \code{"key":} or \code{key=}),
+#' or when a comma after put is followed by a property with a quoted value
+#' (\code{, id:"a"}).
 #' A single-line comment counts as well when it ends with a continuation
 #' backslash, as the first line of a multiline annotation may, or when the
 #' next non-blank line starts with the comment prefix and a property with a
@@ -757,7 +759,7 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
   # Pass 1: annotations in single-line comments
   put_line_indices <- grep(put_pattern, lines)
   starts_annotation <- vapply(put_line_indices, function(line_idx) {
-    has_leading_property(lines[line_idx]) ||
+    has_annotation_property(lines[line_idx]) ||
       grepl("\\\\\\s*$", lines[line_idx]) ||
       !is.na(next_property_line(lines, line_idx, escaped_prefix, put_pattern,
                                 prefix_required = TRUE))
@@ -770,7 +772,7 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
   if (!is.null(block_syntax)) {
     block_indices <- find_block_comment_annotations(lines, block_syntax)
     # A block line does not continue, so only a property counts there
-    block_indices <- block_indices[has_leading_property(lines[block_indices])]
+    block_indices <- block_indices[has_annotation_property(lines[block_indices])]
     # Merge, dedup, sort: avoid counting lines found by Pass 1 twice
     put_line_indices <- sort(unique(c(put_line_indices, block_indices)))
   }
@@ -1323,9 +1325,11 @@ summary.putior_workflow <- function(object, ...) {
 #'
 #' An annotation is valid when every property in it can be read; one that
 #' \code{put()} would partly ignore (and warn about) is not. Nor is a line
-#' whose text after put does not start with a property (\code{key:}), such
-#' as \code{# put the output in: "results.csv"}: \code{put()} does not take
-#' it for an annotation.
+#' on which no property follows put, neither first nor after a comma with a
+#' quoted value, such as \code{# put the output in: "results.csv"}
+#' (\code{put()} takes such a line only as the start of a multiline
+#' annotation), or a line without put, such as the continuation line of a
+#' multiline annotation.
 #'
 #' @param line Character string containing a PUT annotation
 #' @return Logical indicating if the annotation is valid
@@ -1336,8 +1340,8 @@ summary.putior_workflow <- function(object, ...) {
 #' is_valid_put_annotation('# put id:"test", label:"Test"') # TRUE
 #' is_valid_put_annotation("# put invalid syntax") # FALSE
 is_valid_put_annotation <- function(line) {
-  # put() takes no line for an annotation without a property first
-  if (!has_leading_property(line)) {
+  # put() takes no line for an annotation on its own without a property
+  if (!has_annotation_property(line)) {
     return(FALSE)
   }
   # The first line of a multiline annotation ends with a continuation

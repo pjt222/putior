@@ -1,5 +1,6 @@
 # A comment that starts with "put" is an annotation only when a property
-# (key:) comes first after put and its separator (#137)
+# (key:) comes first after put and its separator, or when a property with a
+# quoted value follows a comma (#137)
 
 # put() on one file with the given lines: its node count, ids and warnings
 scan_one_file <- function(file_name, file_lines, validate = TRUE) {
@@ -38,8 +39,14 @@ test_that("a comment that starts with put but has no property is no annotation (
     phrase_colon.R = c('# put the output in: "results.csv"', "x <- 1"),
     # After the comma comes a value, not a property
     phrase_colon_list.R = c('# put the files in: "a.csv", "b.csv"', "x <- 1"),
-    # No key and colon first: the whole line is a comment, without a warning
-    mistyped.R = c('# put id "x", label:"Load"', "x <- 1"),
+    # After the comma comes a property without a quoted value, or a key
+    # with spaces: prose, not a property with a quoted value
+    then_prose.R = c('# put the file in: "a.csv", then: run it', "x <- 1"),
+    then_prose.js = c('// put the payload in: "body", then: send it', "x = 1;"),
+    comma_unquoted.R = c("# put x, y: z", "# put the config in config.yaml, key: value", "x <- 1"),
+    comma_spaced_key.R = c('# put the output in: "a.csv", and then in: "b.csv"', "x <- 1"),
+    flow_map.js = c("/**", ' *   put: { summary: "Update", tags: [users] }', " */", "x = 1;"),
+    # No key and colon first, and no property after a comma
     mistyped_only.R = c('# put id "x"', "x <- 1"),
     # A property line without the comment prefix gives no missing-backslash
     # warning, so YAML keys after a prose comment do not make it an annotation
@@ -89,6 +96,47 @@ test_that("a first property with a quoted key or an = still gives put()'s warnin
   }
 })
 
+test_that("a property with a quoted value after a comma counts, as before (#137)", {
+  # A mistyped first property followed by a readable one: put() still takes
+  # the line, reads the rest and warns about the first, as it did before
+  comma_lines <- list(
+    list("a.R", '# put node type:process, id:"a"', "a", 1L),
+    list("a.R", '# put "node type":"process", id:"a"', "a", 1L),
+    list("a.R", '# put node type="process", id:"a"', "a", 1L),
+    list("a.R", '# put :"a", id:"b"', "b", 1L),
+    list("a.R", '# put node type:"process", input file:"in.csv", id:"a"', "a", 0L),
+    list("a.js", c("/**", ' * put node type:process, id:"a"', " */"), "a", 1L)
+  )
+  for (comma_line in comma_lines) {
+    scan <- scan_one_file(comma_line[[1]], c(comma_line[[2]], "x <- 1"))
+    shown <- paste(comma_line[[2]], collapse = " / ")
+    expect_identical(scan$ids, comma_line[[3]], label = shown)
+    expect_length(scan$warnings, comma_line[[4]])
+  }
+  # No property first, but one after the comma: one node with a generated
+  # id, and the warning about id "x"
+  scan <- scan_one_file("a.R", c('# put id "x", label:"Load"', "x <- 1"))
+  expect_identical(scan$nodes, 1L)
+  expect_length(scan$warnings, 1)
+  # put_generate(insert = TRUE) leaves such a file alone, as it did before
+  insert_dir <- tempfile("putior_comma_insert_")
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+  insert_file <- file.path(insert_dir, "load.R")
+  insert_lines <- c('# put node type:process, id:"load"', "x <- read.csv('data.csv')")
+  writeLines(insert_lines, insert_file)
+  insert_messages <- character()
+  withCallingHandlers(
+    suppressWarnings(put_generate(insert_file, output = "raw", insert = TRUE)),
+    message = function(m) {
+      insert_messages <<- c(insert_messages, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_true(any(grepl("^Skipping", insert_messages)))
+  expect_identical(readLines(insert_file), insert_lines)
+})
+
 test_that("the annotation forms that put() read before keep their node (#137)", {
   annotated_files <- list(
     list("a.R", '#put id:"a"'),
@@ -101,7 +149,7 @@ test_that("the annotation forms that put() read before keep their node (#137)", 
     list("a.R", "# put id:\"a\", label:'It\"s'"),
     list("a.R", '# put id : "a", label : "A"'),
     list("a.R", '# put , id:"a"'),
-    # A first key with spaces, followed by another property (#137)
+    # A first key with spaces, followed by a property with a quoted value
     list("a.R", '# put node type:"process", id:"a"'),
     list("a.R", "# put input file:'in.csv', id:'a'"),
     list("a.R", c("# put \\", '#   id:"a", label:"A"')),
@@ -131,6 +179,10 @@ test_that("is_valid_put_annotation() rejects the lines put() does not take for a
   expect_false(is_valid_put_annotation("# put the results in a list"))
   expect_true(is_valid_put_annotation('# put id:"a", label:"A"'))
   expect_true(is_valid_put_annotation(' * put id:"a"'))
+  # A property with a quoted value after a comma counts, as for put()
+  expect_true(is_valid_put_annotation('# put node type:"process", id:"a"'))
+  # A line without put is no annotation on its own
+  expect_false(is_valid_put_annotation('#   label:"x"'))
 })
 
 test_that("put_generate(insert = TRUE) annotates a file whose put comments are prose (#137)", {
