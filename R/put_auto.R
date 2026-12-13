@@ -827,13 +827,17 @@ insert_annotation_into_file <- function(file, annotation, file_label = basename(
       }
     }
 
-    # Insert annotation
+    # Insert annotation, with a blank line between it and the lines before
+    # and after it, where there are any. The header can be the whole file,
+    # so the lines after it may be none
+    before <- content[seq_len(insert_line - 1)]
+    after <- content[seq_along(content) >= insert_line]
     new_content <- c(
-      content[seq_len(insert_line - 1)],
-      "",
+      before,
+      if (length(before) > 0) "",
       annotation,
-      "",
-      content[seq(insert_line, length(content))]
+      if (length(after) > 0) "",
+      after
     )
 
     # Write back
