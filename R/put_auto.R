@@ -177,8 +177,11 @@ put_auto <- function(path,
 #'     \item "clipboard" - Copy to clipboard (requires clipr package)
 #'     \item "file" - Write to files with .put suffix
 #'   }
-#' @param insert Logical. If TRUE, insert annotations directly into source files
-#'   at the top. Use with caution. Default: FALSE
+#' @param insert Logical. If TRUE, insert each suggested annotation into its
+#'   source file, after the file's header lines (a shebang, roxygen lines, and
+#'   comment lines among its first three lines), and skip a file that already
+#'   has a PUT annotation. The whole file is written again. Use with caution.
+#'   Default: FALSE
 #' @param style Character string specifying annotation style:
 #'   \itemize{
 #'     \item "single" - Single-line annotations
@@ -827,13 +830,20 @@ insert_annotation_into_file <- function(file, annotation, file_label = basename(
       }
     }
 
-    # Insert annotation
+    # Insert annotation, with a blank line between it and the lines before
+    # and after it, where there are any. The header can be the whole file,
+    # so the lines after it may be none. A blank line already after the
+    # insertion point (spaces and tabs count as blank) is kept as the one
+    # after the annotation, not doubled. The test reads bytes, so a line
+    # that is not valid UTF-8 does not stop the insert
+    before <- content[seq_len(insert_line - 1)]
+    after <- content[seq_along(content) >= insert_line]
     new_content <- c(
-      content[seq_len(insert_line - 1)],
-      "",
+      before,
+      if (length(before) > 0) "",
       annotation,
-      "",
-      content[seq(insert_line, length(content))]
+      if (length(after) > 0 && grepl("[^ \t\r\n]", after[1], useBytes = TRUE)) "",
+      after
     )
 
     # Write back

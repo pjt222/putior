@@ -622,3 +622,91 @@ test_that("put_merge() gives no warning for annotations without issues", {
   expect_no_warning(merged <- put_merge(merge_dir))
   expect_equal(nrow(merged), 2)
 })
+
+test_that("put_generate(insert = TRUE) adds blank lines only between the annotation and other lines", {
+  insert_dir <- file.path(tempdir(), "putior_insert_lines")
+  unlink(insert_dir, recursive = TRUE)
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+
+  # The file's lines after insert = TRUE, and the lines of the suggestion
+  insert_into <- function(file_name, lines) {
+    file_path <- file.path(insert_dir, file_name)
+    writeLines(lines, file_path)
+    suggestion <- suppressMessages(put_generate(file_path, output = "raw", insert = TRUE))
+    list(lines = readLines(file_path), suggestion = strsplit(suggestion, "\n", fixed = TRUE)[[1]])
+  }
+
+  # Code on the first line: the file starts with the annotation
+  code_lines <- c('x <- read.csv("data.csv")', "y <- 1")
+  code_first <- insert_into("code_first.R", code_lines)
+  expect_identical(code_first$suggestion[1], "# Suggested annotations for: code_first.R")
+  expect_identical(code_first$lines, c(code_first$suggestion, "", code_lines))
+
+  # A shebang stays first, apart from the annotation by a blank line
+  shebang <- insert_into("shebang.R", c("#!/usr/bin/env Rscript", code_lines[1]))
+  expect_identical(shebang$lines,
+                   c("#!/usr/bin/env Rscript", "", shebang$suggestion, "", code_lines[1]))
+
+  # Header lines that make up the whole file: each kept once, no "NA" line,
+  # and no blank line at the end
+  header_lines <- c("#!/usr/bin/env Rscript", "#' x <- read.csv('data.csv')")
+  header_only <- insert_into("header_only.R", header_lines)
+  expect_identical(header_only$lines, c(header_lines, "", header_only$suggestion))
+  roxygen_only <- insert_into("roxygen_only.R", header_lines[2])
+  expect_identical(roxygen_only$lines, c(header_lines[2], "", roxygen_only$suggestion))
+
+  # An empty file gets the annotation alone
+  empty_file <- insert_into("empty.R", character())
+  expect_identical(empty_file$lines, empty_file$suggestion)
+
+  # A blank line already after the header, or at the top, is not doubled
+  header_blank <- insert_into("header_blank.R", c("# Title", "", code_lines[1]))
+  expect_identical(header_blank$lines, c("# Title", "", header_blank$suggestion, "", code_lines[1]))
+  blank_first <- insert_into("blank_first.R", c("", code_lines[1]))
+  expect_identical(blank_first$lines, c(blank_first$suggestion, "", code_lines[1]))
+  # A line of spaces and tabs counts as blank
+  spaces_first <- insert_into("spaces_first.R", c(" \t ", code_lines[1]))
+  expect_identical(spaces_first$lines, c(spaces_first$suggestion, " \t ", code_lines[1]))
+})
+
+test_that("put_generate(insert = TRUE) inserts above a line that is not valid UTF-8", {
+  insert_dir <- file.path(tempdir(), "putior_insert_latin1")
+  unlink(insert_dir, recursive = TRUE)
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+
+  # A latin1 byte (0xE9) on the first line after the header
+  latin1_path <- file.path(insert_dir, "latin1.R")
+  writeBin(c(charToRaw("# Title\ny <- 'caf"), as.raw(0xe9),
+             charToRaw("'\nx <- read.csv('data.csv')\n")), latin1_path)
+
+  # Detection warns about the invalid bytes; collect the conditions rather
+  # than fail on them, and check that the insert itself went through
+  insert_messages <- character()
+  insert_warnings <- character()
+  suggestion <- withCallingHandlers(
+    put_generate(latin1_path, output = "raw", insert = TRUE),
+    message = function(m) {
+      insert_messages <<- c(insert_messages, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    },
+    warning = function(w) {
+      insert_warnings <<- c(insert_warnings, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_true(any(grepl("^Inserted annotation into: latin1.R", insert_messages)))
+  expect_false(any(grepl("^Failed to insert", insert_warnings)))
+
+  # The header, a blank line, the annotation, a blank line, then the two
+  # lines of code; the latin1 line itself is not compared, since a C locale
+  # writes its byte as text
+  suggestion_lines <- strsplit(suggestion, "\n", fixed = TRUE)[[1]]
+  file_lines <- readLines(latin1_path, warn = FALSE)
+  annotation_end <- 2 + length(suggestion_lines)
+  expect_length(file_lines, annotation_end + 3)
+  expect_identical(file_lines[seq_len(annotation_end)], c("# Title", "", suggestion_lines))
+  expect_identical(file_lines[annotation_end + 1], "")
+  expect_identical(file_lines[annotation_end + 3], "x <- read.csv('data.csv')")
+})
