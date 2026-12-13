@@ -622,3 +622,37 @@ test_that("put_merge() gives no warning for annotations without issues", {
   expect_no_warning(merged <- put_merge(merge_dir))
   expect_equal(nrow(merged), 2)
 })
+
+test_that("put_generate(insert = TRUE) adds blank lines only between the annotation and other lines", {
+  insert_dir <- file.path(tempdir(), "putior_insert_lines")
+  unlink(insert_dir, recursive = TRUE)
+  dir.create(insert_dir)
+  on.exit(unlink(insert_dir, recursive = TRUE), add = TRUE)
+
+  # The file's lines after insert = TRUE, and the lines of the suggestion
+  insert_into <- function(file_name, lines) {
+    file_path <- file.path(insert_dir, file_name)
+    writeLines(lines, file_path)
+    suggestion <- suppressMessages(put_generate(file_path, output = "raw", insert = TRUE))
+    list(lines = readLines(file_path), suggestion = strsplit(suggestion, "\n", fixed = TRUE)[[1]])
+  }
+
+  # Code on the first line: the file starts with the annotation
+  code_lines <- c('x <- read.csv("data.csv")', "y <- 1")
+  code_first <- insert_into("code_first.R", code_lines)
+  expect_identical(code_first$suggestion[1], "# Suggested annotations for: code_first.R")
+  expect_identical(code_first$lines, c(code_first$suggestion, "", code_lines))
+
+  # A shebang stays first, apart from the annotation by a blank line
+  shebang <- insert_into("shebang.R", c("#!/usr/bin/env Rscript", code_lines[1]))
+  expect_identical(shebang$lines,
+                   c("#!/usr/bin/env Rscript", "", shebang$suggestion, "", code_lines[1]))
+
+  # Header lines that make up the whole file: each kept once, no "NA" line,
+  # and no blank line at the end
+  header_lines <- c("#!/usr/bin/env Rscript", "#' x <- read.csv('data.csv')")
+  header_only <- insert_into("header_only.R", header_lines)
+  expect_identical(header_only$lines, c(header_lines, "", header_only$suggestion))
+  roxygen_only <- insert_into("roxygen_only.R", header_lines[2])
+  expect_identical(roxygen_only$lines, c(header_lines[2], "", roxygen_only$suggestion))
+})
