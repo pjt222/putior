@@ -333,6 +333,10 @@ versions of 0.2.0, not putior 0.1.0.
   generate: a 500-step chain took about two minutes, because every input
   looked through every step's outputs, and now takes about two seconds.
   (#56)
+* `put_diagram()` writes one `class` line for all nodes of a style, such
+  as `class load,clean,report processStyle`, instead of one line per
+  node, so styled diagrams are shorter and reach Mermaid's 50,000-character
+  limit later.
 * Standardized `output` parameter across `put_diagram()`, `put_generate()`, and
   `putior_guide()` -- all now support "raw"
 * `put_diagram(output = "clipboard_raw")` copies the bare Mermaid code to
