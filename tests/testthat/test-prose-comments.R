@@ -61,12 +61,14 @@ test_that("a comment that starts with put but has no property is no annotation (
 
 test_that("an annotation whose first property cannot be read still warns (#137)", {
   # The three WRONG examples of the troubleshooting vignette, a value
-  # without quotes, and a colon as separator after a space
+  # without quotes (also after a comma right after put), and a colon as
+  # separator after a space
   unreadable_lines <- c(
     "# put id:my_node, label:My Process",
     "# put id:\"my_node', label:\"My Process\"",
     "# put id:\"my_node, label:\"My Process\"",
     "# put id:x",
+    "# put , id:x",
     "# put : id:\"a\""
   )
   for (annotation_line in unreadable_lines) {
