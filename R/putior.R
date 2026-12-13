@@ -687,7 +687,7 @@ find_block_comment_annotations <- function(lines, block_syntax) {
   indices
 }
 
-#' Find the lines that put() reads as PUT annotations
+#' Find the lines that put() takes for PUT annotations
 #'
 #' The lines on which a single-line comment annotation starts, and the
 #' annotation lines inside block comments. \code{process_single_file()}

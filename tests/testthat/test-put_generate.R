@@ -670,7 +670,7 @@ test_that("put_generate(insert = TRUE) adds blank lines only between the annotat
   expect_identical(spaces_first$lines, c(spaces_first$suggestion, " \t ", code_lines[1]))
 })
 
-test_that("put_generate(insert = TRUE) skips a file exactly when put() reads an annotation in it", {
+test_that("put_generate(insert = TRUE) finds an existing annotation as put() does", {
   insert_dir <- file.path(tempdir(), "putior_insert_existing")
   unlink(insert_dir, recursive = TRUE)
   dir.create(insert_dir)

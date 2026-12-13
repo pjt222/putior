@@ -2,7 +2,7 @@
 % Please edit documentation in R/putior.R
 \name{find_put_lines}
 \alias{find_put_lines}
-\title{Find the lines that put() reads as PUT annotations}
+\title{Find the lines that put() takes for PUT annotations}
 \usage{
 find_put_lines(lines, file_ext, escaped_prefix)
 }

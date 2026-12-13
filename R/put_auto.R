@@ -805,8 +805,9 @@ insert_annotation_into_file <- function(file, annotation, file_label = basename(
     comment_prefix <- resolved$comment_prefix
     escaped_prefix <- gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", comment_prefix)
 
-    # Skip a file in which put() reads an annotation, in a single-line or
-    # in a block comment; a comment such as "# putative" is none
+    # Skip a file with a line that put() takes for an annotation, in a
+    # single-line or in a block comment; a comment such as "# putative" is
+    # none
     has_put <- length(find_put_lines(content, resolved$ext, escaped_prefix)$all) > 0
 
     if (has_put) {
