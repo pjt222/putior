@@ -343,7 +343,7 @@ test_that("a reference to a lower-case makefile is neither missing an extension 
 })
 
 test_that("upper-case .C and .H are C++, lower-case .c and .h are C", {
-  # gcc reads x.C and x.H as C++ (answer to Q7 of the E14 review)
+  # gcc reads x.C and x.H as C++ (E14)
   expect_identical(ext_to_language("C"), "cpp")
   expect_identical(ext_to_language("H"), "cpp")
   expect_identical(ext_to_language("c"), "c")
