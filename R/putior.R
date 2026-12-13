@@ -1329,8 +1329,9 @@ summary.putior_workflow <- function(object, ...) {
 #' on which no property follows put, neither first nor after a comma with a
 #' quoted value, such as \code{# put the output in: "results.csv"}
 #' (\code{put()} takes such a line only as the start of a multiline
-#' annotation), or a line without put, such as the continuation line of a
-#' multiline annotation.
+#' annotation), or a line on which put does not follow the comment prefix,
+#' such as the continuation line of a multiline annotation or a comment
+#' after code. For \code{NA} the result is \code{FALSE}.
 #'
 #' @param line Character string containing a PUT annotation
 #' @return Logical indicating if the annotation is valid

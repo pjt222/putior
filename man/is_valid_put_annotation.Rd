@@ -21,8 +21,9 @@ An annotation is valid when every property in it can be read; one that
 on which no property follows put, neither first nor after a comma with a
 quoted value, such as \code{# put the output in: "results.csv"}
 (\code{put()} takes such a line only as the start of a multiline
-annotation), or a line without put, such as the continuation line of a
-multiline annotation.
+annotation), or a line on which put does not follow the comment prefix,
+such as the continuation line of a multiline annotation or a comment
+after code. For \code{NA} the result is \code{FALSE}.
 }
 \examples{
 is_valid_put_annotation('# put id:"test", label:"Test"') # TRUE
