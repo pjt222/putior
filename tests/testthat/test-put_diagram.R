@@ -866,6 +866,29 @@ test_that("every theme's node text and outlines are legible on its page (Q9)", {
   }
 })
 
+test_that("every theme's node text and outlines stay legible in simulated colour-blind vision (Q9)", {
+  # The same rules as above, with every colour (fill, outline, text, page) as
+  # seen with full deuteranopia, protanopia or tritanopia
+  theme_pages <- wcag_theme_pages()
+  for (deficiency in c("deutan", "protan", "tritan")) {
+    seen <- function(hex_colour) simulate_colour_vision(hex_colour, deficiency)
+    for (theme in names(theme_pages)) {
+      colours <- get_theme_colors(theme)
+      for (node_type in wcag_node_types) {
+        style <- colours[[node_type]]
+        fill <- seen(style_colour(style, "fill"))
+        stroke <- seen(style_colour(style, "stroke"))
+        expect_gte(contrast_ratio(seen(style_colour(style, "color")), fill), 4.5,
+                   label = paste(deficiency, theme, node_type, "text on fill"))
+        for (page in theme_pages[[theme]]) {
+          expect_gte(max(contrast_ratio(stroke, seen(page)), contrast_ratio(fill, seen(page))), 3,
+                     label = paste(deficiency, theme, node_type, "outline or fill on", page))
+        }
+      }
+    }
+  }
+})
+
 test_that("get_node_shape handles workflow boundaries correctly", {
   # With boundaries enabled, should get stadium shapes (no special characters)
   expect_equal(get_node_shape("start", TRUE), c("([", "])"))

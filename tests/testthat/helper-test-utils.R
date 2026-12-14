@@ -98,3 +98,25 @@ wcag_theme_pages <- function() {
   )
 }
 wcag_node_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
+
+# A #rrggbb colour as seen with full deuteranopia, protanopia or tritanopia:
+# the matrices of Machado, Oliveira and Fernandes (2009) at severity 1, applied
+# to linear RGB, as colorspace's deutan(), protan() and tritan() do (checked
+# against colorspace 2.1.4 for every colour of every theme)
+simulate_colour_vision <- function(hex_colour, deficiency) {
+  machado_matrices <- list(
+    deutan = c(0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413,
+               -0.011820, 0.042940, 0.968881),
+    protan = c(0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216,
+               -0.003882, -0.048116, 1.051998),
+    tritan = c(1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602,
+               0.004733, 0.691367, 0.303900)
+  )
+  transform <- matrix(machado_matrices[[deficiency]], nrow = 3, byrow = TRUE)
+  channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
+  linear <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+  simulated <- pmin(pmax(drop(transform %*% linear), 0), 1)
+  encoded <- ifelse(simulated <= 0.03928 / 12.92, 12.92 * simulated,
+                    1.055 * simulated^(1 / 2.4) - 0.055)
+  sprintf("#%02x%02x%02x", round(encoded[1] * 255), round(encoded[2] * 255), round(encoded[3] * 255))
+}
