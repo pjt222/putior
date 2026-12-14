@@ -255,6 +255,35 @@ test_that("subgraphs keep Mermaid's fill without node styles", {
   expect_false(grepl("sourceFile", inline, fixed = TRUE))
 })
 
+test_that("subgraph colours set in mermaid_config replace putior's fill or border", {
+  workflow <- subgraph_workflow(c("load", "use"), c("/p/load.R", "/p/use.R"))
+  subgraph_lines <- function(theme_variables) {
+    config <- list(look = "classic", themeVariables = theme_variables)
+    diagram <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",
+                           mermaid_config = config, output = "raw")
+    code_lines <- trimws(strsplit(diagram, "\n", fixed = TRUE)[[1]])
+    list(class_def = grep("^classDef sourceFile ", code_lines, value = TRUE),
+         class = grep("^class \\S+ sourceFile$", code_lines, value = TRUE))
+  }
+
+  own_fill <- subgraph_lines(list(clusterBkg = "#ffe4e1"))
+  expect_equal(own_fill$class_def, "classDef sourceFile stroke:#808080")
+  expect_length(own_fill$class, 1)
+
+  own_border <- subgraph_lines(list(clusterBorder = "#c71585", primaryColor = "#ffffff"))
+  expect_equal(own_border$class_def, "classDef sourceFile fill:none")
+  expect_length(own_border$class, 1)
+
+  # Both set: nothing left for putior to style
+  own_both <- subgraph_lines(list(clusterBkg = "#ffe4e1", clusterBorder = "#c71585"))
+  expect_length(own_both$class_def, 0)
+  expect_length(own_both$class, 0)
+
+  # Other theme variables leave putior's fill and border in place
+  others <- subgraph_lines(list(primaryColor = "#ffffff"))
+  expect_equal(others$class_def, "classDef sourceFile fill:none,stroke:#808080")
+})
+
 test_that("a diagram with no subgraph gets no sourceFile class line", {
   workflow <- subgraph_workflow(c("load", "use"), c("", ""))
   workflow$file_name <- NA_character_

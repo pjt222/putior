@@ -124,7 +124,10 @@
 #'       keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 #'       out with a warning, because a theme in the diagram overrides the
 #'       host's light or dark theme; use \code{theme} or \code{palette} for
-#'       node colors.
+#'       node colors. Subgraph colours given as \code{themeVariables}
+#'       (\code{clusterBkg}, \code{clusterBorder}) are kept: putior then
+#'       leaves out its own subgraph fill or border. Mermaid 12 applies them
+#'       only where the page sets a Mermaid theme, as GitHub does.
 #'   }
 #' @param accessibility Logical. When TRUE (default), the diagram carries
 #'   accessibility metadata that screen readers announce: \code{accTitle}
@@ -179,6 +182,8 @@
 #' subgraphs have no fill and a grey border (class \code{sourceFile}), so
 #' that their nodes show on the page the theme is made for, and the border
 #' has a contrast of at least 3:1 against a white page and GitHub's dark page.
+#' A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
+#' of \code{mermaid_config} takes the place of the fill or the border.
 #'
 #' @section Size limits:
 #' Mermaid draws at most 500 edges and 50,000 characters (not counting the
@@ -544,11 +549,13 @@ put_diagram <- function(workflow,
     # Subgraphs without a fill, so that their nodes sit on the page the
     # theme's colours are made for, not on Mermaid's subgraph fill (#474949
     # with Mermaid's dark theme), and with a grey border, 3.95:1 against
-    # white and 4.79:1 against GitHub's dark page (#0d1117). A class line,
-    # not a style line: Mermaid counts the target of a style line as a node
+    # white and 4.79:1 against GitHub's dark page (#0d1117), unless
+    # mermaid_config sets them. A class line, not a style line: Mermaid
+    # counts the target of a style line as a node
     subgraph_ids <- attr(node_definitions, "subgraph_ids")
-    if (length(subgraph_ids) > 0) {
-      styling <- c(styling, "    classDef sourceFile fill:none,stroke:#808080",
+    subgraph_style <- source_file_subgraph_style(mermaid_config)
+    if (length(subgraph_ids) > 0 && !is.null(subgraph_style)) {
+      styling <- c(styling, paste0("    classDef sourceFile ", subgraph_style),
                    paste0("    class ", paste(subgraph_ids, collapse = ","), " sourceFile"))
     }
     if (length(styling) > 0) {
@@ -945,6 +952,21 @@ mermaid_config_lines <- function(mermaid_config) {
     }
   }
   c("config:", yaml_mapping_lines(mermaid_config, "  ", config_error))
+}
+
+#' The style of the source-file subgraphs: no fill and a grey border, minus
+#' what mermaid_config sets itself for subgraphs (themeVariables clusterBkg
+#' and clusterBorder)
+#' @param mermaid_config "classic", "none", NULL or a named list, as
+#'   mermaid_config_lines() accepts it
+#' @return A classDef style string, or NULL when mermaid_config sets both
+#' @noRd
+source_file_subgraph_style <- function(mermaid_config) {
+  theme_variables <- if (is.list(mermaid_config)) mermaid_config[["themeVariables"]]
+  own_keys <- if (is.list(theme_variables)) names(theme_variables) else character()
+  properties <- c(if (!"clusterBkg" %in% own_keys) "fill:none",
+                  if (!"clusterBorder" %in% own_keys) "stroke:#808080")
+  if (length(properties) == 0) NULL else paste(properties, collapse = ",")
 }
 
 #' YAML lines for a named list of scalars and nested named lists

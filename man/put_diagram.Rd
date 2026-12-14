@@ -165,7 +165,10 @@ to change the configuration, use this argument rather than a
 keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 out with a warning, because a theme in the diagram overrides the
 host's light or dark theme; use \code{theme} or \code{palette} for
-node colors.
+node colors. Subgraph colours given as \code{themeVariables}
+(\code{clusterBkg}, \code{clusterBorder}) are kept: putior then
+leaves out its own subgraph fill or border. Mermaid 12 applies them
+only where the page sets a Mermaid theme, as GitHub does.
 }}
 
 \item{accessibility}{Logical. When TRUE (default), the diagram carries
@@ -230,6 +233,8 @@ with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
 subgraphs have no fill and a grey border (class \code{sourceFile}), so
 that their nodes show on the page the theme is made for, and the border
 has a contrast of at least 3:1 against a white page and GitHub's dark page.
+A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
+of \code{mermaid_config} takes the place of the fill or the border.
 }
 
 \section{Size limits}{

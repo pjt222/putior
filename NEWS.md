@@ -707,7 +707,9 @@ development version.
   border has 3.95:1 against white and 4.79:1 against GitHub's dark page
   (`#0d1117`). In the classic look that putior sets by default, Mermaid's
   own border had 2.47:1 against white with Mermaid's default theme, and
-  2.21:1 against `#0d1117` with its dark theme. With `style_nodes = FALSE`,
+  2.21:1 against `#0d1117` with its dark theme. A subgraph colour set in
+  `mermaid_config` (`themeVariables`: `clusterBkg`, `clusterBorder`) takes
+  the place of putior's fill or border. With `style_nodes = FALSE`,
   subgraphs keep Mermaid's fill and border.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes

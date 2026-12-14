@@ -132,6 +132,14 @@ add_case("source_info_subgraph_mermaid_defaults", pipeline, show_source_info = T
          source_info_style = "subgraph", mermaid_config = "none")
 add_case("source_info_subgraph_no_node_styles", pipeline, show_source_info = TRUE,
          source_info_style = "subgraph", style_nodes = FALSE)
+# Subgraph colours set in mermaid_config replace putior's fill or border
+add_case("source_info_subgraph_own_fill", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic", themeVariables = list(clusterBkg = "#ffe4e1")))
+add_case("source_info_subgraph_own_colours", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "#ffe4e1", clusterBorder = "#c71585")))
 for (protocol in c("vscode", "file")) {
   add_case(paste0("clicks_", protocol), pipeline, enable_clicks = TRUE, click_protocol = protocol)
 }
@@ -556,9 +564,16 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
-    # With node styles, every subgraph is drawn without a fill
-    entry$expects_clear_subgraphs <- as_flag(case$args$style_nodes, TRUE) &&
-      length(entry$defined_subgraph_ids) > 0
+    # How the subgraphs are drawn, worked out from the case's arguments: a
+    # colour that mermaid_config sets for them; else, with node styles, no
+    # fill and a border of 3:1 against both pages ("contrast"); else
+    # Mermaid's own ("mermaid")
+    styles_subgraphs <- as_flag(case$args$style_nodes, TRUE) && length(entry$defined_subgraph_ids) > 0
+    config <- case$args$mermaid_config
+    own_colours <- if (is.list(config) && is.list(config$themeVariables)) config$themeVariables else list()
+    entry$subgraph_fill <- argument_or(own_colours$clusterBkg, if (styles_subgraphs) "none" else "mermaid")
+    entry$subgraph_border <- argument_or(own_colours$clusterBorder,
+                                         if (styles_subgraphs) "contrast" else "mermaid")
     # A wrong expectation fails this case (as a nodes problem), not the run
     entry$expected_node_styles <- tryCatch(
       expected_node_styles(case, c(entry$defined_node_ids, entry$defined_artifact_ids)),
