@@ -174,8 +174,8 @@ async function checkInPage({ code, clickIds }) {
       // and 12.x (12.x puts the SVG id in front). Mermaid 12 can draw a
       // subgraph box in place of a node, so compare the ids, not the count.
       const drawnIds = [];
-      // The putior styles (classDef names end in "Style") on each drawn node
       result.drawnIds = drawnIds;
+      // The putior styles (classDef names end in "Style") on each drawn node
       result.nodeStyles = [];
       for (const nodeElement of svgRoot.querySelectorAll('g.node')) {
         const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
