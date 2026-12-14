@@ -73,6 +73,9 @@ class_assignments <- function(diagram_code) {
 # WCAG 2.1 relative luminance and contrast ratio of #rrggbb colours, and one
 # colour of a classDef style string ("fill:#e1f5fe,stroke:#01579b,...")
 relative_luminance <- function(hex_colour) {
+  # Anything else, such as the character(0) of a missing style property,
+  # would otherwise count as black
+  stopifnot(is.character(hex_colour), length(hex_colour) == 1, grepl("^#[0-9a-fA-F]{6}$", hex_colour))
   channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
   channels <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
   sum(c(0.2126, 0.7152, 0.0722) * channels)
