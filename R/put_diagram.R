@@ -542,7 +542,7 @@ put_diagram <- function(workflow,
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
     # Subgraphs without a fill, so that their nodes sit on the page the
     # theme's colours are made for, not on Mermaid's subgraph fill (#474949
-    # with Mermaid's dark theme, Q9), and with a grey border, 3.95:1 against
+    # with Mermaid's dark theme), and with a grey border, 3.95:1 against
     # white and 4.79:1 against GitHub's dark page (#0d1117). A class line,
     # not a style line: Mermaid counts the target of a style line as a node
     subgraph_ids <- attr(node_definitions, "subgraph_ids")
