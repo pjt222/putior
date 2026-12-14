@@ -531,12 +531,11 @@ versions of 0.2.0, not putior 0.1.0.
 * The `dark`, `auto`, `minimal` and `github` themes have new colours. In
   `dark`, `auto` and `minimal`, node text or outlines were hard to see.
   Node text now has a contrast of at least 4.5:1 against its fill, and
-  each node's outline or fill at least 3:1 against the page the theme is
-  made for: white for `minimal`, GitHub's dark page (`#0d1117`) for
-  `dark`, and both for `auto` and `github`. Other picks, all of
-  `github`'s among them, keep that contrast also in simulated colour-blind
-  vision, or keep node types apart in simulated deuteranopia, where they
-  looked alike before.
+  each node's outline or fill at least 3:1 against GitHub's dark page
+  (`#0d1117`) and, for all but `dark`, against a white page. This holds
+  also in simulated deuteranopia, protanopia and tritanopia. Some picks
+  also keep node types apart in simulated deuteranopia, where they looked
+  alike before.
   - `dark`: the input node is a lighter blue (`#01579b`, outline
     `#039be5`), the process outline lighter, the decision node amber
     (`#ffa000`), and the decision and start nodes have black text.
