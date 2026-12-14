@@ -563,8 +563,10 @@ development version.
   the dark page. The new outlines are colours of each theme's own palette;
   a few were picked to keep 3:1 also in simulated colour-blind vision.
   `magma`'s start node has a darker fill (`#f1605d`), which tells it apart
-  from the output node also in simulated deuteranopia. Within a theme, the
-  outlines are now nearly one colour; the fills, unchanged but for
+  from the output node also in simulated deuteranopia. All outlines but
+  the artifact's (grey, as before) now come from one part of each theme's
+  palette, in two or three close shades: teal in `viridis`, red to pink in
+  `magma` and `plasma`, grey in `cividis`. The fills, unchanged but for
   `magma`'s start node, tell the node types apart.
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
