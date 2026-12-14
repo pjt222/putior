@@ -853,6 +853,12 @@ test_that("every theme's node text and outlines are legible on its page (Q9)", {
   for (theme in names(theme_pages)) {
     colours <- get_theme_colors(theme)
     expect_setequal(names(colours), node_types)
+    # A theme get_theme_colors() no longer knows gets the light theme's colours,
+    # which would pass for it here
+    if (theme != "light") {
+      expect_false(identical(colours, get_theme_colors("light")),
+                   label = paste(theme, "has colours of its own"))
+    }
     for (node_type in node_types) {
       style <- colours[[node_type]]
       fill <- style_colour(style, "fill")
