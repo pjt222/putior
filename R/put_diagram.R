@@ -54,8 +54,9 @@
 #'   workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.
 #' @param style_nodes Logical indicating whether to apply styling based on node_type.
 #'   A node without node_type is styled as a process, the default. With
-#'   \code{source_info_style = "subgraph"}, it also draws the file subgraphs
-#'   without a fill and with a grey border (see the section on labels and ids).
+#'   \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+#'   it also draws the file subgraphs without a fill and with a grey border (see
+#'   the section on labels and ids).
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
 #'     \item "light" - Default light theme with bright colors (default)
