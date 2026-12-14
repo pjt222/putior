@@ -20,7 +20,9 @@
 // wide_texts must be drawn wider than Mermaid 12's 120px wrapping width.
 // The drawn title and the SVG's <title> and <desc> must show the expected
 // title, accTitle and accDescr text, every click line must give its node a link, and expected
-// tooltips must show as written.
+// tooltips must show as written. Each style (classDef) must be drawn on as
+// many nodes as the workflow gives it, so that a node a class line leaves out,
+// or a class Mermaid does not apply, is noticed.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -30,7 +32,7 @@
 // Cases in expected-failures.json are known bugs. Each entry names its issue
 // and the kinds of problem it is known to cause ("generate", "parse",
 // "render", "nodes", "edges", "subgraphs", "text", "look", "wrap",
-// "click"). A listed case counts as a known failure only if all its
+// "limit", "click", "style"). A listed case counts as a known failure only if all its
 // problems are of those kinds; a problem of a different kind fails the run
 // (a new problem of a listed kind does not). A listed case that passes also
 // fails the run, so the list is kept up to date as the bugs are fixed.
@@ -103,7 +105,7 @@ const mermaidConfigs = {
 
 const manifest = readJson(path.join(corpusDir, 'manifest.json'));
 const expectedFailures = readJson(path.join(harnessDir, 'expected-failures.json'));
-const problemKinds = ['generate', 'parse', 'render', 'nodes', 'edges', 'subgraphs', 'text', 'look', 'wrap', 'limit', 'click'];
+const problemKinds = ['generate', 'parse', 'render', 'nodes', 'edges', 'subgraphs', 'text', 'look', 'wrap', 'limit', 'click', 'style'];
 
 for (const [caseName, expected] of Object.entries(expectedFailures)) {
   if (!manifest.some((entry) => entry.name === caseName)) {
@@ -131,6 +133,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
+    nodeStyles: null,
   };
   try {
     await mermaid.parse(code);
@@ -170,9 +173,12 @@ async function checkInPage({ code, clickIds }) {
       // and 12.x (12.x puts the SVG id in front). Mermaid 12 can draw a
       // subgraph box in place of a node, so compare the ids, not the count.
       const drawnIds = [];
+      // The putior styles (classDef names end in "Style") on each drawn node
+      result.nodeStyles = [];
       for (const nodeElement of svgRoot.querySelectorAll('g.node')) {
         const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
         drawnIds.push(match ? match[1] : `<element id "${nodeElement.id}">`);
+        result.nodeStyles.push([...nodeElement.classList].filter((name) => name.endsWith('Style')));
       }
       const notDrawn = result.vertexIds.filter((id) => !drawnIds.includes(id));
       const notParsed = drawnIds.filter((id) => !result.vertexIds.includes(id));
@@ -245,6 +251,17 @@ function compareEdges(entry, edgeCount) {
   return edgeCount === entry.expected_edge_count
     ? []
     : [`edges: the diagram has ${entry.expected_edge_count} edge lines, Mermaid parsed ${edgeCount} edges`];
+}
+
+// Each style must be drawn on as many nodes as the workflow gives it
+function compareStyles(entry, nodeStyles) {
+  const expected = entry.expected_style_counts ?? {};
+  const drawn = {};
+  for (const name of nodeStyles.flat()) drawn[name] = (drawn[name] ?? 0) + 1;
+  const names = [...new Set([...Object.keys(expected), ...Object.keys(drawn)])].sort();
+  return names
+    .filter((name) => (expected[name] ?? 0) !== (drawn[name] ?? 0))
+    .map((name) => `style: ${name} is drawn on ${drawn[name] ?? 0} nodes, the workflow gives it to ${expected[name] ?? 0}`);
 }
 
 // The look set in the frontmatter must be the look Mermaid drew
@@ -356,6 +373,7 @@ try {
           if (result.labelTexts) problems.push(...compareTexts(entry, result.labelTexts));
           if (result.labelTexts) problems.push(...compareWidths(entry, result.labelTexts, result.labelWidths));
           if (result.looks) problems.push(...compareLook(entry, result.looks));
+          if (result.nodeStyles) problems.push(...compareStyles(entry, result.nodeStyles));
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);

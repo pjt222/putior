@@ -8,7 +8,9 @@
 # the node, artifact and subgraph ids, plus the targets of class and click
 # lines, read from the generated text. With these the check can tell phantom,
 # merged or lost nodes from correct ones; the number of edge lines lets it
-# tell lost edges. A case can also list the texts its
+# tell lost edges, and the number of nodes each style should have (counted
+# from the workflow) lets it tell nodes drawn without their style. A case can
+# also list the texts its
 # labels must show (expected_texts), for labels that Mermaid could misread.
 # A case whose generation fails in R is recorded with its error instead of a
 # file.
@@ -397,6 +399,35 @@ describe_diagram <- function(code_lines) {
   )
 }
 
+# How many drawn nodes each style should have, counted from the workflow
+# rather than from the diagram's class lines, so that a node a class line
+# leaves out is noticed: every distinct id gets the style of its node_type
+# (process without one), start and end only with workflow boundaries,
+# unknown types none, data-file nodes the artifact style, and nothing with
+# style_nodes = FALSE. A JSON object such as {"processStyle": 3}.
+expected_style_counts <- function(case, artifact_count) {
+  no_styles <- structure(list(), names = character())
+  if (identical(case$args$style_nodes, FALSE)) return(no_styles)
+  workflow <- case$workflow
+  has_id <- !is.na(workflow$id) & workflow$id != ""
+  node_types <- if ("node_type" %in% names(workflow)) {
+    as.character(workflow$node_type)
+  } else {
+    rep(NA_character_, nrow(workflow))
+  }
+  node_types[is.na(node_types) | node_types == ""] <- "process"
+  styled_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
+  if (identical(case$args$show_workflow_boundaries, FALSE)) {
+    styled_types <- setdiff(styled_types, c("start", "end"))
+  }
+  styled <- unique(data.frame(id = workflow$id[has_id], type = node_types[has_id]))
+  styled <- styled[styled$type %in% styled_types, , drop = FALSE]
+  style_names <- c(paste0(styled$type, "Style"), rep("artifactStyle", artifact_count))
+  if (length(style_names) == 0) return(no_styles)
+  counts <- table(style_names)
+  as.list(stats::setNames(as.integer(counts), names(counts)))
+}
+
 manifest <- lapply(cases, function(case) {
   # put_diagram() drops rows without an id; every other distinct id is a node
   workflow_ids <- case$workflow$id
@@ -465,6 +496,7 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
+    entry$expected_style_counts <- expected_style_counts(case, length(entry$defined_artifact_ids))
   }
   entry
 })
