@@ -53,7 +53,9 @@
 #'   to nodes with node_type "start" and "end". When TRUE, these nodes get distinctive
 #'   workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.
 #' @param style_nodes Logical indicating whether to apply styling based on node_type.
-#'   A node without node_type is styled as a process, the default.
+#'   A node without node_type is styled as a process, the default. With
+#'   \code{source_info_style = "subgraph"}, it also draws the file subgraphs
+#'   without a fill and with a grey border (see the section on labels and ids).
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
 #'     \item "light" - Default light theme with bright colors (default)
@@ -173,9 +175,9 @@
 #' that is already valid (\code{a_b}) keeps its form. With
 #' \code{source_info_style = "subgraph"}, each source file becomes a subgraph
 #' with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
-#' subgraphs have no fill (class \code{sourceFile}), so that their nodes show
-#' on the page the theme is made for; Mermaid still draws the subgraph's
-#' border and title.
+#' subgraphs have no fill and a grey border (class \code{sourceFile}), so
+#' that their nodes show on the page the theme is made for, and the border
+#' has a contrast of at least 3:1 against a white page and GitHub's dark page.
 #'
 #' @section Size limits:
 #' Mermaid draws at most 500 edges and 50,000 characters (not counting the
@@ -540,11 +542,12 @@ put_diagram <- function(workflow,
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
     # Subgraphs without a fill, so that their nodes sit on the page the
     # theme's colours are made for, not on Mermaid's subgraph fill (#474949
-    # with Mermaid's dark theme, Q9). A class line, not a style line: Mermaid
-    # counts the target of a style line as a node
+    # with Mermaid's dark theme, Q9), and with a grey border, 3.95:1 against
+    # white and 4.79:1 against GitHub's dark page (#0d1117). A class line,
+    # not a style line: Mermaid counts the target of a style line as a node
     subgraph_ids <- attr(node_definitions, "subgraph_ids")
     if (length(subgraph_ids) > 0) {
-      styling <- c(styling, "    classDef sourceFile fill:none",
+      styling <- c(styling, "    classDef sourceFile fill:none,stroke:#808080",
                    paste0("    class ", paste(subgraph_ids, collapse = ","), " sourceFile"))
     }
     if (length(styling) > 0) {

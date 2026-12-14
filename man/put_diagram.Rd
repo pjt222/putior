@@ -86,7 +86,9 @@ to nodes with node_type "start" and "end". When TRUE, these nodes get distinctiv
 workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.}
 
 \item{style_nodes}{Logical indicating whether to apply styling based on node_type.
-A node without node_type is styled as a process, the default.}
+A node without node_type is styled as a process, the default. With
+\code{source_info_style = "subgraph"}, it also draws the file subgraphs
+without a fill and with a grey border (see the section on labels and ids).}
 
 \item{theme}{Character string specifying color theme. Options:
 \itemize{
@@ -224,9 +226,9 @@ and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 that is already valid (\code{a_b}) keeps its form. With
 \code{source_info_style = "subgraph"}, each source file becomes a subgraph
 with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
-subgraphs have no fill (class \code{sourceFile}), so that their nodes show
-on the page the theme is made for; Mermaid still draws the subgraph's
-border and title.
+subgraphs have no fill and a grey border (class \code{sourceFile}), so
+that their nodes show on the page the theme is made for, and the border
+has a contrast of at least 3:1 against a white page and GitHub's dark page.
 }
 
 \section{Size limits}{

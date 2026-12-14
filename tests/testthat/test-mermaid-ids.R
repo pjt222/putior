@@ -214,7 +214,7 @@ test_that("subgraphs fall back to file_name without a file_path column", {
   expect_equal(subgraph_ids_of(diagram), c("file_load", "file_use"))
 })
 
-test_that("styled diagrams draw subgraphs without a fill, so nodes show on the page (Q9)", {
+test_that("styled diagrams draw subgraphs without a fill and with a visible border (Q9)", {
   workflow <- subgraph_workflow(c("load", "use", "file_load"),
                                 c("/p/load.R", "/p/use.R", "/p/x/load.R"))
 
@@ -222,7 +222,16 @@ test_that("styled diagrams draw subgraphs without a fill, so nodes show on the p
                          source_info_style = "subgraph", output = "raw")
   code_lines <- trimws(strsplit(diagram, "\n", fixed = TRUE)[[1]])
 
-  expect_equal(sum(code_lines == "classDef sourceFile fill:none"), 1)
+  subgraph_class <- grep("^classDef sourceFile ", code_lines, value = TRUE)
+  expect_length(subgraph_class, 1)
+  subgraph_style <- sub("^classDef sourceFile ", "", subgraph_class)
+  expect_true(grepl("(^|,)fill:none(,|$)", subgraph_style))
+  # The border has 3:1 against a white page and GitHub's dark page, like
+  # the nodes' edges (WCAG 1.4.11)
+  for (page in c("#ffffff", "#0d1117")) {
+    expect_gte(contrast_ratio(style_colour(subgraph_style, "stroke"), page), 3,
+               label = paste("subgraph border on", page))
+  }
   # One class line names every subgraph, with the ids the subgraph lines use
   expect_equal(grep(" sourceFile$", grep("^class ", code_lines, value = TRUE), value = TRUE),
                paste0("class ", paste(subgraph_ids_of(diagram), collapse = ","), " sourceFile"))
