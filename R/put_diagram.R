@@ -638,7 +638,7 @@ get_theme_colors <- function(theme) {
       "input" = "fill:#01579b,stroke:#039be5,stroke-width:2px,color:#ffffff",
       "process" = "fill:#4a148c,stroke:#ab47bc,stroke-width:2px,color:#ffffff",
       "output" = "fill:#1b5e20,stroke:#4caf50,stroke-width:2px,color:#ffffff",
-      "decision" = "fill:#bf360c,stroke:#ff9800,stroke-width:2px,color:#ffffff",
+      "decision" = "fill:#ffa000,stroke:#ff9800,stroke-width:2px,color:#000000",
       "artifact" = "fill:#2d2d2d,stroke:#888888,stroke-width:1px,color:#ffffff",
       "start" = "fill:#ff6f00,stroke:#ff9800,stroke-width:3px,color:#000000",
       "end" = "fill:#2e7d32,stroke:#4caf50,stroke-width:3px,color:#ffffff"
