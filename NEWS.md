@@ -528,6 +528,24 @@ versions of 0.2.0, not putior 0.1.0.
   (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
   against the node's fill, below the 4.5:1 that WCAG asks for text, and
   the outline 2.70:1 against a white page, below 3:1.
+* The `dark`, `auto`, `minimal` and `github` themes have new colours where
+  node text or outlines were hard to see. Node text now has a contrast of
+  at least 4.5:1 against its fill, and each node's outline or fill at
+  least 3:1 against the page the theme is made for: white for `minimal`,
+  GitHub's dark page (`#0d1117`) for `dark`, and both for `auto` and
+  `github`. Some picks also keep node types apart in simulated
+  deuteranopia, where they looked alike before.
+  - `dark`: the input node is blue (`#01579b`, outline `#039be5`), the
+    process outline lighter, the decision fill darker (`#bf360c`), and the
+    start node has black text.
+  - `auto`: all nodes but artifacts have black text (white reached only
+    2.15:1 to 4.23:1), and the input fill is lighter (`#60a5fa`), so that
+    it differs from the process node; the decision and start outlines are
+    darker.
+  - `minimal`: darker artifact and start outlines.
+  - `github`: the input node is sky blue (outline `#0284c7`), so that it
+    differs from the process node; the decision and start outlines are
+    darker, and the output and end text too.
 
 ## Fixes to features that are new in 0.2.0
 
@@ -535,6 +553,15 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
+  with an outline or fill of at least 3:1 against a white page and against
+  GitHub's dark page (`#0d1117`). Several nodes reached neither: light
+  nodes with light outlines against white (`magma`'s output node: outline
+  1.05:1, fill 2.02:1), and dark input nodes with dark outlines against
+  the dark page. The new outlines are colours of each theme's own palette;
+  a few were picked to keep 3:1 also in simulated colour-blind vision.
+  `magma`'s start node has a darker fill (`#f1605d`), which tells it apart
+  from the output node also in simulated deuteranopia.
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
   `Error processing <file>` (which `put_generate()` gives too) and in
