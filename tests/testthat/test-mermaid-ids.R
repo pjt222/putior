@@ -226,6 +226,10 @@ test_that("styled diagrams draw subgraphs without a fill and with a visible bord
   expect_length(subgraph_class, 1)
   subgraph_style <- sub("^classDef sourceFile ", "", subgraph_class)
   expect_true(grepl("(^|,)fill:none(,|$)", subgraph_style))
+  # Only a fill and a border colour: the check below reads the colour alone,
+  # so a stroke-opacity or a stroke-width would go unnoticed
+  expect_setequal(sub(":.*", "", strsplit(subgraph_style, ",", fixed = TRUE)[[1]]),
+                  c("fill", "stroke"))
   # The border has 3:1 against a white page and GitHub's dark page, like
   # the nodes' edges (WCAG 1.4.11)
   for (page in c("#ffffff", "#0d1117")) {
