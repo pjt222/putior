@@ -223,7 +223,10 @@ gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
 and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 that is already valid (\code{a_b}) keeps its form. With
 \code{source_info_style = "subgraph"}, each source file becomes a subgraph
-with the id \code{file_<name>}.
+with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
+subgraphs have no fill (class \code{sourceFile}), so that their nodes show
+on the page the theme is made for; Mermaid still draws the subgraph's
+border and title.
 }
 
 \section{Size limits}{
