@@ -262,7 +262,10 @@ function compareEdges(entry, edgeCount) {
 // it. Only drawn nodes are compared: a node that is not drawn is a render
 // problem already.
 function compareStyles(entry, drawnIds, nodeStyles) {
-  const expected = entry.expected_node_styles ?? {};
+  if (!Object.hasOwn(entry, 'expected_node_styles')) {
+    return ['style: the manifest gives no expected_node_styles; write the corpus with this generate-corpus.R'];
+  }
+  const expected = entry.expected_node_styles;
   const wrong = [];
   drawnIds.forEach((id, index) => {
     // hasOwn: an id such as constructor must not find Object.prototype's
