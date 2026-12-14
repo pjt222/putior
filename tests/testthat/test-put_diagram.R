@@ -836,20 +836,11 @@ test_that("the light theme's node text and outlines are legible (E7)", {
 })
 
 test_that("every theme's node text and outlines are legible on its page (Q9)", {
-  # The page each theme is made for: white, GitHub's dark page, or both for
-  # the themes meant for light and dark mode and the colour-blind-safe ones
-  white_page <- "#ffffff"
-  dark_page <- "#0d1117"
-  both_pages <- c(white_page, dark_page)
-  theme_pages <- list(
-    light = white_page, dark = dark_page, auto = both_pages, minimal = white_page,
-    github = both_pages, viridis = both_pages, magma = both_pages,
-    plasma = both_pages, cividis = both_pages
-  )
+  theme_pages <- wcag_theme_pages()
   expect_setequal(names(theme_pages), names(get_diagram_themes()))
 
   # Every node type, so that a theme without a colour for one fails too
-  node_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
+  node_types <- wcag_node_types
   for (theme in names(theme_pages)) {
     colours <- get_theme_colors(theme)
     expect_setequal(names(colours), node_types)

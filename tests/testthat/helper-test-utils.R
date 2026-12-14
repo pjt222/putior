@@ -84,3 +84,17 @@ contrast_ratio <- function(first, second) {
 style_colour <- function(style, property) {
   sub(paste0(".*(^|,)", property, ":(#[0-9a-fA-F]{6}).*"), "\\2", style)
 }
+
+# The pages each theme's node colours are checked against: GitHub's dark page
+# for the dark theme, a white page and GitHub's dark page for all others
+wcag_theme_pages <- function() {
+  white_page <- "#ffffff"
+  dark_page <- "#0d1117"
+  both_pages <- c(white_page, dark_page)
+  list(
+    light = both_pages, dark = dark_page, auto = both_pages, minimal = both_pages,
+    github = both_pages, viridis = both_pages, magma = both_pages,
+    plasma = both_pages, cividis = both_pages
+  )
+}
+wcag_node_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
