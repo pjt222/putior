@@ -8,9 +8,9 @@
 # the node, artifact and subgraph ids, plus the targets of class and click
 # lines, read from the generated text. With these the check can tell phantom,
 # merged or lost nodes from correct ones; the number of edge lines lets it
-# tell lost edges, and the number of nodes each style should have (counted
-# from the workflow) lets it tell nodes drawn without their style. A case can
-# also list the texts its
+# tell lost edges, and the style classes each node should have (worked out
+# from the workflow, not from the class lines) let it tell nodes drawn without
+# their style or with another one. A case can also list the texts its
 # labels must show (expected_texts), for labels that Mermaid could misread.
 # A case whose generation fails in R is recorded with its error instead of a
 # file.
@@ -108,6 +108,15 @@ add_case("untyped_and_typed_nodes", scan_fixture("untyped_and_typed_nodes", list
   "a.R" = c('# put id:"load", label:"Load Data", output:"a.csv"',
             '# put id:"report", label:"Write Report", node_type:"output", input:"a.csv"')
 )), show_artifacts = TRUE, expected_texts = c("Load Data", "Write Report"))
+# Node types the style check works out by hand: an empty and an unknown
+# type, rows without an id (dropped), and a node without a type
+add_case("node_styles_by_type", data.frame(
+  file_name = "a.R",
+  id = c("empty_type", "unknown", NA, "", "typed_input", "untyped"),
+  label = c("Empty type", "Unknown type", "No id", "Empty id", "Typed input", "Untyped"),
+  node_type = c("", "unknown_type", "process", "input", "input", NA),
+  stringsAsFactors = FALSE
+), expected_texts = c("Empty type", "Unknown type", "Typed input", "Untyped"))
 add_case("node_labels_name", pipeline, node_labels = "name")
 add_case("node_labels_both", pipeline, node_labels = "both")
 add_case("show_files", pipeline, show_files = TRUE)
@@ -399,33 +408,63 @@ describe_diagram <- function(code_lines) {
   )
 }
 
-# How many drawn nodes each style should have, counted from the workflow
-# rather than from the diagram's class lines, so that a node a class line
-# leaves out is noticed: every distinct id gets the style of its node_type
-# (process without one), start and end only with workflow boundaries,
-# unknown types none, data-file nodes the artifact style, and nothing with
-# style_nodes = FALSE. A JSON object such as {"processStyle": 3}.
-expected_style_counts <- function(case, artifact_count) {
+# The style classes each node should be drawn with, worked out from the
+# workflow as put_diagram() styles it, not read from the class lines, so that
+# a node a class line leaves out or names wrongly is noticed: each node gets
+# the style of its node_type (process when it has none), start and end only
+# with workflow boundaries, a type without a colour in the theme or palette
+# none, data-file nodes the artifact style, and no node any with style_nodes
+# off. A JSON object from Mermaid id to style names, such as
+# {"load": ["processStyle"]}; a node without a style is left out. The ids
+# come from putior's own assign_mermaid_ids() on the rows put_diagram()
+# draws, and must be the ids the diagram defines.
+# A case's argument, or put_diagram()'s default when the case leaves it out
+argument_or <- function(value, default) if (is.null(value)) default else value
+
+expected_node_styles <- function(case, defined_ids) {
   no_styles <- structure(list(), names = character())
-  if (identical(case$args$style_nodes, FALSE)) return(no_styles)
+  if (!argument_or(case$args$style_nodes, TRUE)) return(no_styles)
+  putior_namespace <- asNamespace("putior")
   workflow <- case$workflow
-  has_id <- !is.na(workflow$id) & workflow$id != ""
+  workflow <- workflow[!is.na(workflow$id) & workflow$id != "", , drop = FALSE]
   node_types <- if ("node_type" %in% names(workflow)) {
     as.character(workflow$node_type)
   } else {
     rep(NA_character_, nrow(workflow))
   }
   node_types[is.na(node_types) | node_types == ""] <- "process"
-  styled_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
-  if (identical(case$args$show_workflow_boundaries, FALSE)) {
+  rows <- data.frame(id = as.character(workflow$id), node_type = node_types,
+                     is_artifact = FALSE, stringsAsFactors = FALSE)
+  if (isTRUE(case$args$show_artifacts)) {
+    artifact_nodes <- get("create_artifact_nodes", envir = putior_namespace)(workflow)
+    if (nrow(artifact_nodes) > 0) {
+      rows <- rbind(rows, data.frame(id = as.character(artifact_nodes$id), node_type = "artifact",
+                                     is_artifact = TRUE, stringsAsFactors = FALSE))
+    }
+  }
+  rows <- get("assign_mermaid_ids", envir = putior_namespace)(rows, warn = FALSE)
+  # The same ids as the diagram's node definitions, or the expectation is wrong
+  if (!setequal(rows$mermaid_id, defined_ids)) {
+    stop("expected_node_styles(): the ids differ from the diagram's: ",
+         paste(sort(setdiff(union(rows$mermaid_id, defined_ids), intersect(rows$mermaid_id, defined_ids))),
+               collapse = ", "), call. = FALSE)
+  }
+  palette <- case$args$palette
+  colours <- if (!is.null(palette) && inherits(palette, "putior_theme")) {
+    unclass(palette)
+  } else {
+    get("get_theme_colors", envir = putior_namespace)(argument_or(case$args$theme, "light"))
+  }
+  styled_types <- names(colours)
+  if (!argument_or(case$args$show_workflow_boundaries, TRUE)) {
     styled_types <- setdiff(styled_types, c("start", "end"))
   }
-  styled <- unique(data.frame(id = workflow$id[has_id], type = node_types[has_id]))
-  styled <- styled[styled$type %in% styled_types, , drop = FALSE]
-  style_names <- c(paste0(styled$type, "Style"), rep("artifactStyle", artifact_count))
-  if (length(style_names) == 0) return(no_styles)
-  counts <- table(style_names)
-  as.list(stats::setNames(as.integer(counts), names(counts)))
+  rows <- rows[rows$node_type %in% styled_types, , drop = FALSE]
+  if (nrow(rows) == 0) return(no_styles)
+  # An id on rows of two types is on two class lines and gets both styles
+  lapply(split(paste0(rows$node_type, "Style"), rows$mermaid_id), function(style_names) {
+    I(sort(unique(style_names)))
+  })
 }
 
 manifest <- lapply(cases, function(case) {
@@ -496,7 +535,9 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
-    entry$expected_style_counts <- expected_style_counts(case, length(entry$defined_artifact_ids))
+    entry$expected_node_styles <- expected_node_styles(
+      case, c(entry$defined_node_ids, entry$defined_artifact_ids)
+    )
   }
   entry
 })

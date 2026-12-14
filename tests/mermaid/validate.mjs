@@ -20,9 +20,10 @@
 // wide_texts must be drawn wider than Mermaid 12's 120px wrapping width.
 // The drawn title and the SVG's <title> and <desc> must show the expected
 // title, accTitle and accDescr text, every click line must give its node a link, and expected
-// tooltips must show as written. Each style (classDef) must be drawn on as
-// many nodes as the workflow gives it, so that a node a class line leaves out,
-// or a class Mermaid does not apply, is noticed.
+// tooltips must show as written. Every drawn node must carry exactly the
+// style classes (names ending in "Style") that the workflow gives it, so that
+// a node a class line leaves out or names wrongly, or a class Mermaid does
+// not apply, is noticed; the check compares class names, not colours.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -133,7 +134,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    nodeStyles: null,
+    drawnIds: null, nodeStyles: null,
   };
   try {
     await mermaid.parse(code);
@@ -174,6 +175,7 @@ async function checkInPage({ code, clickIds }) {
       // subgraph box in place of a node, so compare the ids, not the count.
       const drawnIds = [];
       // The putior styles (classDef names end in "Style") on each drawn node
+      result.drawnIds = drawnIds;
       result.nodeStyles = [];
       for (const nodeElement of svgRoot.querySelectorAll('g.node')) {
         const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
@@ -253,15 +255,23 @@ function compareEdges(entry, edgeCount) {
     : [`edges: the diagram has ${entry.expected_edge_count} edge lines, Mermaid parsed ${edgeCount} edges`];
 }
 
-// Each style must be drawn on as many nodes as the workflow gives it
-function compareStyles(entry, nodeStyles) {
-  const expected = entry.expected_style_counts ?? {};
-  const drawn = {};
-  for (const name of nodeStyles.flat()) drawn[name] = (drawn[name] ?? 0) + 1;
-  const names = [...new Set([...Object.keys(expected), ...Object.keys(drawn)])].sort();
-  return names
-    .filter((name) => (expected[name] ?? 0) !== (drawn[name] ?? 0))
-    .map((name) => `style: ${name} is drawn on ${drawn[name] ?? 0} nodes, the workflow gives it to ${expected[name] ?? 0}`);
+// Every drawn node must carry exactly the style classes the workflow gives
+// it. Only drawn nodes are compared: a node that is not drawn is a render
+// problem already.
+function compareStyles(entry, drawnIds, nodeStyles) {
+  const expected = entry.expected_node_styles ?? {};
+  const wrong = [];
+  drawnIds.forEach((id, index) => {
+    const want = [...(expected[id] ?? [])].sort();
+    const got = [...new Set(nodeStyles[index])].sort();
+    if (want.join(' ') !== got.join(' ')) {
+      wrong.push(`${id} (${got.length > 0 ? got.join(' ') : 'no style'} instead of ${want.length > 0 ? want.join(' ') : 'no style'})`);
+    }
+  });
+  if (wrong.length === 0) return [];
+  const shown = wrong.slice(0, 10).join(', ');
+  const more = wrong.length > 10 ? ` and ${wrong.length - 10} more` : '';
+  return [`style: ${wrong.length} drawn node${wrong.length === 1 ? '' : 's'} with other styles than the workflow gives: ${shown}${more}`];
 }
 
 // The look set in the frontmatter must be the look Mermaid drew
@@ -373,7 +383,7 @@ try {
           if (result.labelTexts) problems.push(...compareTexts(entry, result.labelTexts));
           if (result.labelTexts) problems.push(...compareWidths(entry, result.labelTexts, result.labelWidths));
           if (result.looks) problems.push(...compareLook(entry, result.looks));
-          if (result.nodeStyles) problems.push(...compareStyles(entry, result.nodeStyles));
+          if (result.nodeStyles) problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
