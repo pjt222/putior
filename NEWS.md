@@ -538,8 +538,8 @@ versions of 0.2.0, not putior 0.1.0.
   vision, or keep node types apart in simulated deuteranopia, where they
   looked alike before.
   - `dark`: the input node is a lighter blue (`#01579b`, outline
-    `#039be5`), the process outline lighter, the decision fill darker
-    (`#bf360c`), and the start node has black text.
+    `#039be5`), the process outline lighter, the decision node amber
+    (`#ffa000`), and the decision and start nodes have black text.
   - `auto`: all nodes but artifacts have black text (white reached only
     2.15:1 to 4.23:1), and the input fill is lighter (`#60a5fa`), so that
     it differs from the process node; the decision and start outlines are
@@ -563,7 +563,9 @@ development version.
   the dark page. The new outlines are colours of each theme's own palette;
   a few were picked to keep 3:1 also in simulated colour-blind vision.
   `magma`'s start node has a darker fill (`#f1605d`), which tells it apart
-  from the output node also in simulated deuteranopia.
+  from the output node also in simulated deuteranopia. Within a theme, the
+  outlines are now nearly one colour; the fills, unchanged but for
+  `magma`'s start node, tell the node types apart.
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
   `Error processing <file>` (which `put_generate()` gives too) and in
@@ -690,6 +692,12 @@ development version.
   in different folders now get one subgraph each instead of sharing one, and
   the subgraph label then includes as much of the folder path as it takes
   to tell them apart (`x/load.R`, `a/x/load.R`). (#45, #46)
+* With `source_info_style = "subgraph"`, the subgraphs have no fill
+  (`classDef sourceFile fill:none`), so that their nodes show on the page
+  the theme is made for. On Mermaid's subgraph fill, `#474949` with its
+  dark theme, nodes of several themes had less than 3:1 (the `dark`
+  theme's process node: 1.88:1). Mermaid still draws the subgraph's border
+  and title. With `style_nodes = FALSE`, subgraphs keep Mermaid's fill.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
 * Fixed ACP theme extraction regex missing colorblind-safe themes
