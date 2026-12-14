@@ -537,8 +537,7 @@ versions of 0.2.0, not putior 0.1.0.
   (`#0d1117`) and, for all but `dark`, against a white page. This holds
   also in simulated deuteranopia, protanopia and tritanopia. Some picks
   also keep node types apart in simulated deuteranopia, where they looked
-  alike before. A `put_theme()` palette built on one of these themes
-  inherits the new colours, the text colour included.
+  alike before.
   - `dark`: the input node is a lighter blue (`#01579b`, outline
     `#039be5`), the process outline lighter, the decision node amber
     (`#ffa000`), and the decision and start nodes have black text.
@@ -571,6 +570,9 @@ development version.
   palette, in two or three close shades: teal in `viridis`, red to pink in
   `magma` and `plasma`, grey in `cividis`. The fills, unchanged but for
   `magma`'s start node, tell the node types apart.
+* A `put_theme()` palette inherits the new colours of its base theme, the
+  text colour included, for every theme whose colours changed (see the
+  entries above and under Bug Fixes).
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
   `Error processing <file>` (which `put_generate()` gives too) and in
