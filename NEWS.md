@@ -545,9 +545,10 @@ versions of 0.2.0, not putior 0.1.0.
     it differs from the process node; the decision and start outlines are
     darker.
   - `minimal`: darker artifact and start outlines.
-  - `github`: the input node is sky blue (outline `#0284c7`), so that it
-    differs from the process node; the decision and start outlines are
-    darker, and the output and end text too.
+  - `github`: the input node is sky blue with a blue outline (`#0284c7`),
+    which tells it apart from the process node also in simulated
+    deuteranopia, where their fills look alike; the decision and start
+    outlines are darker, and the output and end text too.
 
 ## Fixes to features that are new in 0.2.0
 
@@ -698,7 +699,7 @@ development version.
   (`classDef sourceFile fill:none`), so that their nodes show on the page
   the theme is made for. On Mermaid's subgraph fill, `#474949` with its
   dark theme, nodes of several themes had less than 3:1 (the `dark`
-  theme's process node: 1.88:1). Mermaid still draws the subgraph's border
+  theme's process node: 1.44:1). Mermaid still draws the subgraph's border
   and title. With `style_nodes = FALSE`, subgraphs keep Mermaid's fill.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
