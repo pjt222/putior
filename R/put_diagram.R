@@ -635,42 +635,42 @@ get_theme_colors <- function(theme) {
       "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
     ),
     "dark" = list(
-      "input" = "fill:#1a237e,stroke:#3f51b5,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#4a148c,stroke:#9c27b0,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#01579b,stroke:#039be5,stroke-width:2px,color:#ffffff",
+      "process" = "fill:#4a148c,stroke:#ab47bc,stroke-width:2px,color:#ffffff",
       "output" = "fill:#1b5e20,stroke:#4caf50,stroke-width:2px,color:#ffffff",
-      "decision" = "fill:#e65100,stroke:#ff9800,stroke-width:2px,color:#ffffff",
+      "decision" = "fill:#bf360c,stroke:#ff9800,stroke-width:2px,color:#ffffff",
       "artifact" = "fill:#2d2d2d,stroke:#888888,stroke-width:1px,color:#ffffff",
-      "start" = "fill:#ff6f00,stroke:#ff9800,stroke-width:3px,color:#ffffff",
+      "start" = "fill:#ff6f00,stroke:#ff9800,stroke-width:3px,color:#000000",
       "end" = "fill:#2e7d32,stroke:#4caf50,stroke-width:3px,color:#ffffff"
     ),
     "auto" = list(
       # GitHub-compatible auto theme using solid colors that work in both modes
-      "input" = "fill:#3b82f6,stroke:#1d4ed8,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#8b5cf6,stroke:#6d28d9,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#10b981,stroke:#047857,stroke-width:2px,color:#ffffff",
-      "decision" = "fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#60a5fa,stroke:#1d4ed8,stroke-width:2px,color:#000000",
+      "process" = "fill:#8b5cf6,stroke:#6d28d9,stroke-width:2px,color:#000000",
+      "output" = "fill:#10b981,stroke:#047857,stroke-width:2px,color:#000000",
+      "decision" = "fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#000000",
       "artifact" = "fill:#6b7280,stroke:#374151,stroke-width:1px,color:#ffffff",
-      "start" = "fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#ffffff",
-      "end" = "fill:#10b981,stroke:#047857,stroke-width:3px,color:#ffffff"
+      "start" = "fill:#f59e0b,stroke:#b45309,stroke-width:3px,color:#000000",
+      "end" = "fill:#10b981,stroke:#047857,stroke-width:3px,color:#000000"
     ),
     "minimal" = list(
       "input" = "fill:#f8fafc,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "process" = "fill:#f1f5f9,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "output" = "fill:#f8fafc,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "decision" = "fill:#fef3c7,stroke:#92400e,stroke-width:1px,color:#1e293b",
-      "artifact" = "fill:#e2e8f0,stroke:#94a3b8,stroke-width:1px,color:#475569",
-      "start" = "fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e",
+      "artifact" = "fill:#e2e8f0,stroke:#64748b,stroke-width:1px,color:#475569",
+      "start" = "fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#92400e",
       "end" = "fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d"
     ),
     "github" = list(
       # Optimized specifically for GitHub README files with maximum compatibility
-      "input" = "fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af",
+      "input" = "fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985",
       "process" = "fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6",
-      "output" = "fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d",
-      "decision" = "fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e",
+      "output" = "fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534",
+      "decision" = "fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#92400e",
       "artifact" = "fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#374151",
-      "start" = "fill:#fef3c7,stroke:#d97706,stroke-width:3px,color:#92400e",
-      "end" = "fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#15803d"
+      "start" = "fill:#fef3c7,stroke:#b45309,stroke-width:3px,color:#92400e",
+      "end" = "fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#166534"
     ),
 
     # VIRIDIS FAMILY - Colorblind-safe, perceptually uniform palettes
@@ -679,49 +679,49 @@ get_theme_colors <- function(theme) {
     "viridis" = list(
       # Classic colorblind-safe palette (purple -> blue -> green -> yellow)
       # Most widely tested and validated for accessibility
-      "input" = "fill:#440154,stroke:#31688e,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#440154,stroke:#21918c,stroke-width:2px,color:#ffffff",
       "process" = "fill:#31688e,stroke:#21918c,stroke-width:2px,color:#ffffff",
       "output" = "fill:#35b779,stroke:#21918c,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fde725,stroke:#90d743,stroke-width:2px,color:#000000",
+      "decision" = "fill:#fde725,stroke:#1f9e89,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#b5de2b,stroke:#90d743,stroke-width:3px,color:#000000",
+      "start" = "fill:#b5de2b,stroke:#1f9e89,stroke-width:3px,color:#000000",
       "end" = "fill:#35b779,stroke:#21918c,stroke-width:3px,color:#000000"
     ),
 
     "magma" = list(
       # Warm colorblind-safe palette (black -> purple -> red -> yellow)
       # High contrast, excellent for print and presentations
-      "input" = "fill:#3b0f70,stroke:#8c2981,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#3b0f70,stroke:#cd4071,stroke-width:2px,color:#ffffff",
       "process" = "fill:#b63679,stroke:#de4968,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#fe9f6d,stroke:#fcfdbf,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fcfdbf,stroke:#feb078,stroke-width:2px,color:#000000",
+      "output" = "fill:#fe9f6d,stroke:#de4968,stroke-width:2px,color:#000000",
+      "decision" = "fill:#fcfdbf,stroke:#de4968,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#feb078,stroke:#fe9f6d,stroke-width:3px,color:#000000",
+      "start" = "fill:#f1605d,stroke:#b63679,stroke-width:3px,color:#000000",
       "end" = "fill:#fe9f6d,stroke:#de4968,stroke-width:3px,color:#000000"
     ),
 
     "plasma" = list(
       # Vibrant colorblind-safe palette (purple -> pink -> orange -> yellow)
       # Bold colors ideal for presentations and digital displays
-      "input" = "fill:#0d0887,stroke:#5302a3,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#7e03a8,stroke:#b83289,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#f89540,stroke:#fdca26,stroke-width:2px,color:#000000",
-      "decision" = "fill:#f0f921,stroke:#fdca26,stroke-width:2px,color:#000000",
+      "input" = "fill:#0d0887,stroke:#d8576b,stroke-width:2px,color:#ffffff",
+      "process" = "fill:#7e03a8,stroke:#d8576b,stroke-width:2px,color:#ffffff",
+      "output" = "fill:#f89540,stroke:#cc4778,stroke-width:2px,color:#000000",
+      "decision" = "fill:#f0f921,stroke:#cc4778,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#fdca26,stroke:#f89540,stroke-width:3px,color:#000000",
+      "start" = "fill:#fdca26,stroke:#cc4778,stroke-width:3px,color:#000000",
       "end" = "fill:#f89540,stroke:#cc4778,stroke-width:3px,color:#000000"
     ),
 
     "cividis" = list(
       # Optimized specifically for deuteranopia and protanopia (blue -> gray -> yellow)
       # Maximum colorblind safety with blue-yellow only palette
-      "input" = "fill:#00204d,stroke:#355f8d,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#00204d,stroke:#8a8779,stroke-width:2px,color:#ffffff",
       "process" = "fill:#355f8d,stroke:#7d7c78,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#cae11f,stroke:#ffe945,stroke-width:2px,color:#000000",
-      "decision" = "fill:#ffe945,stroke:#cae11f,stroke-width:2px,color:#000000",
+      "output" = "fill:#cae11f,stroke:#7d7c78,stroke-width:2px,color:#000000",
+      "decision" = "fill:#ffe945,stroke:#7d7c78,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
       "start" = "fill:#a69d75,stroke:#7d7c78,stroke-width:3px,color:#000000",
-      "end" = "fill:#cae11f,stroke:#a69d75,stroke-width:3px,color:#000000"
+      "end" = "fill:#cae11f,stroke:#7d7c78,stroke-width:3px,color:#000000"
     ),
 
     # Default to light theme
