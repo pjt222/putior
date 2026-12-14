@@ -172,7 +172,10 @@
 #' and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 #' that is already valid (\code{a_b}) keeps its form. With
 #' \code{source_info_style = "subgraph"}, each source file becomes a subgraph
-#' with the id \code{file_<name>}.
+#' with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
+#' subgraphs have no fill (class \code{sourceFile}), so that their nodes show
+#' on the page the theme is made for; Mermaid still draws the subgraph's
+#' border and title.
 #'
 #' @section Size limits:
 #' Mermaid draws at most 500 edges and 50,000 characters (not counting the
@@ -535,6 +538,15 @@ put_diagram <- function(workflow,
   if (style_nodes) {
     putior_log("DEBUG", "Applying '{theme}' theme styling")
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
+    # Subgraphs without a fill, so that their nodes sit on the page the
+    # theme's colours are made for, not on Mermaid's subgraph fill (#474949
+    # with Mermaid's dark theme, Q9). A class line, not a style line: Mermaid
+    # counts the target of a style line as a node
+    subgraph_ids <- attr(node_definitions, "subgraph_ids")
+    if (length(subgraph_ids) > 0) {
+      styling <- c(styling, "    classDef sourceFile fill:none",
+                   paste0("    class ", paste(subgraph_ids, collapse = ","), " sourceFile"))
+    }
     if (length(styling) > 0) {
       mermaid_lines <- c(mermaid_lines, "", "    %% Styling", styling)
     }
@@ -1653,11 +1665,13 @@ click_tooltip <- function(file_name, line_number = NULL) {
 #' @param workflow Data frame containing workflow nodes
 #' @param node_labels What to show in node labels ("name", "label", "both")
 #' @param show_workflow_boundaries Whether to apply special styling to start/end nodes
-#' @return Character vector of Mermaid subgraph definitions
+#' @return Character vector of Mermaid subgraph definitions, with the
+#'   subgraph ids in its attribute \code{subgraph_ids}
 #' @keywords internal
 generate_file_subgraphs <- function(workflow, node_labels = "label",
                                     show_workflow_boundaries = TRUE) {
   subgraph_lines <- character()
+  subgraph_ids <- character()
   workflow <- ensure_mermaid_ids(workflow)
 
   # Helper function to check if a row is an artifact
@@ -1753,6 +1767,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
       suffix_number <- suffix_number + 1L
     }
     taken_ids <- c(taken_ids, subgraph_id)
+    subgraph_ids <- c(subgraph_ids, subgraph_id)
 
     # Start subgraph
     safe_file_label <- sanitize_mermaid_label(file_label, line_start = subgraph_id)
@@ -1776,6 +1791,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
     subgraph_lines <- c(subgraph_lines, "")
   }
 
+  attr(subgraph_lines, "subgraph_ids") <- subgraph_ids
   return(subgraph_lines)
 }
 

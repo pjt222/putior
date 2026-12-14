@@ -12,9 +12,11 @@ diagram_ids <- function(diagram) {
     edge_line <- sub("\\|.*\\|", "", edge_line)
     trimws(strsplit(edge_line, "-->", fixed = TRUE)[[1]])
   }))
-  # A class line may list several ids: class a,b processStyle
-  referenced <- sub("^\\s+(class|click)\\s+(\\S+).*$", "\\2",
-                    grep("^\\s+(class|click)\\s", code_lines, value = TRUE))
+  # A class line may list several ids: class a,b processStyle. The class
+  # sourceFile names subgraphs, not nodes (Q9)
+  reference_lines <- grep("^\\s+(class|click)\\s", code_lines, value = TRUE)
+  reference_lines <- reference_lines[!grepl("^\\s+class\\s+\\S+\\s+sourceFile$", reference_lines)]
+  referenced <- sub("^\\s+(class|click)\\s+(\\S+).*$", "\\2", reference_lines)
   referenced <- unlist(strsplit(referenced, ",", fixed = TRUE))
   list(defined = defined, used = unique(c(edge_ends, referenced)))
 }
@@ -210,6 +212,45 @@ test_that("subgraphs fall back to file_name without a file_path column", {
                          source_info_style = "subgraph", output = "raw")
 
   expect_equal(subgraph_ids_of(diagram), c("file_load", "file_use"))
+})
+
+test_that("styled diagrams draw subgraphs without a fill, so nodes show on the page (Q9)", {
+  workflow <- subgraph_workflow(c("load", "use", "file_load"),
+                                c("/p/load.R", "/p/use.R", "/p/x/load.R"))
+
+  diagram <- put_diagram(workflow, show_source_info = TRUE,
+                         source_info_style = "subgraph", output = "raw")
+  code_lines <- trimws(strsplit(diagram, "\n", fixed = TRUE)[[1]])
+
+  expect_equal(sum(code_lines == "classDef sourceFile fill:none"), 1)
+  # One class line names every subgraph, with the ids the subgraph lines use
+  expect_equal(grep(" sourceFile$", grep("^class ", code_lines, value = TRUE), value = TRUE),
+               paste0("class ", paste(subgraph_ids_of(diagram), collapse = ","), " sourceFile"))
+  # Not a style line: Mermaid counts the target of a style line as a node
+  expect_false(any(grepl("^style ", code_lines)))
+})
+
+test_that("subgraphs keep Mermaid's fill without node styles (Q9)", {
+  workflow <- subgraph_workflow(c("load", "use"), c("/p/load.R", "/p/use.R"))
+
+  unstyled <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",
+                          style_nodes = FALSE, output = "raw")
+  inline <- put_diagram(workflow, show_source_info = TRUE, output = "raw")
+
+  expect_length(subgraph_ids_of(unstyled), 2)
+  expect_false(grepl("sourceFile", unstyled, fixed = TRUE))
+  expect_false(grepl("sourceFile", inline, fixed = TRUE))
+})
+
+test_that("a diagram with no subgraph gets no sourceFile class line (Q9)", {
+  workflow <- subgraph_workflow(c("load", "use"), c("", ""))
+  workflow$file_name <- NA_character_
+
+  diagram <- put_diagram(workflow, show_source_info = TRUE,
+                         source_info_style = "subgraph", output = "raw")
+
+  expect_length(subgraph_ids_of(diagram), 0)
+  expect_false(grepl("sourceFile", diagram, fixed = TRUE))
 })
 
 test_that("edge labels are quoted and escaped like node labels (#45)", {
