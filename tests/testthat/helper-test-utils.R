@@ -59,7 +59,7 @@ create_merge_validation_project <- function(dir_name, with_duplicate_id = TRUE) 
 # The class of each node in Mermaid code, as a character vector named by
 # node id. A class line may list several ids, separated by commas
 # (class a,b processStyle); an id on two class lines appears twice. A line
-# with a space at its end is not read, as Mermaid does not draw it.
+# with a space at its end is not read: Mermaid fails to parse it.
 class_assignments <- function(diagram_code) {
   code_lines <- strsplit(diagram_code, "\n", fixed = TRUE)[[1]]
   matches <- regmatches(code_lines, regexec("^\\s*class\\s+(\\S+)\\s+(\\S+)$", code_lines))
