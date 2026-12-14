@@ -12,8 +12,10 @@ diagram_ids <- function(diagram) {
     edge_line <- sub("\\|.*\\|", "", edge_line)
     trimws(strsplit(edge_line, "-->", fixed = TRUE)[[1]])
   }))
+  # A class line may list several ids: class a,b processStyle
   referenced <- sub("^\\s+(class|click)\\s+(\\S+).*$", "\\2",
                     grep("^\\s+(class|click)\\s", code_lines, value = TRUE))
+  referenced <- unlist(strsplit(referenced, ",", fixed = TRUE))
   list(defined = defined, used = unique(c(edge_ends, referenced)))
 }
 

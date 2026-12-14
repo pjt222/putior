@@ -20,7 +20,10 @@
 // wide_texts must be drawn wider than Mermaid 12's 120px wrapping width.
 // The drawn title and the SVG's <title> and <desc> must show the expected
 // title, accTitle and accDescr text, every click line must give its node a link, and expected
-// tooltips must show as written.
+// tooltips must show as written. Every drawn node must carry exactly the
+// style classes (names ending in "Style") that the workflow gives it, so that
+// a node a class line leaves out or names wrongly, or a class Mermaid does
+// not apply, is noticed; the check compares class names, not colours.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -30,7 +33,7 @@
 // Cases in expected-failures.json are known bugs. Each entry names its issue
 // and the kinds of problem it is known to cause ("generate", "parse",
 // "render", "nodes", "edges", "subgraphs", "text", "look", "wrap",
-// "click"). A listed case counts as a known failure only if all its
+// "limit", "click", "style"). A listed case counts as a known failure only if all its
 // problems are of those kinds; a problem of a different kind fails the run
 // (a new problem of a listed kind does not). A listed case that passes also
 // fails the run, so the list is kept up to date as the bugs are fixed.
@@ -103,7 +106,7 @@ const mermaidConfigs = {
 
 const manifest = readJson(path.join(corpusDir, 'manifest.json'));
 const expectedFailures = readJson(path.join(harnessDir, 'expected-failures.json'));
-const problemKinds = ['generate', 'parse', 'render', 'nodes', 'edges', 'subgraphs', 'text', 'look', 'wrap', 'limit', 'click'];
+const problemKinds = ['generate', 'parse', 'render', 'nodes', 'edges', 'subgraphs', 'text', 'look', 'wrap', 'limit', 'click', 'style'];
 
 for (const [caseName, expected] of Object.entries(expectedFailures)) {
   if (!manifest.some((entry) => entry.name === caseName)) {
@@ -131,6 +134,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
+    drawnIds: null, nodeStyles: null,
   };
   try {
     await mermaid.parse(code);
@@ -170,9 +174,13 @@ async function checkInPage({ code, clickIds }) {
       // and 12.x (12.x puts the SVG id in front). Mermaid 12 can draw a
       // subgraph box in place of a node, so compare the ids, not the count.
       const drawnIds = [];
+      result.drawnIds = drawnIds;
+      // The putior styles (classDef names end in "Style") on each drawn node
+      result.nodeStyles = [];
       for (const nodeElement of svgRoot.querySelectorAll('g.node')) {
         const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
         drawnIds.push(match ? match[1] : `<element id "${nodeElement.id}">`);
+        result.nodeStyles.push([...nodeElement.classList].filter((name) => name.endsWith('Style')));
       }
       const notDrawn = result.vertexIds.filter((id) => !drawnIds.includes(id));
       const notParsed = drawnIds.filter((id) => !result.vertexIds.includes(id));
@@ -224,6 +232,9 @@ function checkManifest(entry) {
     const unclicked = entry.defined_node_ids.filter((id) => !(entry.click_ids ?? []).includes(id));
     if (unclicked.length > 0) problems.push(`click: no click line for ${unclicked.join(', ')}`);
   }
+  // The generator could not work out the nodes' styles: its ids differ from
+  // the diagram's
+  if (entry.expected_styles_error) problems.push(`nodes: ${entry.expected_styles_error}`);
   const duplicateSubgraphs = duplicatesOf(entry.defined_subgraph_ids);
   if (duplicateSubgraphs.length > 0) problems.push(`subgraphs: defined more than once: ${duplicateSubgraphs.join(', ')}`);
   return problems;
@@ -245,6 +256,29 @@ function compareEdges(entry, edgeCount) {
   return edgeCount === entry.expected_edge_count
     ? []
     : [`edges: the diagram has ${entry.expected_edge_count} edge lines, Mermaid parsed ${edgeCount} edges`];
+}
+
+// Every drawn node must carry exactly the style classes the workflow gives
+// it. Only drawn nodes are compared: a node that is not drawn is a render
+// problem already.
+function compareStyles(entry, drawnIds, nodeStyles) {
+  if (!Object.hasOwn(entry, 'expected_node_styles')) {
+    return ['style: the manifest gives no expected_node_styles; write the corpus with this generate-corpus.R'];
+  }
+  const expected = entry.expected_node_styles;
+  const wrong = [];
+  drawnIds.forEach((id, index) => {
+    // hasOwn: an id such as constructor must not find Object.prototype's
+    const want = [...(Object.hasOwn(expected, id) ? expected[id] : [])].sort();
+    const got = [...new Set(nodeStyles[index])].sort();
+    if (want.join(' ') !== got.join(' ')) {
+      wrong.push(`${id} (${got.length > 0 ? got.join(' ') : 'no style'} instead of ${want.length > 0 ? want.join(' ') : 'no style'})`);
+    }
+  });
+  if (wrong.length === 0) return [];
+  const shown = wrong.slice(0, 10).join(', ');
+  const more = wrong.length > 10 ? ` and ${wrong.length - 10} more` : '';
+  return [`style: ${wrong.length} drawn node${wrong.length === 1 ? '' : 's'} with other styles than the workflow gives: ${shown}${more}`];
 }
 
 // The look set in the frontmatter must be the look Mermaid drew
@@ -356,6 +390,9 @@ try {
           if (result.labelTexts) problems.push(...compareTexts(entry, result.labelTexts));
           if (result.labelTexts) problems.push(...compareWidths(entry, result.labelTexts, result.labelWidths));
           if (result.looks) problems.push(...compareLook(entry, result.looks));
+          if (result.nodeStyles && !entry.expected_styles_error) {
+            problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
+          }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
