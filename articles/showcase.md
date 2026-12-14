@@ -184,14 +184,7 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class collect inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class clean processStyle
-    class feature processStyle
-    class split processStyle
-    class train processStyle
-    class evaluate processStyle
-    class hyper processStyle
-    class retrain processStyle
-    class validate processStyle
+    class clean,feature,split,train,evaluate,hyper,retrain,validate processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class deploy outputStyle
 ```
@@ -265,15 +258,9 @@ flowchart TD
 
     %% Styling
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
-    class sales_api inputStyle
-    class inv_db inputStyle
-    class cust_crm inputStyle
+    class sales_api,inv_db,cust_crm inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class clean_sales processStyle
-    class clean_inv processStyle
-    class clean_cust processStyle
-    class merge processStyle
-    class metrics processStyle
+    class clean_sales,clean_inv,clean_cust,merge,metrics processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class dashboard outputStyle
 ```
@@ -489,9 +476,7 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class sql inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class python_transform processStyle
-    class r_stats processStyle
-    class r_viz processStyle
+    class python_transform,r_stats,r_viz processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class python_report outputStyle
 ```
@@ -563,11 +548,7 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class fetch inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class qc processStyle
-    class blast processStyle
-    class parse processStyle
-    class de processStyle
-    class pathway processStyle
+    class qc,blast,parse,de,pathway processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class report outputStyle
 ```
@@ -635,13 +616,9 @@ flowchart TD
 
     %% Styling
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
-    class market inputStyle
-    class holdings inputStyle
+    class market,holdings inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class returns processStyle
-    class risk processStyle
-    class attrib processStyle
-    class optimize processStyle
+    class returns,risk,attrib,optimize processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class dashboard outputStyle
 ```
@@ -707,11 +684,7 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class urls inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class scrape processStyle
-    class parse processStyle
-    class ner processStyle
-    class clean processStyle
-    class dedup processStyle
+    class scrape,parse,ner,clean,dedup processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class db outputStyle
 ```
@@ -798,16 +771,9 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class eda processStyle
-    class features processStyle
-    class split processStyle
-    class train processStyle
-    class hyper processStyle
-    class final processStyle
-    class evaluate processStyle
+    class eda,features,split,train,hyper,final,evaluate processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
-    class report outputStyle
-    class deploy_export outputStyle
+    class report,deploy_export outputStyle
 ```
 
 This example demonstrates: - **R for data handling**: Loading, EDA,
@@ -873,9 +839,7 @@ flowchart TD
 
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class step1 processStyle
-    class node_2 processStyle
-    class final_step_1 processStyle
+    class step1,node_2,final_step_1 processStyle
 ```
 
 ### Step-by-Step Improvement
@@ -965,8 +929,7 @@ flowchart TD
     classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
     class extract_sales inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class clean_data processStyle
-    class aggregate_regions processStyle
+    class clean_data,aggregate_regions processStyle
     classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
     class export_results outputStyle
 ```

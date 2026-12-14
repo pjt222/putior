@@ -461,6 +461,12 @@ versions of 0.2.0, not putior 0.1.0.
   minutes, because every input looked through every step’s outputs, and
   now takes about two seconds.
   ([\#56](https://github.com/pjt222/putior/issues/56))
+- [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
+  writes one `class` line for all nodes of a style, such as
+  `class load,clean,report processStyle`, instead of one line per node.
+  A diagram in which several nodes share a style is shorter (by 23
+  characters for each further process node), so it reaches Mermaid’s
+  50,000-character limit later.
 - Standardized `output` parameter across
   [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md),
   [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),

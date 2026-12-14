@@ -100,9 +100,7 @@ flowchart TD
 
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class load_data_R_1 processStyle
-    class process_R_1 processStyle
-    class report_R_1 processStyle
+    class load_data_R_1,process_R_1,report_R_1 processStyle
 ```
 
 *Note: Auto-detected labels default to file names. Use
