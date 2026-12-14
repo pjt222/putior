@@ -232,6 +232,9 @@ function checkManifest(entry) {
     const unclicked = entry.defined_node_ids.filter((id) => !(entry.click_ids ?? []).includes(id));
     if (unclicked.length > 0) problems.push(`click: no click line for ${unclicked.join(', ')}`);
   }
+  // The generator could not work out the nodes' styles: its ids differ from
+  // the diagram's
+  if (entry.expected_styles_error) problems.push(`nodes: ${entry.expected_styles_error}`);
   const duplicateSubgraphs = duplicatesOf(entry.defined_subgraph_ids);
   if (duplicateSubgraphs.length > 0) problems.push(`subgraphs: defined more than once: ${duplicateSubgraphs.join(', ')}`);
   return problems;
@@ -384,7 +387,9 @@ try {
           if (result.labelTexts) problems.push(...compareTexts(entry, result.labelTexts));
           if (result.labelTexts) problems.push(...compareWidths(entry, result.labelTexts, result.labelWidths));
           if (result.looks) problems.push(...compareLook(entry, result.looks));
-          if (result.nodeStyles) problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
+          if (result.nodeStyles && !entry.expected_styles_error) {
+            problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
+          }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);

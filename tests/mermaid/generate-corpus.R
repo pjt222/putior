@@ -408,6 +408,11 @@ describe_diagram <- function(code_lines) {
   )
 }
 
+# A case's argument, or put_diagram()'s default when the case leaves it out
+argument_or <- function(value, default) if (is.null(value)) default else value
+# A logical argument read the way put_diagram()'s if () reads it (1 is TRUE)
+as_flag <- function(value, default) isTRUE(as.logical(argument_or(value, default)))
+
 # The style classes each node should be drawn with, worked out from the
 # workflow as put_diagram() styles it, not read from the class lines, so that
 # a node a class line leaves out or names wrongly is noticed: each node gets
@@ -417,13 +422,11 @@ describe_diagram <- function(code_lines) {
 # off. A JSON object from Mermaid id to style names, such as
 # {"load": ["processStyle"]}; a node without a style is left out. The ids
 # come from putior's own assign_mermaid_ids() on the rows put_diagram()
-# draws, and must be the ids the diagram defines.
-# A case's argument, or put_diagram()'s default when the case leaves it out
-argument_or <- function(value, default) if (is.null(value)) default else value
-
+# draws, and must be the ids the diagram defines; if they are not, it stops,
+# and the case fails with a nodes problem.
 expected_node_styles <- function(case, defined_ids) {
   no_styles <- structure(list(), names = character())
-  if (!argument_or(case$args$style_nodes, TRUE)) return(no_styles)
+  if (!as_flag(case$args$style_nodes, TRUE)) return(no_styles)
   putior_namespace <- asNamespace("putior")
   workflow <- case$workflow
   workflow <- workflow[!is.na(workflow$id) & workflow$id != "", , drop = FALSE]
@@ -435,7 +438,7 @@ expected_node_styles <- function(case, defined_ids) {
   node_types[is.na(node_types) | node_types == ""] <- "process"
   rows <- data.frame(id = as.character(workflow$id), node_type = node_types,
                      is_artifact = FALSE, stringsAsFactors = FALSE)
-  if (isTRUE(case$args$show_artifacts)) {
+  if (as_flag(case$args$show_artifacts, FALSE)) {
     artifact_nodes <- get("create_artifact_nodes", envir = putior_namespace)(workflow)
     if (nrow(artifact_nodes) > 0) {
       rows <- rbind(rows, data.frame(id = as.character(artifact_nodes$id), node_type = "artifact",
@@ -456,7 +459,7 @@ expected_node_styles <- function(case, defined_ids) {
     get("get_theme_colors", envir = putior_namespace)(argument_or(case$args$theme, "light"))
   }
   styled_types <- names(colours)
-  if (!argument_or(case$args$show_workflow_boundaries, TRUE)) {
+  if (!as_flag(case$args$show_workflow_boundaries, TRUE)) {
     styled_types <- setdiff(styled_types, c("start", "end"))
   }
   rows <- rows[rows$node_type %in% styled_types, , drop = FALSE]
@@ -535,8 +538,13 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
-    entry$expected_node_styles <- expected_node_styles(
-      case, c(entry$defined_node_ids, entry$defined_artifact_ids)
+    # A wrong expectation fails this case (as a nodes problem), not the run
+    entry$expected_node_styles <- tryCatch(
+      expected_node_styles(case, c(entry$defined_node_ids, entry$defined_artifact_ids)),
+      error = function(error_condition) {
+        entry$expected_styles_error <<- conditionMessage(error_condition)
+        NULL
+      }
     )
   }
   entry
