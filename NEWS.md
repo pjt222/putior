@@ -197,9 +197,9 @@ versions of 0.2.0, not putior 0.1.0.
   - `magma`: Purple-red-yellow (high contrast, print-friendly)
   - `plasma`: Purple-pink-orange-yellow (presentations)
   - `cividis`: Blue-gray-yellow (deuteranopia/protanopia optimized)
-* The four themes use perceptually uniform palettes (viridisLite); like all
-  themes, they are checked for contrast also in simulated deuteranopia,
-  protanopia and tritanopia.
+* The four themes use colours of the perceptually uniform viridis palettes;
+  like all themes, they are checked for contrast also in simulated
+  deuteranopia, protanopia and tritanopia.
 
 ### Custom Theme API
 * Added `put_theme()` for creating custom color palettes (#39)
