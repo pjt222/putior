@@ -228,8 +228,8 @@ with a digit or is a Mermaid keyword (such as \code{end} or \code{class})
 gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
 and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 that is already valid (\code{a_b}) keeps its form. With
-\code{source_info_style = "subgraph"}, each source file becomes a subgraph
-with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
+\code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
 subgraphs have no fill and a grey border (class \code{sourceFile}), so
 that their nodes show on the page the theme is made for, and the border
 has a contrast of at least 3:1 against a white page and GitHub's dark page.
