@@ -23,10 +23,11 @@
 // tooltips must show as written. Every drawn node must carry exactly the
 // style classes (names ending in "Style") that the workflow gives it, so that
 // a node a class line leaves out or names wrongly, or a class Mermaid does
-// not apply, is noticed; the check compares class names, not colours. With
-// node styles, every subgraph must be drawn without a fill, so that its nodes
-// show on the page their theme is made for, and with a border of at least
-// 3:1 against a white page and GitHub's dark page (#0d1117); the class
+// not apply, is noticed; the check compares class names, not colours. Every
+// subgraph the diagram defines must be drawn as a box. With node styles, every
+// subgraph must be drawn without a fill, so that its nodes show on the page
+// their theme is made for, and with a border of at least 3:1 against a white
+// page and GitHub's dark page (#0d1117), its opacity included; the class
 // sourceFile that does this may name only subgraphs. Without node styles,
 // subgraphs keep a fill.
 //
@@ -209,14 +210,24 @@ async function checkInPage({ code, clickIds }) {
       const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
       result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
       result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
-      // The fill and border each subgraph box is drawn with (a rect, or a
-      // path in the neo look); computed styles need the SVG in the page
+      // The fill and border each subgraph box is drawn with: one rect in the
+      // classic and neo looks; in the hand-drawn look, one path for the fill
+      // and another for the border. A border counts only with a width, and
+      // with its opacity. Computed styles need the SVG in the page
       document.body.appendChild(container);
       result.subgraphShapes = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
-        const shape = cluster.querySelector('rect, path');
-        if (!shape) return { fill: 'no shape', stroke: 'no shape' };
-        const style = getComputedStyle(shape);
-        return { fill: style.fill, stroke: style.stroke };
+        const styles = [...cluster.querySelectorAll('rect, path')]
+          .filter((shape) => !shape.closest('.cluster-label'))
+          .map((shape) => getComputedStyle(shape));
+        const filled = styles.find((style) => style.fill !== 'none' && Number(style.fillOpacity) > 0);
+        const bordered = styles.find((style) => style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0
+          && Number(style.strokeOpacity) > 0);
+        return {
+          shapes: styles.length,
+          fill: filled ? filled.fill : 'none',
+          stroke: bordered ? bordered.stroke : 'none',
+          strokeOpacity: bordered ? Number(bordered.strokeOpacity) : 1,
+        };
       });
       container.remove();
     }
@@ -259,11 +270,11 @@ function checkManifest(entry) {
 
 // WCAG 2.1 contrast of a computed colour ("rgb(r, g, b)" or "rgba(r, g, b,
 // a)", laid over the page when it is transparent) against a page "#rrggbb"
-function contrastOnPage(computedColour, pageHex) {
+function contrastOnPage(computedColour, pageHex, opacity = 1) {
   const parts = computedColour.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/);
   if (!parts) return null;
   const page = [1, 3, 5].map((start) => parseInt(pageHex.slice(start, start + 2), 16));
-  const alpha = parts[4] === undefined ? 1 : Number(parts[4]);
+  const alpha = (parts[4] === undefined ? 1 : Number(parts[4])) * opacity;
   const colour = [1, 2, 3].map((index) => alpha * Number(parts[index]) + (1 - alpha) * page[index - 1]);
   const luminance = (rgb) => {
     const [red, green, blue] = rgb.map((channel) => {
@@ -276,24 +287,33 @@ function contrastOnPage(computedColour, pageHex) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// With node styles, every subgraph is drawn without a fill and with a border
-// of 3:1 against both pages (Q9); without them, it keeps Mermaid's fill
+// Every subgraph is drawn as a box. With node styles, each is drawn without a
+// fill and with a border of 3:1 against both pages; without them, each keeps
+// Mermaid's fill
 function compareSubgraphs(entry, subgraphShapes) {
-  if ((entry.defined_subgraph_ids ?? []).length === 0) return [];
+  const defined = (entry.defined_subgraph_ids ?? []).length;
+  if (defined === 0) return [];
   if (subgraphShapes.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
-  const fills = subgraphShapes.map((shape) => shape.fill);
+  const problems = [];
+  if (subgraphShapes.length !== defined) problems.push(`subgraphs: ${subgraphShapes.length} drawn, ${defined} defined`);
+  const boxes = subgraphShapes.filter((shape) => shape.shapes > 0);
+  if (boxes.length < subgraphShapes.length) {
+    problems.push(`subgraphs: ${subgraphShapes.length - boxes.length} of ${subgraphShapes.length} drawn without a box`);
+  }
+  const fills = boxes.map((shape) => shape.fill);
   if (!entry.expects_clear_subgraphs) {
     const unfilled = fills.filter((fill) => fill === 'none');
-    return unfilled.length === 0 ? [] : [`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, though no node is styled`];
+    if (unfilled.length > 0) problems.push(`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, though no node is styled`);
+    return problems;
   }
-  const problems = [];
   const filled = fills.filter((fill) => fill !== 'none');
   if (filled.length > 0) {
     problems.push(`subgraphs: ${filled.length} of ${fills.length} drawn with a fill (${[...new Set(filled)].join(', ')}), not without one`);
   }
+  const borderOf = (shape) => (shape.strokeOpacity < 1 ? `${shape.stroke} at opacity ${shape.strokeOpacity}` : shape.stroke);
   for (const page of ['#ffffff', '#0d1117']) {
-    const faint = [...new Set(subgraphShapes.map((shape) => shape.stroke))]
-      .filter((stroke) => !(contrastOnPage(stroke, page) >= 3));
+    const faint = [...new Set(boxes.filter((shape) => !(contrastOnPage(shape.stroke, page, shape.strokeOpacity) >= 3))
+      .map(borderOf))];
     if (faint.length > 0) problems.push(`subgraphs: border ${faint.join(', ')} has less than 3:1 against ${page}`);
   }
   return problems;
