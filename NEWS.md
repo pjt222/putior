@@ -537,7 +537,8 @@ versions of 0.2.0, not putior 0.1.0.
   (`#0d1117`) and, for all but `dark`, against a white page. This holds
   also in simulated deuteranopia, protanopia and tritanopia. Some picks
   also keep node types apart in simulated deuteranopia, where they looked
-  alike before.
+  alike before. A `put_theme()` palette built on one of these themes
+  inherits the new colours, the text colour included.
   - `dark`: the input node is a lighter blue (`#01579b`, outline
     `#039be5`), the process outline lighter, the decision node amber
     (`#ffa000`), and the decision and start nodes have black text.
