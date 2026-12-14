@@ -436,8 +436,15 @@ expected_node_styles <- function(case, defined_ids) {
     rep(NA_character_, nrow(workflow))
   }
   node_types[is.na(node_types) | node_types == ""] <- "process"
+  # A workflow may bring its own is_artifact column, which assign_mermaid_ids()
+  # reads in put_diagram() too
+  workflow_artifact_flags <- if ("is_artifact" %in% names(workflow)) {
+    !is.na(workflow$is_artifact) & as.logical(workflow$is_artifact)
+  } else {
+    FALSE
+  }
   rows <- data.frame(id = as.character(workflow$id), node_type = node_types,
-                     is_artifact = FALSE, stringsAsFactors = FALSE)
+                     is_artifact = workflow_artifact_flags, stringsAsFactors = FALSE)
   if (as_flag(case$args$show_artifacts, FALSE)) {
     artifact_nodes <- get("create_artifact_nodes", envir = putior_namespace)(workflow)
     if (nrow(artifact_nodes) > 0) {
