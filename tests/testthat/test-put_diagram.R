@@ -866,6 +866,23 @@ test_that("every theme's node text and outlines are legible on its page (Q9)", {
   }
 })
 
+test_that("simulate_colour_vision() gives colorspace's deutan(), protan() and tritan() colours", {
+  # colorspace 2.1.4's output, written out here: colorspace is not a
+  # dependency. Without this, a helper that changed nothing would let the
+  # simulated contrast test below pass as a copy of the one above
+  colours <- c("#ffa000", "#01579b", "#de4968", "#0d1117", "#e0f2fe")
+  expected <- list(
+    deutan = c("#d6be0b", "#15509a", "#948a64", "#0e1017", "#e9eefe"),
+    protan = c("#bfa800", "#335c9e", "#6d6c68", "#0f1117", "#edf1ff"),
+    tritan = c("#ff8988", "#006871", "#f22c55", "#0a1213", "#d9f5f6")
+  )
+  for (deficiency in names(expected)) {
+    expect_equal(vapply(colours, simulate_colour_vision, character(1), deficiency = deficiency,
+                        USE.NAMES = FALSE),
+                 expected[[deficiency]], label = deficiency)
+  }
+})
+
 test_that("every theme's node text and outlines stay legible in simulated colour-blind vision (Q9)", {
   # The same rules as above, with every colour (fill, outline, text, page) as
   # seen with full deuteranopia, protanopia or tritanopia
