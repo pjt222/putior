@@ -528,16 +528,18 @@ versions of 0.2.0, not putior 0.1.0.
   (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
   against the node's fill, below the 4.5:1 that WCAG asks for text, and
   the outline 2.70:1 against a white page, below 3:1.
-* The `dark`, `auto`, `minimal` and `github` themes have new colours where
-  node text or outlines were hard to see. Node text now has a contrast of
-  at least 4.5:1 against its fill, and each node's outline or fill at
-  least 3:1 against the page the theme is made for: white for `minimal`,
-  GitHub's dark page (`#0d1117`) for `dark`, and both for `auto` and
-  `github`. Some picks also keep node types apart in simulated
-  deuteranopia, where they looked alike before.
-  - `dark`: the input node is blue (`#01579b`, outline `#039be5`), the
-    process outline lighter, the decision fill darker (`#bf360c`), and the
-    start node has black text.
+* The `dark`, `auto`, `minimal` and `github` themes have new colours. In
+  `dark`, `auto` and `minimal`, node text or outlines were hard to see.
+  Node text now has a contrast of at least 4.5:1 against its fill, and
+  each node's outline or fill at least 3:1 against the page the theme is
+  made for: white for `minimal`, GitHub's dark page (`#0d1117`) for
+  `dark`, and both for `auto` and `github`. Other picks, all of
+  `github`'s among them, keep that contrast also in simulated colour-blind
+  vision, or keep node types apart in simulated deuteranopia, where they
+  looked alike before.
+  - `dark`: the input node is a lighter blue (`#01579b`, outline
+    `#039be5`), the process outline lighter, the decision fill darker
+    (`#bf360c`), and the start node has black text.
   - `auto`: all nodes but artifacts have black text (white reached only
     2.15:1 to 4.23:1), and the input fill is lighter (`#60a5fa`), so that
     it differs from the process node; the decision and start outlines are
