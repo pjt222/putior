@@ -184,6 +184,9 @@
 #' has a contrast of at least 3:1 against a white page and GitHub's dark page.
 #' A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
 #' of \code{mermaid_config} takes the place of the fill or the border.
+#' Subgraph titles, like edges, have the colour of the page's Mermaid theme,
+#' which should therefore suit the page: Mermaid's default theme on a dark
+#' page draws dark titles on it.
 #'
 #' @section Size limits:
 #' Mermaid draws at most 500 edges and 50,000 characters (not counting the
