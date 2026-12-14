@@ -699,14 +699,16 @@ development version.
   in different folders now get one subgraph each instead of sharing one, and
   the subgraph label then includes as much of the folder path as it takes
   to tell them apart (`x/load.R`, `a/x/load.R`). (#45, #46)
-* With `source_info_style = "subgraph"`, the subgraphs have no fill and a
-  grey border (`classDef sourceFile fill:none,stroke:#808080`), so that
-  their nodes show on the page. On Mermaid's subgraph fill, `#474949` with
-  its dark theme, nodes of several themes had less than 3:1 (the `dark`
-  theme's process node: 1.44:1). The border has 3.95:1 against white and
-  4.79:1 against GitHub's dark page (`#0d1117`); Mermaid's own borders had
-  2.21:1 to 2.47:1. With `style_nodes = FALSE`, subgraphs keep Mermaid's
-  fill and border.
+* With `show_source_info = TRUE` and `source_info_style = "subgraph"`, the
+  subgraphs have no fill and a grey border (`classDef sourceFile
+  fill:none,stroke:#808080`), so that their nodes show on the page. On
+  Mermaid's subgraph fill, `#474949` with its dark theme, nodes of several
+  themes had less than 3:1 (the `dark` theme's process node: 1.44:1). The
+  border has 3.95:1 against white and 4.79:1 against GitHub's dark page
+  (`#0d1117`). In the classic look that putior sets by default, Mermaid's
+  own border had 2.47:1 against white with Mermaid's default theme, and
+  2.21:1 against `#0d1117` with its dark theme. With `style_nodes = FALSE`,
+  subgraphs keep Mermaid's fill and border.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
 * Fixed ACP theme extraction regex missing colorblind-safe themes
