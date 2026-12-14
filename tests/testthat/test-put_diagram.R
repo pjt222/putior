@@ -836,14 +836,15 @@ test_that("the light theme's node text and outlines are legible (E7)", {
 })
 
 test_that("every theme's node text and outlines are legible on its page (Q9)", {
-  # The page each theme is made for, as its description says: white, GitHub's
-  # dark page, or both for the themes meant for light and dark mode
+  # The page each theme is made for: white, GitHub's dark page, or both for
+  # the themes meant for light and dark mode and the colour-blind-safe ones
   white_page <- "#ffffff"
   dark_page <- "#0d1117"
+  both_pages <- c(white_page, dark_page)
   theme_pages <- list(
-    light = white_page, dark = dark_page, auto = c(white_page, dark_page),
-    minimal = white_page, github = c(white_page, dark_page), viridis = white_page,
-    magma = white_page, plasma = white_page, cividis = white_page
+    light = white_page, dark = dark_page, auto = both_pages, minimal = white_page,
+    github = both_pages, viridis = both_pages, magma = both_pages,
+    plasma = both_pages, cividis = both_pages
   )
   expect_setequal(names(theme_pages), names(get_diagram_themes()))
 
