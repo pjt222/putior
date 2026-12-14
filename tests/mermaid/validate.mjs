@@ -23,7 +23,10 @@
 // tooltips must show as written. Every drawn node must carry exactly the
 // style classes (names ending in "Style") that the workflow gives it, so that
 // a node a class line leaves out or names wrongly, or a class Mermaid does
-// not apply, is noticed; the check compares class names, not colours.
+// not apply, is noticed; the check compares class names, not colours. With
+// node styles, every subgraph must be drawn without a fill, so that its nodes
+// show on the page their theme is made for, and the class sourceFile that
+// does this may name only subgraphs.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -134,7 +137,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    drawnIds: null, nodeStyles: null,
+    drawnIds: null, nodeStyles: null, subgraphFills: null,
   };
   try {
     await mermaid.parse(code);
@@ -204,6 +207,14 @@ async function checkInPage({ code, clickIds }) {
       const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
       result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
       result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
+      // The fill each subgraph box is drawn with (a rect, or a path in the
+      // neo look); computed styles need the SVG in the page
+      document.body.appendChild(container);
+      result.subgraphFills = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
+        const shape = cluster.querySelector('rect, path');
+        return shape ? getComputedStyle(shape).fill : 'no shape';
+      });
+      container.remove();
     }
   } catch (error) {
     result.problems.push(`render: ${summarize(error)}`);
@@ -237,7 +248,18 @@ function checkManifest(entry) {
   if (entry.expected_styles_error) problems.push(`nodes: ${entry.expected_styles_error}`);
   const duplicateSubgraphs = duplicatesOf(entry.defined_subgraph_ids);
   if (duplicateSubgraphs.length > 0) problems.push(`subgraphs: defined more than once: ${duplicateSubgraphs.join(', ')}`);
+  const notSubgraphs = [...new Set((entry.subgraph_class_ids ?? []).filter((id) => !entry.defined_subgraph_ids.includes(id)))];
+  if (notSubgraphs.length > 0) problems.push(`subgraphs: the class sourceFile names ids that are not subgraphs: ${notSubgraphs.join(', ')}`);
   return problems;
+}
+
+// With node styles, every subgraph is drawn without a fill (Q9)
+function compareSubgraphFills(entry, subgraphFills) {
+  if (!entry.expects_clear_subgraphs) return [];
+  if (subgraphFills.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
+  const filled = subgraphFills.filter((fill) => fill !== 'none');
+  if (filled.length === 0) return [];
+  return [`subgraphs: ${filled.length} of ${subgraphFills.length} drawn with a fill (${[...new Set(filled)].join(', ')}), not without one`];
 }
 
 // Compare the nodes Mermaid parsed with the ids putior defined
@@ -394,6 +416,7 @@ try {
             problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
+          if (result.subgraphFills) problems.push(...compareSubgraphFills(entry, result.subgraphFills));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too

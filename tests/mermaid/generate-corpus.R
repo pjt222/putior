@@ -126,6 +126,12 @@ add_case("no_workflow_boundaries", pipeline, show_workflow_boundaries = FALSE)
 add_case("no_node_styles", pipeline, style_nodes = FALSE)
 add_case("source_info_inline", pipeline, show_source_info = TRUE)
 add_case("source_info_subgraph", pipeline, show_source_info = TRUE, source_info_style = "subgraph")
+# Subgraphs without a fill (Q9): also in Mermaid 12's own look, and with a
+# fill again when no node is styled
+add_case("source_info_subgraph_mermaid_defaults", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph", mermaid_config = "none", theme = "dark")
+add_case("source_info_subgraph_no_node_styles", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph", style_nodes = FALSE)
 for (protocol in c("vscode", "file")) {
   add_case(paste0("clicks_", protocol), pipeline, enable_clicks = TRUE, click_protocol = protocol)
 }
@@ -388,21 +394,26 @@ match_lines <- function(code_lines, pattern) {
 # Node definitions are lines such as `    id["label"]`, `    id(["label"])`
 # or `    id{"label"}`; edges, class, click and subgraph lines never put a
 # shape bracket right after the id. Artifacts, and only artifacts, use the
-# cylinder `id[("file")]`.
+# cylinder `id[("file")]`. Class lines name nodes, except the one for the
+# class sourceFile, which names the subgraphs that putior draws without a
+# fill when it styles nodes (Q9).
 describe_diagram <- function(code_lines) {
   definitions <- match_lines(code_lines, "^\\s+([A-Za-z0-9_]+)(\\[\\(|[\\[\\(\\{>])")
   definition_ids <- vapply(definitions, function(match) match[2], character(1))
   is_artifact <- vapply(definitions, function(match) match[3] == "[(", logical(1))
-  references <- match_lines(code_lines, "^\\s+(?:class|click)\\s+(\\S+)")
+  class_lines <- match_lines(code_lines, "^\\s+class\\s+(\\S+)\\s+(\\S+)")
+  names_subgraphs <- vapply(class_lines, function(match) match[3] == "sourceFile", logical(1))
   clicks <- match_lines(code_lines, "^\\s+click\\s+(\\S+)")
   subgraphs <- match_lines(code_lines, "^\\s*subgraph\\s+([^\\s\\[]+)")
+  # A class line may list several ids: class a,b processStyle
+  listed_ids <- function(matches) {
+    as.character(unlist(lapply(matches, function(match) strsplit(match[2], ",", fixed = TRUE)[[1]])))
+  }
   list(
     defined_node_ids = I(definition_ids[!is_artifact]),
     defined_artifact_ids = I(definition_ids[is_artifact]),
-    # A class line may list several ids: class a,b processStyle
-    referenced_ids = I(as.character(unlist(lapply(references, function(match) {
-      strsplit(match[2], ",", fixed = TRUE)[[1]]
-    })))),
+    referenced_ids = I(c(listed_ids(class_lines[!names_subgraphs]), listed_ids(clicks))),
+    subgraph_class_ids = I(listed_ids(class_lines[names_subgraphs])),
     click_ids = I(vapply(clicks, function(match) match[2], character(1))),
     defined_subgraph_ids = I(vapply(subgraphs, function(match) match[2], character(1)))
   )
@@ -545,6 +556,9 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
+    # With node styles, every subgraph is drawn without a fill (Q9)
+    entry$expects_clear_subgraphs <- as_flag(case$args$style_nodes, TRUE) &&
+      length(entry$defined_subgraph_ids) > 0
     # A wrong expectation fails this case (as a nodes problem), not the run
     entry$expected_node_styles <- tryCatch(
       expected_node_styles(case, c(entry$defined_node_ids, entry$defined_artifact_ids)),
