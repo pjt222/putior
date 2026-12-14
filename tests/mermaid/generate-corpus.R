@@ -126,7 +126,7 @@ add_case("no_workflow_boundaries", pipeline, show_workflow_boundaries = FALSE)
 add_case("no_node_styles", pipeline, style_nodes = FALSE)
 add_case("source_info_inline", pipeline, show_source_info = TRUE)
 add_case("source_info_subgraph", pipeline, show_source_info = TRUE, source_info_style = "subgraph")
-# Subgraphs without a fill and with a grey border (Q9): also with Mermaid 12's
+# Subgraphs without a fill and with a grey border: also with Mermaid 12's
 # own defaults, and with Mermaid's fill when no node is styled
 add_case("source_info_subgraph_mermaid_defaults", pipeline, show_source_info = TRUE,
          source_info_style = "subgraph", mermaid_config = "none")
@@ -396,7 +396,7 @@ match_lines <- function(code_lines, pattern) {
 # shape bracket right after the id. Artifacts, and only artifacts, use the
 # cylinder `id[("file")]`. Class lines name nodes, except the one for the
 # class sourceFile, which names the subgraphs that putior draws without a
-# fill when it styles nodes (Q9).
+# fill when it styles nodes.
 describe_diagram <- function(code_lines) {
   definitions <- match_lines(code_lines, "^\\s+([A-Za-z0-9_]+)(\\[\\(|[\\[\\(\\{>])")
   definition_ids <- vapply(definitions, function(match) match[2], character(1))
@@ -556,7 +556,7 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
-    # With node styles, every subgraph is drawn without a fill (Q9)
+    # With node styles, every subgraph is drawn without a fill
     entry$expects_clear_subgraphs <- as_flag(case$args$style_nodes, TRUE) &&
       length(entry$defined_subgraph_ids) > 0
     # A wrong expectation fails this case (as a nodes problem), not the run

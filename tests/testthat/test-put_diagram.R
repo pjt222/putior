@@ -835,7 +835,7 @@ test_that("the light theme's node text and outlines are legible (E7)", {
   expect_identical(get_theme_colors("no_such_theme"), light)
 })
 
-test_that("every theme's node text and outlines are legible on its page (Q9)", {
+test_that("every theme's node text and outlines are legible on its page", {
   theme_pages <- wcag_theme_pages()
   expect_setequal(names(theme_pages), names(get_diagram_themes()))
 
@@ -883,7 +883,7 @@ test_that("simulate_colour_vision() gives colorspace's deutan(), protan() and tr
   }
 })
 
-test_that("every theme's node text and outlines stay legible in simulated colour-blind vision (Q9)", {
+test_that("every theme's node text and outlines stay legible in simulated colour-blind vision", {
   # The same rules as above, with every colour (fill, outline, text, page) as
   # seen with full deuteranopia, protanopia or tritanopia
   theme_pages <- wcag_theme_pages()
