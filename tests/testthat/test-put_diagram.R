@@ -822,20 +822,6 @@ test_that("one class line lists all nodes of a style, in workflow order", {
 })
 
 test_that("the light theme's node text and outlines are legible (E7)", {
-  # WCAG 2.1 contrast ratio of two #rrggbb colours
-  relative_luminance <- function(hex_colour) {
-    channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
-    channels <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
-    sum(c(0.2126, 0.7152, 0.0722) * channels)
-  }
-  contrast_ratio <- function(first, second) {
-    luminances <- sort(c(relative_luminance(first), relative_luminance(second)), decreasing = TRUE)
-    (luminances[1] + 0.05) / (luminances[2] + 0.05)
-  }
-  style_colour <- function(style, property) {
-    sub(paste0(".*(^|,)", property, ":(#[0-9a-fA-F]{6}).*"), "\\2", style)
-  }
-
   light <- get_theme_colors("light")
   for (node_type in names(light)) {
     style <- light[[node_type]]
@@ -847,6 +833,39 @@ test_that("the light theme's node text and outlines are legible (E7)", {
 
   # A theme name get_theme_colors() does not know gets the light theme itself
   expect_identical(get_theme_colors("no_such_theme"), light)
+})
+
+test_that("every theme's node text and outlines are legible on its page (Q9)", {
+  # The page each theme is made for, as its description says: white, GitHub's
+  # dark page, or both for the themes meant for light and dark mode
+  white_page <- "#ffffff"
+  dark_page <- "#0d1117"
+  theme_pages <- list(
+    light = white_page, dark = dark_page, auto = c(white_page, dark_page),
+    minimal = white_page, github = c(white_page, dark_page), viridis = white_page,
+    magma = white_page, plasma = white_page, cividis = white_page
+  )
+  expect_setequal(names(theme_pages), names(get_diagram_themes()))
+
+  # Every node type, so that a theme without a colour for one fails too
+  node_types <- c("input", "process", "output", "decision", "artifact", "start", "end")
+  for (theme in names(theme_pages)) {
+    colours <- get_theme_colors(theme)
+    expect_setequal(names(colours), node_types)
+    for (node_type in node_types) {
+      style <- colours[[node_type]]
+      fill <- style_colour(style, "fill")
+      # 4.5:1 for the text on its fill (WCAG 1.4.3)
+      expect_gte(contrast_ratio(style_colour(style, "color"), fill), 4.5,
+                 label = paste(theme, node_type, "text on fill"))
+      # 3:1 against the page for the outline or the fill, whichever shows the
+      # node's edge (WCAG 1.4.11)
+      for (page in theme_pages[[theme]]) {
+        expect_gte(max(contrast_ratio(style_colour(style, "stroke"), page), contrast_ratio(fill, page)), 3,
+                   label = paste(theme, node_type, "outline or fill on", page))
+      }
+    }
+  }
 })
 
 test_that("get_node_shape handles workflow boundaries correctly", {

@@ -69,3 +69,18 @@ class_assignments <- function(diagram_code) {
     stats::setNames(rep(match[3], length(node_ids)), node_ids)
   }))
 }
+
+# WCAG 2.1 relative luminance and contrast ratio of #rrggbb colours, and one
+# colour of a classDef style string ("fill:#e1f5fe,stroke:#01579b,...")
+relative_luminance <- function(hex_colour) {
+  channels <- strtoi(substring(hex_colour, c(2, 4, 6), c(3, 5, 7)), 16L) / 255
+  channels <- ifelse(channels <= 0.03928, channels / 12.92, ((channels + 0.055) / 1.055)^2.4)
+  sum(c(0.2126, 0.7152, 0.0722) * channels)
+}
+contrast_ratio <- function(first, second) {
+  luminances <- sort(c(relative_luminance(first), relative_luminance(second)), decreasing = TRUE)
+  (luminances[1] + 0.05) / (luminances[2] + 0.05)
+}
+style_colour <- function(style, property) {
+  sub(paste0(".*(^|,)", property, ":(#[0-9a-fA-F]{6}).*"), "\\2", style)
+}
