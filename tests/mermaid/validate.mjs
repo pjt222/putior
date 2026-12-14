@@ -262,7 +262,8 @@ function compareStyles(entry, drawnIds, nodeStyles) {
   const expected = entry.expected_node_styles ?? {};
   const wrong = [];
   drawnIds.forEach((id, index) => {
-    const want = [...(expected[id] ?? [])].sort();
+    // hasOwn: an id such as constructor must not find Object.prototype's
+    const want = [...(Object.hasOwn(expected, id) ? expected[id] : [])].sort();
     const got = [...new Set(nodeStyles[index])].sort();
     if (want.join(' ') !== got.join(' ')) {
       wrong.push(`${id} (${got.length > 0 ? got.join(' ') : 'no style'} instead of ${want.length > 0 ? want.join(' ') : 'no style'})`);
