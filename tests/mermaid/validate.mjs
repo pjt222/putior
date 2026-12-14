@@ -25,8 +25,10 @@
 // a node a class line leaves out or names wrongly, or a class Mermaid does
 // not apply, is noticed; the check compares class names, not colours. With
 // node styles, every subgraph must be drawn without a fill, so that its nodes
-// show on the page their theme is made for, and the class sourceFile that
-// does this may name only subgraphs.
+// show on the page their theme is made for, and with a border of at least
+// 3:1 against a white page and GitHub's dark page (#0d1117); the class
+// sourceFile that does this may name only subgraphs. Without node styles,
+// subgraphs keep a fill.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -137,7 +139,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    drawnIds: null, nodeStyles: null, subgraphFills: null,
+    drawnIds: null, nodeStyles: null, subgraphShapes: null,
   };
   try {
     await mermaid.parse(code);
@@ -207,12 +209,14 @@ async function checkInPage({ code, clickIds }) {
       const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
       result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
       result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
-      // The fill each subgraph box is drawn with (a rect, or a path in the
-      // neo look); computed styles need the SVG in the page
+      // The fill and border each subgraph box is drawn with (a rect, or a
+      // path in the neo look); computed styles need the SVG in the page
       document.body.appendChild(container);
-      result.subgraphFills = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
+      result.subgraphShapes = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
         const shape = cluster.querySelector('rect, path');
-        return shape ? getComputedStyle(shape).fill : 'no shape';
+        if (!shape) return { fill: 'no shape', stroke: 'no shape' };
+        const style = getComputedStyle(shape);
+        return { fill: style.fill, stroke: style.stroke };
       });
       container.remove();
     }
@@ -253,13 +257,46 @@ function checkManifest(entry) {
   return problems;
 }
 
-// With node styles, every subgraph is drawn without a fill (Q9)
-function compareSubgraphFills(entry, subgraphFills) {
-  if (!entry.expects_clear_subgraphs) return [];
-  if (subgraphFills.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
-  const filled = subgraphFills.filter((fill) => fill !== 'none');
-  if (filled.length === 0) return [];
-  return [`subgraphs: ${filled.length} of ${subgraphFills.length} drawn with a fill (${[...new Set(filled)].join(', ')}), not without one`];
+// WCAG 2.1 contrast of a computed colour ("rgb(r, g, b)" or "rgba(r, g, b,
+// a)", laid over the page when it is transparent) against a page "#rrggbb"
+function contrastOnPage(computedColour, pageHex) {
+  const parts = computedColour.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/);
+  if (!parts) return null;
+  const page = [1, 3, 5].map((start) => parseInt(pageHex.slice(start, start + 2), 16));
+  const alpha = parts[4] === undefined ? 1 : Number(parts[4]);
+  const colour = [1, 2, 3].map((index) => alpha * Number(parts[index]) + (1 - alpha) * page[index - 1]);
+  const luminance = (rgb) => {
+    const [red, green, blue] = rgb.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [lighter, darker] = [luminance(colour), luminance(page)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// With node styles, every subgraph is drawn without a fill and with a border
+// of 3:1 against both pages (Q9); without them, it keeps Mermaid's fill
+function compareSubgraphs(entry, subgraphShapes) {
+  if ((entry.defined_subgraph_ids ?? []).length === 0) return [];
+  if (subgraphShapes.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
+  const fills = subgraphShapes.map((shape) => shape.fill);
+  if (!entry.expects_clear_subgraphs) {
+    const unfilled = fills.filter((fill) => fill === 'none');
+    return unfilled.length === 0 ? [] : [`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, though no node is styled`];
+  }
+  const problems = [];
+  const filled = fills.filter((fill) => fill !== 'none');
+  if (filled.length > 0) {
+    problems.push(`subgraphs: ${filled.length} of ${fills.length} drawn with a fill (${[...new Set(filled)].join(', ')}), not without one`);
+  }
+  for (const page of ['#ffffff', '#0d1117']) {
+    const faint = [...new Set(subgraphShapes.map((shape) => shape.stroke))]
+      .filter((stroke) => !(contrastOnPage(stroke, page) >= 3));
+    if (faint.length > 0) problems.push(`subgraphs: border ${faint.join(', ')} has less than 3:1 against ${page}`);
+  }
+  return problems;
 }
 
 // Compare the nodes Mermaid parsed with the ids putior defined
@@ -416,7 +453,7 @@ try {
             problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
-          if (result.subgraphFills) problems.push(...compareSubgraphFills(entry, result.subgraphFills));
+          if (result.subgraphShapes) problems.push(...compareSubgraphs(entry, result.subgraphShapes));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too

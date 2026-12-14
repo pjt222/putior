@@ -126,10 +126,10 @@ add_case("no_workflow_boundaries", pipeline, show_workflow_boundaries = FALSE)
 add_case("no_node_styles", pipeline, style_nodes = FALSE)
 add_case("source_info_inline", pipeline, show_source_info = TRUE)
 add_case("source_info_subgraph", pipeline, show_source_info = TRUE, source_info_style = "subgraph")
-# Subgraphs without a fill (Q9): also in Mermaid 12's own look, and with a
-# fill again when no node is styled
+# Subgraphs without a fill and with a grey border (Q9): also with Mermaid 12's
+# own defaults, and with Mermaid's fill when no node is styled
 add_case("source_info_subgraph_mermaid_defaults", pipeline, show_source_info = TRUE,
-         source_info_style = "subgraph", mermaid_config = "none", theme = "dark")
+         source_info_style = "subgraph", mermaid_config = "none")
 add_case("source_info_subgraph_no_node_styles", pipeline, show_source_info = TRUE,
          source_info_style = "subgraph", style_nodes = FALSE)
 for (protocol in c("vscode", "file")) {
