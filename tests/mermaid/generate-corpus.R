@@ -158,6 +158,10 @@ add_case("source_info_subgraph_own_none", pipeline, show_source_info = TRUE,
          source_info_style = "subgraph",
          mermaid_config = list(look = "classic",
                                themeVariables = list(clusterBkg = "none", clusterBorder = "none")))
+add_case("source_info_subgraph_own_none_upper_case", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "NONE", clusterBorder = "None")))
 for (protocol in c("vscode", "file")) {
   add_case(paste0("clicks_", protocol), pipeline, enable_clicks = TRUE, click_protocol = protocol)
 }
