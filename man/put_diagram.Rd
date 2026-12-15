@@ -166,9 +166,9 @@ keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 out with a warning, because a theme in the diagram overrides the
 host's light or dark theme; use \code{theme} or \code{palette} for
 node colors. Subgraph colors given as \code{themeVariables}
-(\code{clusterBkg}, \code{clusterBorder}) are hex colors such as
-\code{"#ffe4e1"}; putior draws the file subgraphs with them (see the
-section on labels and ids).
+(\code{clusterBkg}, \code{clusterBorder}) take the place of
+putior's subgraph fill and border; give them as hex colors such as
+\code{"#ffe4e1"} (see the section on labels and ids).
 }}
 
 \item{accessibility}{Logical. When TRUE (default), the diagram carries
@@ -237,8 +237,11 @@ A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
 of \code{mermaid_config} takes the place of the fill or the border. putior
 writes it into the class, because Mermaid ignores \code{clusterBorder} in
 its neo look (11.17.2 and later) and, from version 12, both where the page
-sets no Mermaid theme. With \code{style_nodes = FALSE}, only Mermaid
-applies them, where it does.
+sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
+does (\code{#RGB}, \code{#RRGGBB} or \code{#RRGGBBAA}); for any other
+value it warns and keeps its own fill or border. With \code{style_nodes = FALSE}, putior
+writes no class and checks no value: only Mermaid applies them, where it
+does.
 Subgraph titles, like edges, have the color of the page's Mermaid theme,
 which should therefore suit the page: Mermaid's default theme on a dark
 page draws dark titles on it.
