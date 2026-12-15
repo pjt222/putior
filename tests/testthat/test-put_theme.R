@@ -125,6 +125,24 @@ test_that("put_theme() errors on invalid hex color", {
   )
 })
 
+test_that("put_theme() takes colour for color, as ggplot2 does", {
+  american <- put_theme(input = c(fill = "#1a5276", stroke = "#2e86c1", color = "#ffffff"))
+  british <- put_theme(input = c(fill = "#1a5276", stroke = "#2e86c1", colour = "#ffffff"))
+  expect_identical(british, american)
+  expect_match(british$input, "color:#ffffff", fixed = TRUE)
+  expect_no_match(british$input, "colour", fixed = TRUE)
+  # A wrong value is named by the key as written
+  expect_error(put_theme(input = c(colour = "white")),
+               "Invalid hex color for input$colour", fixed = TRUE)
+  # Both at once is refused, whichever comes first
+  expect_error(put_theme(input = c(color = "#ffffff", colour = "#000000")),
+               "'input' gives both color and colour", fixed = TRUE)
+  expect_error(put_theme(input = c(colour = "#000000", color = "#ffffff")),
+               "'input' gives both color and colour", fixed = TRUE)
+  expect_error(put_theme(input = c(text = "#000000")),
+               "Valid keys: fill, stroke, color (or colour)", fixed = TRUE)
+})
+
 test_that("put_theme() errors on unnamed vector override", {
   expect_error(
     put_theme(input = c("#111111", "#222222", "#333333")),

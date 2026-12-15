@@ -5,8 +5,9 @@
 #' from the \code{base} theme.
 #'
 #' Each node type accepts a named character vector with keys \code{fill},
-#' \code{stroke}, and \code{color} (text color). All values must be valid
-#' hex colors (e.g., \code{"#1a5276"}). Keys you leave out keep the
+#' \code{stroke}, and \code{color} (text color; \code{colour} works too, as
+#' in ggplot2). All values must be valid hex colors (e.g.,
+#' \code{"#1a5276"}). Keys you leave out keep the
 #' \code{base} theme's value for that node type, and so does the border
 #' width (3px for start and end nodes, 1px for artifacts in most themes).
 #' If you change how light \code{fill} is, set \code{color} as well, so
@@ -89,7 +90,7 @@ put_theme <- function(base = "light",
 #' is kept (#61).
 #'
 #' @param override Named character vector with keys from \code{fill},
-#'   \code{stroke}, \code{color}.
+#'   \code{stroke}, \code{color} (or \code{colour}).
 #' @param node_type Character string naming the node type (for error messages).
 #' @param base_style The base theme's style string for this node type, such as
 #'   \code{"fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#000000"}.
@@ -99,19 +100,26 @@ apply_color_override <- function(override, node_type, base_style) {
   if (!is.character(override) || is.null(names(override))) {
     stop(
       "'", node_type, "' must be a named character vector ",
-      "with keys from: fill, stroke, color.\n",
+      "with keys from: fill, stroke, color (or colour).\n",
       "Example: c(fill = \"#1a5276\", stroke = \"#2e86c1\", color = \"#ffffff\")",
       call. = FALSE
     )
   }
 
   valid_keys <- c("fill", "stroke", "color")
-  bad_keys <- setdiff(names(override), valid_keys)
+  bad_keys <- setdiff(names(override), c(valid_keys, "colour"))
   if (length(bad_keys) > 0) {
     stop(
       "Unknown key(s) in '", node_type, "' override: ",
       paste(bad_keys, collapse = ", "), ".\n",
-      "Valid keys: fill, stroke, color",
+      "Valid keys: fill, stroke, color (or colour)",
+      call. = FALSE
+    )
+  }
+  if (all(c("color", "colour") %in% names(override))) {
+    stop(
+      "'", node_type, "' gives both color and colour, which are the same key; ",
+      "give one of them.",
       call. = FALSE
     )
   }
@@ -126,6 +134,9 @@ apply_color_override <- function(override, node_type, base_style) {
       )
     }
   }
+
+  # colour is color, as in ggplot2
+  names(override)[names(override) == "colour"] <- "color"
 
   # Start from the base style's properties, in their order
   style <- parse_style_string(base_style)

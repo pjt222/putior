@@ -202,7 +202,8 @@ versions of 0.2.0, not putior 0.1.0.
   deuteranopia, protanopia and tritanopia.
 
 ### Custom Theme API
-* Added `put_theme()` for creating custom color palettes (#39)
+* Added `put_theme()` for creating custom color palettes (#39). The text
+  color's key is `color`, or `colour` as in ggplot2.
 * New `palette` parameter on `put_diagram()` accepts `putior_theme` objects
 * Override individual node types (input, process, output, decision, artifact, start, end)
 * Base theme inheritance — customize only what you need. An override keeps
