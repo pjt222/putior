@@ -303,6 +303,16 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
                  fixed = TRUE)
   expect_equal(bad_fill$class_def, "classDef sourceFile fill:none,stroke:#808080")
   expect_warning(subgraph_lines(list(clusterBkg = "pink")), "keep putior's fill (none).", fixed = TRUE)
+  # An invisible character shows, and a long value is cut short
+  expect_warning(subgraph_lines(list(clusterBkg = "#ffe4e1\u200b")),
+                 'clusterBkg = "#ffe4e1<U+200B>" is not a hex color', fixed = TRUE)
+  long_message <- tryCatch(subgraph_lines(list(clusterBkg = strrep("a", 1400))), warning = conditionMessage)
+  expect_true(grepl(paste0('clusterBkg = "', strrep("a", 50), '..." is not a hex color'), long_message, fixed = TRUE))
+  expect_warning(subgraph_lines(list(clusterBkg = stats::setNames(as.list(1:40), paste0("k", 1:40)))),
+                 "clusterBkg = list(k1 = 1L, k2 = 2L, k3 = 3L, k4 = 4L, k5 = 5L, k6 = 6L... is not",
+                 fixed = TRUE)
+  expect_true(endsWith(long_message, "keep putior's fill (none)."))
+  expect_lt(nchar(long_message), 400)
   expect_warning(
     subgraph_lines(list(clusterBorder = "red")),
     paste0('mermaid_config: themeVariables clusterBorder = "red" is not a hex color or "none"; ',

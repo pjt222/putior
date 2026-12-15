@@ -984,8 +984,17 @@ source_file_subgraph_style <- function(mermaid_config) {
     if (identical(value, "none") || is_valid_hex_color(value)) {
       return(value)
     }
+    # The value as written, with characters beyond ASCII as <U+...> (an
+    # invisible one would look like the hex color asked for) and cut short,
+    # so that the advice after it stays within R's warning length
+    if (is.character(value)) {
+      value <- iconv(enc2utf8(value), "UTF-8", "ASCII", sub = "Unicode")
+      if (nchar(value) > 50) value <- paste0(substr(value, 1, 50), "...")
+    }
+    shown <- deparse1(value)
+    if (nchar(shown) > 60) shown <- paste0(substr(shown, 1, 57), "...")
     warning(
-      "mermaid_config: themeVariables ", key, " = ", deparse1(value), " is not a hex color or \"none\"; ",
+      "mermaid_config: themeVariables ", key, " = ", shown, " is not a hex color or \"none\"; ",
       "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\", and a color name ",
       "in its hex form (\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
       call. = FALSE
