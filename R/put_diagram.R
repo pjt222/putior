@@ -986,8 +986,8 @@ source_file_subgraph_style <- function(mermaid_config) {
     }
     warning(
       "mermaid_config: themeVariables ", key, " = ", deparse1(value), " is not a hex color or \"none\"; ",
-      "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\" (a color name such as ",
-      "\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
+      "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\", and a color name ",
+      "in its hex form (\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
       call. = FALSE
     )
     putior_color
