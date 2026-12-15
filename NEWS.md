@@ -714,7 +714,8 @@ development version.
   neo look, whether or not the page sets a Mermaid theme. For any other
   value it warns and keeps its own fill or border. With `style_nodes = FALSE`,
   putior writes no class and checks no value, and subgraphs keep Mermaid's
-  fill and border, or those that `mermaid_config` sets.
+  fill and border, or, where Mermaid applies them, those that
+  `mermaid_config` sets.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
 * Fixed ACP theme extraction regex missing colorblind-safe themes
