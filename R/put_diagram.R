@@ -124,10 +124,10 @@
 #'       keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 #'       out with a warning, because a theme in the diagram overrides the
 #'       host's light or dark theme; use \code{theme} or \code{palette} for
-#'       node colors. Subgraph colours given as \code{themeVariables}
-#'       (\code{clusterBkg}, \code{clusterBorder}) are kept: putior then
-#'       leaves out its own subgraph fill or border. Mermaid 12 applies them
-#'       only where the page sets a Mermaid theme, as GitHub does.
+#'       node colors. Subgraph colors given as \code{themeVariables}
+#'       (\code{clusterBkg}, \code{clusterBorder}) are hex colors such as
+#'       \code{"#ffe4e1"}; putior draws the file subgraphs with them (see the
+#'       section on labels and ids).
 #'   }
 #' @param accessibility Logical. When TRUE (default), the diagram carries
 #'   accessibility metadata that screen readers announce: \code{accTitle}
@@ -183,7 +183,11 @@
 #' that their nodes show on the page the theme is made for, and the border
 #' has a contrast of at least 3:1 against a white page and GitHub's dark page.
 #' A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
-#' of \code{mermaid_config} takes the place of the fill or the border.
+#' of \code{mermaid_config} takes the place of the fill or the border. putior
+#' writes it into the class, because Mermaid ignores \code{clusterBorder} in
+#' its neo look (11.17.2 and later) and, from version 12, both where the page
+#' sets no Mermaid theme. With \code{style_nodes = FALSE}, only Mermaid
+#' applies them, where it does.
 #' Subgraph titles, like edges, have the colour of the page's Mermaid theme,
 #' which should therefore suit the page: Mermaid's default theme on a dark
 #' page draws dark titles on it.
@@ -553,12 +557,11 @@ put_diagram <- function(workflow,
     # theme's colours are made for, not on Mermaid's subgraph fill (#474949
     # with Mermaid's dark theme), and with a grey border, 3.95:1 against
     # white and 4.79:1 against GitHub's dark page (#0d1117), unless
-    # mermaid_config sets them. A class line, not a style line: Mermaid
-    # counts the target of a style line as a node
+    # mermaid_config sets other subgraph colours. A class line, not a style
+    # line: Mermaid counts the target of a style line as a node
     subgraph_ids <- attr(node_definitions, "subgraph_ids")
-    subgraph_style <- source_file_subgraph_style(mermaid_config)
-    if (length(subgraph_ids) > 0 && !is.null(subgraph_style)) {
-      styling <- c(styling, paste0("    classDef sourceFile ", subgraph_style),
+    if (length(subgraph_ids) > 0) {
+      styling <- c(styling, paste0("    classDef sourceFile ", source_file_subgraph_style(mermaid_config)),
                    paste0("    class ", paste(subgraph_ids, collapse = ","), " sourceFile"))
     }
     if (length(styling) > 0) {
@@ -957,19 +960,32 @@ mermaid_config_lines <- function(mermaid_config) {
   c("config:", yaml_mapping_lines(mermaid_config, "  ", config_error))
 }
 
-#' The style of the source-file subgraphs: no fill and a grey border, minus
-#' what mermaid_config sets itself for subgraphs (themeVariables clusterBkg
-#' and clusterBorder)
+#' The style of the source-file subgraphs: no fill and a grey border, or the
+#' subgraph colours that mermaid_config sets (themeVariables clusterBkg and
+#' clusterBorder). They go into the class, not only the frontmatter: Mermaid
+#' ignores clusterBorder in its neo look (11.17.2 and later), and Mermaid 12
+#' ignores both where the page sets no theme
 #' @param mermaid_config "classic", "none", NULL or a named list, as
 #'   mermaid_config_lines() accepts it
-#' @return A classDef style string, or NULL when mermaid_config sets both
+#' @return A classDef style string
 #' @noRd
 source_file_subgraph_style <- function(mermaid_config) {
   theme_variables <- if (is.list(mermaid_config)) mermaid_config[["themeVariables"]]
-  own_keys <- if (is.list(theme_variables)) names(theme_variables) else character()
-  properties <- c(if (!"clusterBkg" %in% own_keys) "fill:none",
-                  if (!"clusterBorder" %in% own_keys) "stroke:#808080")
-  if (length(properties) == 0) NULL else paste(properties, collapse = ",")
+  own_color <- function(key, putior_color) {
+    if (!is.list(theme_variables) || !key %in% names(theme_variables)) {
+      return(putior_color)
+    }
+    value <- theme_variables[[key]]
+    if (is_valid_hex_color(value)) {
+      return(value)
+    }
+    warning(
+      "mermaid_config: themeVariables ", key, " is not a hex color such as \"#ffe4e1\", ",
+      "so the subgraphs keep putior's ", putior_color, call. = FALSE
+    )
+    putior_color
+  }
+  paste0("fill:", own_color("clusterBkg", "none"), ",stroke:", own_color("clusterBorder", "#808080"))
 }
 
 #' YAML lines for a named list of scalars and nested named lists

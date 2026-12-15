@@ -291,11 +291,8 @@ function contrastOnPage(computedColour, pageHex, opacity = 1) {
 // Every subgraph is drawn as a box, with the fill and border the manifest
 // gives: a colour that mermaid_config sets; "none" and "contrast" (a border
 // of 3:1 against both pages) with node styles; else "mermaid", Mermaid's own,
-// of which only the fill is checked (it must have one). Mermaid 12 applies
-// the theme variables of a diagram only where the page sets a theme
-// (measured on 12.1.0 and 12.3.0); elsewhere it draws its own subgraph
-// colours, so a colour mermaid_config sets is checked only where it applies
-function compareSubgraphs(entry, subgraphShapes, appliesThemeVariables) {
+// of which only the fill is checked (it must have one)
+function compareSubgraphs(entry, subgraphShapes) {
   const defined = (entry.defined_subgraph_ids ?? []).length;
   if (defined === 0) return [];
   if (subgraphShapes.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
@@ -307,9 +304,7 @@ function compareSubgraphs(entry, subgraphShapes, appliesThemeVariables) {
   }
   const rgbOf = (hex) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
   const fills = boxes.map((shape) => shape.fill);
-  const ownOrMermaid = (wanted) => (['none', 'contrast', 'mermaid'].includes(wanted) || appliesThemeVariables
-    ? wanted : 'mermaid');
-  const fillWanted = ownOrMermaid(entry.subgraph_fill ?? 'mermaid');
+  const fillWanted = entry.subgraph_fill ?? 'mermaid';
   if (fillWanted === 'mermaid') {
     const unfilled = fills.filter((fill) => fill === 'none');
     if (unfilled.length > 0) problems.push(`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, not with Mermaid's own`);
@@ -320,7 +315,7 @@ function compareSubgraphs(entry, subgraphShapes, appliesThemeVariables) {
       problems.push(`subgraphs: ${other.length} of ${fills.length} drawn with the fill ${[...new Set(other)].join(', ')}, not ${wanted}`);
     }
   }
-  const borderWanted = ownOrMermaid(entry.subgraph_border ?? 'mermaid');
+  const borderWanted = entry.subgraph_border ?? 'mermaid';
   const borderOf = (shape) => (shape.strokeOpacity < 1 ? `${shape.stroke} at opacity ${shape.strokeOpacity}` : shape.stroke);
   if (borderWanted === 'contrast') {
     for (const page of ['#ffffff', '#0d1117']) {
@@ -490,10 +485,7 @@ try {
             problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
-          if (result.subgraphShapes) {
-            const appliesThemeVariables = config.theme !== undefined || Number(mermaidVersion.version.split('.')[0]) < 12;
-            problems.push(...compareSubgraphs(entry, result.subgraphShapes, appliesThemeVariables));
-          }
+          if (result.subgraphShapes) problems.push(...compareSubgraphs(entry, result.subgraphShapes));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too
