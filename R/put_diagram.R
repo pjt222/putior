@@ -559,10 +559,10 @@ put_diagram <- function(workflow,
     putior_log("DEBUG", "Applying '{theme}' theme styling")
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
     # Subgraphs without a fill, so that their nodes sit on the page the
-    # theme's colours are made for, not on Mermaid's subgraph fill (#474949
-    # with Mermaid's dark theme), and with a grey border, 3.95:1 against
+    # theme's colors are made for, not on Mermaid's subgraph fill (#474949
+    # with Mermaid's dark theme), and with a gray border, 3.95:1 against
     # white and 4.79:1 against GitHub's dark page (#0d1117), unless
-    # mermaid_config sets other subgraph colours. A class line, not a style
+    # mermaid_config sets other subgraph colors. A class line, not a style
     # line: Mermaid counts the target of a style line as a node
     subgraph_ids <- attr(node_definitions, "subgraph_ids")
     if (length(subgraph_ids) > 0) {
@@ -965,11 +965,11 @@ mermaid_config_lines <- function(mermaid_config) {
   c("config:", yaml_mapping_lines(mermaid_config, "  ", config_error))
 }
 
-#' The style of the source-file subgraphs: no fill and a grey border, or the
-#' subgraph colours that mermaid_config sets (themeVariables clusterBkg and
-#' clusterBorder, as hex colours or "none"). They go into the class, not only the frontmatter: Mermaid
-#' ignores clusterBorder in its neo look (11.17.2 and later), and Mermaid 12
-#' ignores both where the page sets no theme
+#' The style of the source-file subgraphs: no fill and a gray border, or the
+#' subgraph colors that mermaid_config sets (themeVariables clusterBkg and
+#' clusterBorder, as hex colors or "none"). They go into the class, not only
+#' the frontmatter: Mermaid ignores clusterBorder in its neo look (11.17.2
+#' and later), and Mermaid 12 ignores both where the page sets no theme
 #' @param mermaid_config "classic", "none", NULL or a named list, as
 #'   mermaid_config_lines() accepts it
 #' @return A classDef style string
