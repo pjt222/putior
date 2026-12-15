@@ -281,8 +281,9 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   others <- subgraph_lines(list(primaryColor = "#ffffff"))
   expect_equal(others$class_def, "classDef sourceFile fill:none,stroke:#808080")
 
-  # Anything but a hex color would draw no border, or a box in the title's
-  # color: putior warns and keeps its own
+  # Anything but a hex color is refused, as put_theme() refuses it: putior
+  # warns and keeps its own fill and border. (In the frontmatter, a mistyped
+  # color drew no border, or a solid box.)
   for (bad_color in list("c71585", "#c7158", "red", 5, TRUE, list())) {
     expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
                    paste0("themeVariables clusterBorder = ", deparse1(bad_color), " is not a hex color"),
