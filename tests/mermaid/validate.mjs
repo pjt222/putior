@@ -212,9 +212,10 @@ async function checkInPage({ code, clickIds }) {
       result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
       result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
       // The fill and border each subgraph box is drawn with: one rect in the
-      // classic and neo looks; in the hand-drawn look, one path for the fill
-      // and another for the border. A border counts only with a width, and
-      // with its opacity. Computed styles need the SVG in the page
+      // classic and neo looks. (The hand-drawn look draws paths and its fill
+      // as hatched strokes, which this does not read; no case uses that
+      // look.) A border counts only with a width, and with its opacity.
+      // Computed styles need the SVG in the page
       document.body.appendChild(container);
       result.subgraphShapes = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
         const styles = [...cluster.querySelectorAll('rect, path')]
