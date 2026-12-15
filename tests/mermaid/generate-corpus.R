@@ -595,7 +595,10 @@ manifest <- lapply(cases, function(case) {
       if (!styles_subgraphs) return("mermaid")
       hex <- "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
       own_hex <- is.character(own) && length(own) == 1 && grepl(hex, own)
-      if (identical(unname(own), "none") || own_hex) {
+      own_none <- is.character(own) && length(own) == 1 && grepl("^none$", own, ignore.case = TRUE)
+      if (own_none) {
+        "none"
+      } else if (own_hex) {
         own
       } else {
         putior_colour

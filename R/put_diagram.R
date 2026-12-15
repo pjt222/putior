@@ -189,10 +189,10 @@
 #' its neo look (11.17.2 and later) and, from version 12, both where the page
 #' sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
 #' does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}), and
-#' \code{"none"} for no fill or no border; for any other value it warns and
-#' keeps its own fill or border. With \code{style_nodes = FALSE}, putior
-#' writes no class and checks no value: only Mermaid applies them, where it
-#' does.
+#' \code{"none"}, in upper or lower case, for no fill or no border; for any
+#' other value it warns and keeps its own fill or border. With
+#' \code{style_nodes = FALSE}, putior writes no class and checks no value:
+#' only Mermaid applies them, where it does.
 #' Subgraph titles, like edges, have the color of the page's Mermaid theme,
 #' which should therefore suit the page: Mermaid's default theme on a dark
 #' page draws dark titles on it.
@@ -1010,9 +1010,14 @@ source_file_subgraph_style <- function(mermaid_config) {
       return(putior_color)
     }
     value <- theme_variables[[key]]
-    # unname(): a value taken from a named vector, as cols["bkg"], keeps its
-    # name, which a hex color passes with too
-    if (identical(unname(value), "none") || is_valid_hex_color(value)) {
+    # "none" in any case, as CSS takes it, also with a name (a value taken
+    # from a named vector, as cols["bkg"], keeps it, and a hex color passes
+    # with one too)
+    if (is.character(value) && length(value) == 1L && !is.na(value) &&
+        grepl("^none$", value, ignore.case = TRUE)) {
+      return("none")
+    }
+    if (is_valid_hex_color(value)) {
       return(value)
     }
     shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) {

@@ -278,6 +278,10 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   expect_equal(own_four$class_def, "classDef sourceFile fill:#fee8,stroke:#C718")
   expect_no_warning(own_none <- subgraph_lines(list(clusterBkg = "none", clusterBorder = "none")))
   expect_equal(own_none$class_def, "classDef sourceFile fill:none,stroke:none")
+  # "none" in any case, as CSS takes it
+  expect_no_warning(own_none_upper <- subgraph_lines(list(clusterBkg = "NONE",
+                                                         clusterBorder = "None")))
+  expect_equal(own_none_upper$class_def, "classDef sourceFile fill:none,stroke:none")
   # A named value, as cols["bkg"] gives it
   expect_no_warning(own_named <- subgraph_lines(list(clusterBkg = c(bkg = "none"),
                                                     clusterBorder = c(border = "#c71585"))))
@@ -294,7 +298,7 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   # warns and keeps its own fill and border. (In the frontmatter, a mistyped
   # color drew no border, or a solid box.)
   # "#fff\n" would end the classDef line and start another
-  for (bad_color in list("c71585", "#c7158", "red", "None", "#fff\n", 5, TRUE, list())) {
+  for (bad_color in list("c71585", "#c7158", "red", "nones", "none\n", "#fff\n", 5, TRUE, list())) {
     expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
                    paste0("themeVariables clusterBorder = ", deparse1(bad_color), ' is not a hex color or "none"'),
                    fixed = TRUE)

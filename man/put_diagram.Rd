@@ -240,10 +240,10 @@ writes it into the class, because Mermaid ignores \code{clusterBorder} in
 its neo look (11.17.2 and later) and, from version 12, both where the page
 sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
 does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}), and
-\code{"none"} for no fill or no border; for any other value it warns and
-keeps its own fill or border. With \code{style_nodes = FALSE}, putior
-writes no class and checks no value: only Mermaid applies them, where it
-does.
+\code{"none"}, in upper or lower case, for no fill or no border; for any
+other value it warns and keeps its own fill or border. With
+\code{style_nodes = FALSE}, putior writes no class and checks no value:
+only Mermaid applies them, where it does.
 Subgraph titles, like edges, have the color of the page's Mermaid theme,
 which should therefore suit the page: Mermaid's default theme on a dark
 page draws dark titles on it.

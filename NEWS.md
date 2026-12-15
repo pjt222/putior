@@ -709,13 +709,13 @@ development version.
   own border had 2.47:1 against white with Mermaid's default theme, and
   2.21:1 against `#0d1117` with its dark theme. A subgraph color set in
   `mermaid_config` (`themeVariables`: `clusterBkg`, `clusterBorder`, as a
-  hex color or `"none"`) takes the place of putior's fill or border; putior
-  writes it into the class, so that Mermaid draws it in the classic and the
-  neo look, whether or not the page sets a Mermaid theme. For any other
-  value it warns and keeps its own fill or border. With `style_nodes = FALSE`,
-  putior writes no class and checks no value, and subgraphs keep Mermaid's
-  fill and border, or, where Mermaid applies them, those that
-  `mermaid_config` sets.
+  hex color, or as `"none"` in upper or lower case) takes the place of
+  putior's fill or border; putior writes it into the class, so that Mermaid
+  draws it in the classic and the neo look, whether or not the page sets a
+  Mermaid theme. For any other value it warns and keeps its own fill or
+  border. With `style_nodes = FALSE`, putior writes no class and checks no
+  value, and subgraphs keep Mermaid's fill and border, or, where Mermaid
+  applies them, those that `mermaid_config` sets.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
 * Fixed ACP theme extraction regex missing colorblind-safe themes
