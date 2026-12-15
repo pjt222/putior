@@ -289,6 +289,19 @@ function contrastOnPage(computedColour, pageHex, opacity = 1) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+// A hex colour ("#rgb", "#rrggbb" or "#rrggbbaa") as the computed colour
+// Chromium gives for it: "rgb(r, g, b)", or "rgba(r, g, b, a)" with a
+// transparency, whose alpha Chromium writes in as few decimals as name the
+// same byte (0x80 is 0.5)
+function computedOf(hex) {
+  const digits = hex.length === 4 ? [...hex.slice(1)].map((digit) => digit + digit).join('') : hex.slice(1);
+  const [red, green, blue, alpha] = [0, 2, 4, 6].map((start) => parseInt(digits.slice(start, start + 2), 16));
+  if (Number.isNaN(alpha) || alpha === 255) return `rgb(${red}, ${green}, ${blue})`;
+  const decimals = [1, 2, 3].map((places) => Number((alpha / 255).toFixed(places)))
+    .find((value) => Math.round(value * 255) === alpha) ?? alpha / 255;
+  return `rgba(${red}, ${green}, ${blue}, ${decimals})`;
+}
+
 // Every subgraph is drawn as a box, with the fill and border the manifest
 // gives: a colour that mermaid_config sets; "none" and "contrast" (a border
 // of 3:1 against both pages) with node styles; else "mermaid", Mermaid's own,
@@ -303,14 +316,13 @@ function compareSubgraphs(entry, subgraphShapes) {
   if (boxes.length < subgraphShapes.length) {
     problems.push(`subgraphs: ${subgraphShapes.length - boxes.length} of ${subgraphShapes.length} drawn without a box`);
   }
-  const rgbOf = (hex) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
   const fills = boxes.map((shape) => shape.fill);
   const fillWanted = entry.subgraph_fill ?? 'mermaid';
   if (fillWanted === 'mermaid') {
     const unfilled = fills.filter((fill) => fill === 'none');
     if (unfilled.length > 0) problems.push(`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, not with Mermaid's own`);
   } else {
-    const wanted = fillWanted === 'none' ? 'none' : rgbOf(fillWanted);
+    const wanted = fillWanted === 'none' ? 'none' : computedOf(fillWanted);
     const other = fills.filter((fill) => fill !== wanted);
     if (other.length > 0) {
       problems.push(`subgraphs: ${other.length} of ${fills.length} drawn with the fill ${[...new Set(other)].join(', ')}, not ${wanted}`);
@@ -325,9 +337,9 @@ function compareSubgraphs(entry, subgraphShapes) {
       if (faint.length > 0) problems.push(`subgraphs: border ${faint.join(', ')} has less than 3:1 against ${page}`);
     }
   } else if (borderWanted !== 'mermaid') {
-    const other = [...new Set(boxes.filter((shape) => shape.stroke !== rgbOf(borderWanted) || shape.strokeOpacity < 1)
+    const other = [...new Set(boxes.filter((shape) => shape.stroke !== computedOf(borderWanted) || shape.strokeOpacity < 1)
       .map(borderOf))];
-    if (other.length > 0) problems.push(`subgraphs: border ${other.join(', ')}, not ${rgbOf(borderWanted)}`);
+    if (other.length > 0) problems.push(`subgraphs: border ${other.join(', ')}, not ${computedOf(borderWanted)}`);
   }
   return problems;
 }
