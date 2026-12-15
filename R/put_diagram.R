@@ -970,10 +970,9 @@ mermaid_config_lines <- function(mermaid_config) {
 #' <xx>; cut after max_characters characters of the shown text, before an
 #' escape it writes rather than inside one, so that the advice after it
 #' stays within R's warning length. enc2utf8() reads an unmarked string in
-#' the session's encoding; in the C locale it writes each byte beyond ASCII
-#' as text such as "<e9>", which is cut as text. Built from the code points:
-#' iconv() can hang on a "bytes" string that is not UTF-8, and nchar() and
-#' substr() fail on one
+#' the session's encoding, so what such a string shows depends on the
+#' session. Built from the code points: iconv() can hang on a "bytes" string
+#' that is not UTF-8, and nchar() and substr() fail on one
 #' @param value A string (not NA)
 #' @param max_characters The most characters shown before "..."
 #' @return The string, deparsed
