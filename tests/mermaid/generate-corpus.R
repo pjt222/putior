@@ -150,6 +150,10 @@ add_case("source_info_subgraph_own_colours_short_and_alpha", pipeline, show_sour
          source_info_style = "subgraph",
          mermaid_config = list(look = "classic",
                                themeVariables = list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
+add_case("source_info_subgraph_own_colours_four_digits", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "#fee8", clusterBorder = "#c718")))
 for (protocol in c("vscode", "file")) {
   add_case(paste0("clicks_", protocol), pipeline, enable_clicks = TRUE, click_protocol = protocol)
 }
@@ -576,7 +580,7 @@ manifest <- lapply(cases, function(case) {
     entry <- c(entry, describe_diagram(code_lines))
     # How the subgraphs are drawn, worked out from the case's arguments: with
     # node styles, in a hex colour that mermaid_config sets for them (#rgb,
-    # #rrggbb or #rrggbbaa), else without a fill ("none") and with a border of
+    # #rgba, #rrggbb or #rrggbbaa), else without a fill ("none") and with a border of
     # 3:1 against both pages ("contrast"); without node styles, as Mermaid
     # draws them ("mermaid")
     styles_subgraphs <- as_flag(case$args$style_nodes, TRUE) && length(entry$defined_subgraph_ids) > 0
@@ -584,7 +588,7 @@ manifest <- lapply(cases, function(case) {
     own_colours <- if (is.list(config) && is.list(config$themeVariables)) config$themeVariables else list()
     subgraph_colour <- function(own, putior_colour) {
       if (!styles_subgraphs) return("mermaid")
-      hex <- "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+      hex <- "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
       if (is.character(own) && length(own) == 1 && grepl(hex, own)) own else putior_colour
     }
     entry$subgraph_fill <- subgraph_colour(own_colours$clusterBkg, "none")

@@ -274,6 +274,8 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   expect_length(own_fill$class, 1)
   expect_no_warning(own_border <- subgraph_lines(list(clusterBorder = "#C71585", primaryColor = "#ffffff")))
   expect_equal(own_border$class_def, "classDef sourceFile fill:none,stroke:#C71585")
+  expect_no_warning(own_four <- subgraph_lines(list(clusterBkg = "#fee8", clusterBorder = "#C718")))
+  expect_equal(own_four$class_def, "classDef sourceFile fill:#fee8,stroke:#C718")
   expect_no_warning(own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
   expect_equal(own_both$class_def, "classDef sourceFile fill:#fee,stroke:#c7158580")
   expect_length(own_both$class, 1)
@@ -294,8 +296,8 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   }
   # The warning names the accepted forms and what the subgraphs keep
   expect_warning(bad_fill <- subgraph_lines(list(clusterBkg = "")),
-                 paste0('themeVariables clusterBkg = "" is not a hex color; give one as #RGB, #RRGGBB ',
-                        "or #RRGGBBAA"),
+                 paste0('themeVariables clusterBkg = "" is not a hex color; give one as #RGB, #RGBA, ',
+                        "#RRGGBB or #RRGGBBAA"),
                  fixed = TRUE)
   expect_equal(bad_fill$class_def, "classDef sourceFile fill:none,stroke:#808080")
   expect_warning(subgraph_lines(list(clusterBkg = "pink")), "keep putior's fill (none).", fixed = TRUE)

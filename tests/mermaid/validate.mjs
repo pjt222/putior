@@ -289,12 +289,12 @@ function contrastOnPage(computedColour, pageHex, opacity = 1) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// A hex colour ("#rgb", "#rrggbb" or "#rrggbbaa") as the computed colour
+// A hex colour ("#rgb", "#rgba", "#rrggbb" or "#rrggbbaa") as the computed colour
 // Chromium gives for it: "rgb(r, g, b)", or "rgba(r, g, b, a)" with a
 // transparency, whose alpha Chromium writes in as few decimals as name the
 // same byte (0x80 is 0.5)
 function computedOf(hex) {
-  const digits = hex.length === 4 ? [...hex.slice(1)].map((digit) => digit + digit).join('') : hex.slice(1);
+  const digits = hex.length <= 5 ? [...hex.slice(1)].map((digit) => digit + digit).join('') : hex.slice(1);
   const [red, green, blue, alpha] = [0, 2, 4, 6].map((start) => parseInt(digits.slice(start, start + 2), 16));
   if (Number.isNaN(alpha) || alpha === 255) return `rgb(${red}, ${green}, ${blue})`;
   const decimals = [1, 2, 3].map((places) => Number((alpha / 255).toFixed(places)))

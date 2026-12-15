@@ -121,7 +121,7 @@ apply_color_override <- function(override, node_type, base_style) {
       stop(
         "Invalid hex color for ", node_type, "$", key, ": '",
         override[[key]], "'.\n",
-        "Expected format: #RGB, #RRGGBB, or #RRGGBBAA (e.g., '#1a5276')",
+        "Expected format: #RGB, #RGBA, #RRGGBB, or #RRGGBBAA (e.g., '#1a5276')",
         call. = FALSE
       )
     }

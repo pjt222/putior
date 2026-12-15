@@ -93,6 +93,8 @@ test_that("is_valid_hex_color() accepts valid colors", {
   expect_true(is_valid_hex_color("#aabbcc"))
   expect_true(is_valid_hex_color("#AABBCC"))
   expect_true(is_valid_hex_color("#aabbccdd"))
+  expect_true(is_valid_hex_color("#abcd"))
+  expect_true(is_valid_hex_color("#ABCD"))
 })
 
 test_that("is_valid_hex_color() rejects invalid colors", {
@@ -100,6 +102,8 @@ test_that("is_valid_hex_color() rejects invalid colors", {
   expect_false(is_valid_hex_color("#gg0000"))
   expect_false(is_valid_hex_color("aabbcc"))
   expect_false(is_valid_hex_color("#12345"))
+  expect_false(is_valid_hex_color("#ab"))
+  expect_false(is_valid_hex_color("#1234567"))
   expect_false(is_valid_hex_color(42))
   expect_false(is_valid_hex_color(NULL))
 })
