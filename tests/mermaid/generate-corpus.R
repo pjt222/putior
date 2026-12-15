@@ -582,18 +582,20 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
-    # How the subgraphs are drawn, worked out from the case's arguments: with
-    # node styles, in a hex colour that mermaid_config sets for them (#rgb,
-    # #rgba, #rrggbb or #rrggbbaa) or without one ("none"), else without a fill ("none") and with a border of
-    # 3:1 against both pages ("contrast"); without node styles, as Mermaid
-    # draws them ("mermaid")
+    # How the subgraphs are drawn, worked out from the case's arguments. With
+    # node styles: in the fill or border that mermaid_config sets for them,
+    # a hex color (#rgb, #rgba, #rrggbb or #rrggbbaa) or "none" (no fill, no
+    # border); else in putior's, no fill ("none") and a border of 3:1
+    # against both pages ("contrast"). Without node styles: as Mermaid draws
+    # them ("mermaid")
     styles_subgraphs <- as_flag(case$args$style_nodes, TRUE) && length(entry$defined_subgraph_ids) > 0
     config <- case$args$mermaid_config
     own_colours <- if (is.list(config) && is.list(config$themeVariables)) config$themeVariables else list()
     subgraph_colour <- function(own, putior_colour) {
       if (!styles_subgraphs) return("mermaid")
       hex <- "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-      if (identical(unname(own), "none") || (is.character(own) && length(own) == 1 && grepl(hex, own))) {
+      own_hex <- is.character(own) && length(own) == 1 && grepl(hex, own)
+      if (identical(unname(own), "none") || own_hex) {
         own
       } else {
         putior_colour
