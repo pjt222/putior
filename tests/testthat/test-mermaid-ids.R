@@ -268,12 +268,12 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
 
   # In the class, so that every look and host draws them, not only the
   # frontmatter, which Mermaid's neo look ignores for clusterBorder
-  own_fill <- subgraph_lines(list(clusterBkg = "#ffe4e1"))
+  expect_no_warning(own_fill <- subgraph_lines(list(clusterBkg = "#ffe4e1")))
   expect_equal(own_fill$class_def, "classDef sourceFile fill:#ffe4e1,stroke:#808080")
   expect_length(own_fill$class, 1)
-  own_border <- subgraph_lines(list(clusterBorder = "#C71585", primaryColor = "#ffffff"))
+  expect_no_warning(own_border <- subgraph_lines(list(clusterBorder = "#C71585", primaryColor = "#ffffff")))
   expect_equal(own_border$class_def, "classDef sourceFile fill:none,stroke:#C71585")
-  own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580"))
+  expect_no_warning(own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
   expect_equal(own_both$class_def, "classDef sourceFile fill:#fee,stroke:#c7158580")
   expect_length(own_both$class, 1)
 
@@ -284,7 +284,8 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   # Anything but a hex color is refused, as put_theme() refuses it: putior
   # warns and keeps its own fill and border. (In the frontmatter, a mistyped
   # color drew no border, or a solid box.)
-  for (bad_color in list("c71585", "#c7158", "red", 5, TRUE, list())) {
+  # "#fff\n" would end the classDef line and start another
+  for (bad_color in list("c71585", "#c7158", "red", "#fff\n", 5, TRUE, list())) {
     expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
                    paste0("themeVariables clusterBorder = ", deparse1(bad_color), " is not a hex color"),
                    fixed = TRUE)
