@@ -965,6 +965,35 @@ mermaid_config_lines <- function(mermaid_config) {
   c("config:", yaml_mapping_lines(mermaid_config, "  ", config_error))
 }
 
+#' A string as a warning shows it, quoted: characters beyond ASCII as
+#' <U+XXXX>, so that an invisible one shows, and bytes that are not UTF-8 as
+#' <xx>; cut after max_characters characters, before an escape rather than
+#' inside one, so that the advice after it stays within R's warning length.
+#' Built from the code points: iconv() can hang on a "bytes" string that is
+#' not UTF-8, and nchar() and substr() fail on one
+#' @param value A string (not NA)
+#' @param max_characters The most characters shown before "..."
+#' @return The string, deparsed
+#' @noRd
+shown_string <- function(value, max_characters = 50L) {
+  text <- enc2utf8(value)
+  if (validUTF8(text)) {
+    units <- utf8ToInt(text)
+    escape <- "<U+%04X>"
+  } else {
+    units <- as.integer(charToRaw(text))
+    escape <- "<%02x>"
+  }
+  first_units <- units[seq_len(min(length(units), max_characters + 1L))]
+  tokens <- vapply(first_units, function(unit) {
+    if (unit < 128L) intToUtf8(unit) else sprintf(escape, unit)
+  }, character(1))
+  kept <- cumsum(nchar(tokens)) <= max_characters
+  shown <- paste(tokens[kept], collapse = "")
+  if (sum(kept) < length(units)) shown <- paste0(shown, "...")
+  deparse1(shown)
+}
+
 #' The style of the source-file subgraphs: no fill and a gray border, or the
 #' subgraph colors that mermaid_config sets (themeVariables clusterBkg and
 #' clusterBorder, as hex colors or "none"). They go into the class, not only
@@ -984,15 +1013,12 @@ source_file_subgraph_style <- function(mermaid_config) {
     if (identical(value, "none") || is_valid_hex_color(value)) {
       return(value)
     }
-    # The value as written, with characters beyond ASCII as <U+...> (an
-    # invisible one would look like the hex color asked for) and cut short,
-    # so that the advice after it stays within R's warning length
-    if (is.character(value)) {
-      value <- iconv(enc2utf8(value), "UTF-8", "ASCII", sub = "Unicode")
-      if (nchar(value) > 50) value <- paste0(substr(value, 1, 50), "...")
+    shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) {
+      shown_string(value)
+    } else {
+      shown_other <- deparse1(value)
+      if (nchar(shown_other) > 60) paste0(substr(shown_other, 1, 57), "...") else shown_other
     }
-    shown <- deparse1(value)
-    if (nchar(shown) > 60) shown <- paste0(substr(shown, 1, 57), "...")
     warning(
       "mermaid_config: themeVariables ", key, " = ", shown, " is not a hex color or \"none\"; ",
       "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\", and a color name ",

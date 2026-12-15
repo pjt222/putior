@@ -313,6 +313,23 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
                  fixed = TRUE)
   expect_true(endsWith(long_message, "keep putior's fill (none)."))
   expect_lt(nchar(long_message), 400)
+  # The cut falls after 50 characters, before an escape rather than inside one
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("a", 50))),
+                 paste0('clusterBkg = "', strrep("a", 50), '" is not'), fixed = TRUE)
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("a", 51))),
+                 paste0('clusterBkg = "', strrep("a", 50), '..." is not'), fixed = TRUE)
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("\u200b", 10))),
+                 paste0('clusterBkg = "', strrep("<U+200B>", 6), '..." is not'), fixed = TRUE)
+  # A latin1 string shows its characters, and bytes that are not UTF-8 show
+  # as <xx> (iconv() hung on them)
+  latin1_value <- rawToChar(as.raw(c(0x23, 0x66, 0x66, 0xe9)))
+  Encoding(latin1_value) <- "latin1"
+  expect_warning(subgraph_lines(list(clusterBkg = latin1_value)),
+                 'clusterBkg = "#ff<U+00E9>" is not', fixed = TRUE)
+  bytes_value <- rawToChar(as.raw(c(0x23, 0x66, 0x66, 0xff)))
+  Encoding(bytes_value) <- "bytes"
+  expect_warning(subgraph_lines(list(clusterBkg = bytes_value)),
+                 'clusterBkg = "#ff<ff>" is not', fixed = TRUE)
   expect_warning(
     subgraph_lines(list(clusterBorder = "red")),
     paste0('mermaid_config: themeVariables clusterBorder = "red" is not a hex color or "none"; ',
