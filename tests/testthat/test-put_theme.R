@@ -117,6 +117,12 @@ test_that("put_theme() errors on invalid hex color", {
     put_theme(output = c(fill = "#000000", stroke = "not-hex", color = "#ffffff")),
     "Invalid hex color"
   )
+  # The message names every form put_theme() takes
+  expect_error(
+    put_theme(input = c(fill = "red", stroke = "#000000", color = "#ffffff")),
+    "Expected format: #RGB, #RGBA, #RRGGBB, or #RRGGBBAA (e.g., '#1a5276')",
+    fixed = TRUE
+  )
 })
 
 test_that("put_theme() errors on unnamed vector override", {
