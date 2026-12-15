@@ -55,7 +55,7 @@
 #' @param style_nodes Logical indicating whether to apply styling based on node_type.
 #'   A node without node_type is styled as a process, the default. With
 #'   \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
-#'   it also draws the file subgraphs without a fill and with a grey border (see
+#'   it also draws the file subgraphs without a fill and with a gray border (see
 #'   the section on labels and ids).
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
@@ -179,7 +179,7 @@
 #' that is already valid (\code{a_b}) keeps its form. With
 #' \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
 #' each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
-#' subgraphs have no fill and a grey border (class \code{sourceFile}), so
+#' subgraphs have no fill and a gray border (class \code{sourceFile}), so
 #' that their nodes show on the page the theme is made for, and the border
 #' has a contrast of at least 3:1 against a white page and GitHub's dark page.
 #' A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
@@ -188,7 +188,7 @@
 #' its neo look (11.17.2 and later) and, from version 12, both where the page
 #' sets no Mermaid theme. With \code{style_nodes = FALSE}, only Mermaid
 #' applies them, where it does.
-#' Subgraph titles, like edges, have the colour of the page's Mermaid theme,
+#' Subgraph titles, like edges, have the color of the page's Mermaid theme,
 #' which should therefore suit the page: Mermaid's default theme on a dark
 #' page draws dark titles on it.
 #'
