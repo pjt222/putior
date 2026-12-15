@@ -303,9 +303,10 @@ function computedOf(hex) {
 }
 
 // Every subgraph is drawn as a box, with the fill and border the manifest
-// gives: a colour that mermaid_config sets; "none" and "contrast" (a border
-// of 3:1 against both pages) with node styles; else "mermaid", Mermaid's own,
-// of which only the fill is checked (it must have one)
+// gives: a colour that mermaid_config sets, or "none" for no fill or no
+// border; "none" and "contrast" (a border of 3:1 against both pages) with
+// node styles; else "mermaid", Mermaid's own, of which only the fill is
+// checked (it must have one)
 function compareSubgraphs(entry, subgraphShapes) {
   const defined = (entry.defined_subgraph_ids ?? []).length;
   if (defined === 0) return [];
@@ -336,6 +337,9 @@ function compareSubgraphs(entry, subgraphShapes) {
         .map(borderOf))];
       if (faint.length > 0) problems.push(`subgraphs: border ${faint.join(', ')} has less than 3:1 against ${page}`);
     }
+  } else if (borderWanted === 'none') {
+    const other = [...new Set(boxes.filter((shape) => shape.stroke !== 'none').map(borderOf))];
+    if (other.length > 0) problems.push(`subgraphs: border ${other.join(', ')}, not none`);
   } else if (borderWanted !== 'mermaid') {
     const other = [...new Set(boxes.filter((shape) => shape.stroke !== computedOf(borderWanted) || shape.strokeOpacity < 1)
       .map(borderOf))];

@@ -276,6 +276,8 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   expect_equal(own_border$class_def, "classDef sourceFile fill:none,stroke:#C71585")
   expect_no_warning(own_four <- subgraph_lines(list(clusterBkg = "#fee8", clusterBorder = "#C718")))
   expect_equal(own_four$class_def, "classDef sourceFile fill:#fee8,stroke:#C718")
+  expect_no_warning(own_none <- subgraph_lines(list(clusterBkg = "none", clusterBorder = "none")))
+  expect_equal(own_none$class_def, "classDef sourceFile fill:none,stroke:none")
   expect_no_warning(own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
   expect_equal(own_both$class_def, "classDef sourceFile fill:#fee,stroke:#c7158580")
   expect_length(own_both$class, 1)
@@ -284,20 +286,20 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   others <- subgraph_lines(list(primaryColor = "#ffffff"))
   expect_equal(others$class_def, "classDef sourceFile fill:none,stroke:#808080")
 
-  # Anything but a hex color is refused, as put_theme() refuses it: putior
+  # Anything but a hex color or "none" is refused, as put_theme() refuses it: putior
   # warns and keeps its own fill and border. (In the frontmatter, a mistyped
   # color drew no border, or a solid box.)
   # "#fff\n" would end the classDef line and start another
-  for (bad_color in list("c71585", "#c7158", "red", "#fff\n", 5, TRUE, list())) {
+  for (bad_color in list("c71585", "#c7158", "red", "None", "#fff\n", 5, TRUE, list())) {
     expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
-                   paste0("themeVariables clusterBorder = ", deparse1(bad_color), " is not a hex color"),
+                   paste0("themeVariables clusterBorder = ", deparse1(bad_color), ' is not a hex color or "none"'),
                    fixed = TRUE)
     expect_equal(typo$class_def, "classDef sourceFile fill:none,stroke:#808080")
   }
   # The warning names the accepted forms and what the subgraphs keep
   expect_warning(bad_fill <- subgraph_lines(list(clusterBkg = "")),
-                 paste0('themeVariables clusterBkg = "" is not a hex color; give one as #RGB, #RGBA, ',
-                        "#RRGGBB or #RRGGBBAA"),
+                 paste0('themeVariables clusterBkg = "" is not a hex color or "none"; give one as #RGB, ',
+                        "#RGBA, #RRGGBB or #RRGGBBAA"),
                  fixed = TRUE)
   expect_equal(bad_fill$class_def, "classDef sourceFile fill:none,stroke:#808080")
   expect_warning(subgraph_lines(list(clusterBkg = "pink")), "keep putior's fill (none).", fixed = TRUE)

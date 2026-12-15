@@ -127,7 +127,8 @@
 #'       node colors. Subgraph colors given as \code{themeVariables}
 #'       (\code{clusterBkg}, \code{clusterBorder}) take the place of
 #'       putior's subgraph fill and border; give them as hex colors such as
-#'       \code{"#ffe4e1"} (see the section on labels and ids).
+#'       \code{"#ffe4e1"}, or as \code{"none"} (see the section on labels and
+#'       ids).
 #'   }
 #' @param accessibility Logical. When TRUE (default), the diagram carries
 #'   accessibility metadata that screen readers announce: \code{accTitle}
@@ -187,8 +188,9 @@
 #' writes it into the class, because Mermaid ignores \code{clusterBorder} in
 #' its neo look (11.17.2 and later) and, from version 12, both where the page
 #' sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
-#' does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}); for any other
-#' value it warns and keeps its own fill or border. With \code{style_nodes = FALSE}, putior
+#' does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}), and
+#' \code{"none"} for no fill or no border; for any other value it warns and
+#' keeps its own fill or border. With \code{style_nodes = FALSE}, putior
 #' writes no class and checks no value: only Mermaid applies them, where it
 #' does.
 #' Subgraph titles, like edges, have the color of the page's Mermaid theme,
@@ -965,7 +967,7 @@ mermaid_config_lines <- function(mermaid_config) {
 
 #' The style of the source-file subgraphs: no fill and a grey border, or the
 #' subgraph colours that mermaid_config sets (themeVariables clusterBkg and
-#' clusterBorder). They go into the class, not only the frontmatter: Mermaid
+#' clusterBorder, as hex colours or "none"). They go into the class, not only the frontmatter: Mermaid
 #' ignores clusterBorder in its neo look (11.17.2 and later), and Mermaid 12
 #' ignores both where the page sets no theme
 #' @param mermaid_config "classic", "none", NULL or a named list, as
@@ -979,11 +981,11 @@ source_file_subgraph_style <- function(mermaid_config) {
       return(putior_color)
     }
     value <- theme_variables[[key]]
-    if (is_valid_hex_color(value)) {
+    if (identical(value, "none") || is_valid_hex_color(value)) {
       return(value)
     }
     warning(
-      "mermaid_config: themeVariables ", key, " = ", deparse1(value), " is not a hex color; ",
+      "mermaid_config: themeVariables ", key, " = ", deparse1(value), " is not a hex color or \"none\"; ",
       "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\" (a color name such as ",
       "\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
       call. = FALSE
