@@ -23,7 +23,14 @@
 // tooltips must show as written. Every drawn node must carry exactly the
 // style classes (names ending in "Style") that the workflow gives it, so that
 // a node a class line leaves out or names wrongly, or a class Mermaid does
-// not apply, is noticed; the check compares class names, not colours.
+// not apply, is noticed; the check compares class names, not colours. Every
+// subgraph the diagram defines must be drawn as a box. With node styles, every
+// subgraph must be drawn without a fill, so that its nodes show on the page
+// their theme is made for, and with a border of at least 3:1 against a white
+// page and GitHub's dark page (#0d1117), its opacity included; the class
+// sourceFile that does this may name only subgraphs. A subgraph colour that
+// mermaid_config sets must be drawn instead. Without node styles, subgraphs
+// keep a fill.
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
@@ -134,7 +141,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    drawnIds: null, nodeStyles: null,
+    drawnIds: null, nodeStyles: null, subgraphShapes: null,
   };
   try {
     await mermaid.parse(code);
@@ -204,6 +211,27 @@ async function checkInPage({ code, clickIds }) {
       const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
       result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
       result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
+      // The fill and border each subgraph box is drawn with: one rect in the
+      // classic and neo looks. (The hand-drawn look draws paths and its fill
+      // as hatched strokes, which this does not read; no case uses that
+      // look.) A border counts only with a width, and with its opacity.
+      // Computed styles need the SVG in the page
+      document.body.appendChild(container);
+      result.subgraphShapes = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
+        const styles = [...cluster.querySelectorAll('rect, path')]
+          .filter((shape) => !shape.closest('.cluster-label'))
+          .map((shape) => getComputedStyle(shape));
+        const filled = styles.find((style) => style.fill !== 'none' && Number(style.fillOpacity) > 0);
+        const bordered = styles.find((style) => style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0
+          && Number(style.strokeOpacity) > 0);
+        return {
+          shapes: styles.length,
+          fill: filled ? filled.fill : 'none',
+          stroke: bordered ? bordered.stroke : 'none',
+          strokeOpacity: bordered ? Number(bordered.strokeOpacity) : 1,
+        };
+      });
+      container.remove();
     }
   } catch (error) {
     result.problems.push(`render: ${summarize(error)}`);
@@ -237,6 +265,86 @@ function checkManifest(entry) {
   if (entry.expected_styles_error) problems.push(`nodes: ${entry.expected_styles_error}`);
   const duplicateSubgraphs = duplicatesOf(entry.defined_subgraph_ids);
   if (duplicateSubgraphs.length > 0) problems.push(`subgraphs: defined more than once: ${duplicateSubgraphs.join(', ')}`);
+  const notSubgraphs = [...new Set((entry.subgraph_class_ids ?? []).filter((id) => !entry.defined_subgraph_ids.includes(id)))];
+  if (notSubgraphs.length > 0) problems.push(`subgraphs: the class sourceFile names ids that are not subgraphs: ${notSubgraphs.join(', ')}`);
+  return problems;
+}
+
+// WCAG 2.1 contrast of a computed colour ("rgb(r, g, b)" or "rgba(r, g, b,
+// a)", laid over the page when it is transparent) against a page "#rrggbb"
+function contrastOnPage(computedColour, pageHex, opacity = 1) {
+  const parts = computedColour.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)$/);
+  if (!parts) return null;
+  const page = [1, 3, 5].map((start) => parseInt(pageHex.slice(start, start + 2), 16));
+  const alpha = (parts[4] === undefined ? 1 : Number(parts[4])) * opacity;
+  const colour = [1, 2, 3].map((index) => alpha * Number(parts[index]) + (1 - alpha) * page[index - 1]);
+  const luminance = (rgb) => {
+    const [red, green, blue] = rgb.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [lighter, darker] = [luminance(colour), luminance(page)].sort((a, b) => b - a);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// A hex colour ("#rgb", "#rgba", "#rrggbb" or "#rrggbbaa") as the computed colour
+// Chromium gives for it: "rgb(r, g, b)", or "rgba(r, g, b, a)" with a
+// transparency, whose alpha Chromium writes in as few decimals as name the
+// same byte (0x80 is 0.5)
+function computedOf(hex) {
+  const digits = hex.length <= 5 ? [...hex.slice(1)].map((digit) => digit + digit).join('') : hex.slice(1);
+  const [red, green, blue, alpha] = [0, 2, 4, 6].map((start) => parseInt(digits.slice(start, start + 2), 16));
+  if (Number.isNaN(alpha) || alpha === 255) return `rgb(${red}, ${green}, ${blue})`;
+  const decimals = [1, 2, 3].map((places) => Number((alpha / 255).toFixed(places)))
+    .find((value) => Math.round(value * 255) === alpha) ?? alpha / 255;
+  return `rgba(${red}, ${green}, ${blue}, ${decimals})`;
+}
+
+// Every subgraph is drawn as a box, with the fill and border the manifest
+// gives: a colour that mermaid_config sets, or "none" for no fill or no
+// border; "none" and "contrast" (a border of 3:1 against both pages) with
+// node styles; else "mermaid", Mermaid's own, of which only the fill is
+// checked (it must have one)
+function compareSubgraphs(entry, subgraphShapes) {
+  const defined = (entry.defined_subgraph_ids ?? []).length;
+  if (defined === 0) return [];
+  if (subgraphShapes.length === 0) return ['subgraphs: none drawn, though the diagram defines subgraphs'];
+  const problems = [];
+  if (subgraphShapes.length !== defined) problems.push(`subgraphs: ${subgraphShapes.length} drawn, ${defined} defined`);
+  const boxes = subgraphShapes.filter((shape) => shape.shapes > 0);
+  if (boxes.length < subgraphShapes.length) {
+    problems.push(`subgraphs: ${subgraphShapes.length - boxes.length} of ${subgraphShapes.length} drawn without a box`);
+  }
+  const fills = boxes.map((shape) => shape.fill);
+  const fillWanted = entry.subgraph_fill ?? 'mermaid';
+  if (fillWanted === 'mermaid') {
+    const unfilled = fills.filter((fill) => fill === 'none');
+    if (unfilled.length > 0) problems.push(`subgraphs: ${unfilled.length} of ${fills.length} drawn without a fill, not with Mermaid's own`);
+  } else {
+    const wanted = fillWanted === 'none' ? 'none' : computedOf(fillWanted);
+    const other = fills.filter((fill) => fill !== wanted);
+    if (other.length > 0) {
+      problems.push(`subgraphs: ${other.length} of ${fills.length} drawn with the fill ${[...new Set(other)].join(', ')}, not ${wanted}`);
+    }
+  }
+  const borderWanted = entry.subgraph_border ?? 'mermaid';
+  const borderOf = (shape) => (shape.strokeOpacity < 1 ? `${shape.stroke} at opacity ${shape.strokeOpacity}` : shape.stroke);
+  if (borderWanted === 'contrast') {
+    for (const page of ['#ffffff', '#0d1117']) {
+      const faint = [...new Set(boxes.filter((shape) => !(contrastOnPage(shape.stroke, page, shape.strokeOpacity) >= 3))
+        .map(borderOf))];
+      if (faint.length > 0) problems.push(`subgraphs: border ${faint.join(', ')} has less than 3:1 against ${page}`);
+    }
+  } else if (borderWanted === 'none') {
+    const other = [...new Set(boxes.filter((shape) => shape.stroke !== 'none').map(borderOf))];
+    if (other.length > 0) problems.push(`subgraphs: border ${other.join(', ')}, not none`);
+  } else if (borderWanted !== 'mermaid') {
+    const other = [...new Set(boxes.filter((shape) => shape.stroke !== computedOf(borderWanted) || shape.strokeOpacity < 1)
+      .map(borderOf))];
+    if (other.length > 0) problems.push(`subgraphs: border ${other.join(', ')}, not ${computedOf(borderWanted)}`);
+  }
   return problems;
 }
 
@@ -394,6 +502,7 @@ try {
             problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           }
           if (result.labelTexts) problems.push(...compareTitles(entry, result));
+          if (result.subgraphShapes) problems.push(...compareSubgraphs(entry, result.subgraphShapes));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too

@@ -93,6 +93,8 @@ test_that("is_valid_hex_color() accepts valid colors", {
   expect_true(is_valid_hex_color("#aabbcc"))
   expect_true(is_valid_hex_color("#AABBCC"))
   expect_true(is_valid_hex_color("#aabbccdd"))
+  expect_true(is_valid_hex_color("#abcd"))
+  expect_true(is_valid_hex_color("#ABCD"))
 })
 
 test_that("is_valid_hex_color() rejects invalid colors", {
@@ -100,6 +102,8 @@ test_that("is_valid_hex_color() rejects invalid colors", {
   expect_false(is_valid_hex_color("#gg0000"))
   expect_false(is_valid_hex_color("aabbcc"))
   expect_false(is_valid_hex_color("#12345"))
+  expect_false(is_valid_hex_color("#ab"))
+  expect_false(is_valid_hex_color("#1234567"))
   expect_false(is_valid_hex_color(42))
   expect_false(is_valid_hex_color(NULL))
 })
@@ -113,6 +117,30 @@ test_that("put_theme() errors on invalid hex color", {
     put_theme(output = c(fill = "#000000", stroke = "not-hex", color = "#ffffff")),
     "Invalid hex color"
   )
+  # The message names every form put_theme() takes
+  expect_error(
+    put_theme(input = c(fill = "red", stroke = "#000000", color = "#ffffff")),
+    "Expected format: #RGB, #RGBA, #RRGGBB, or #RRGGBBAA (e.g., '#1a5276')",
+    fixed = TRUE
+  )
+})
+
+test_that("put_theme() takes colour for color, as ggplot2 does", {
+  american <- put_theme(input = c(fill = "#1a5276", stroke = "#2e86c1", color = "#ffffff"))
+  british <- put_theme(input = c(fill = "#1a5276", stroke = "#2e86c1", colour = "#ffffff"))
+  expect_identical(british, american)
+  expect_match(british$input, "color:#ffffff", fixed = TRUE)
+  expect_no_match(british$input, "colour", fixed = TRUE)
+  # A wrong value is named by the key as written
+  expect_error(put_theme(input = c(colour = "white")),
+               "Invalid hex color for input$colour", fixed = TRUE)
+  # Both at once is refused, whichever comes first
+  expect_error(put_theme(input = c(color = "#ffffff", colour = "#000000")),
+               "'input' gives both color and colour", fixed = TRUE)
+  expect_error(put_theme(input = c(colour = "#000000", color = "#ffffff")),
+               "'input' gives both color and colour", fixed = TRUE)
+  expect_error(put_theme(input = c(text = "#000000")),
+               "Valid keys: fill, stroke, color (or colour)", fixed = TRUE)
 })
 
 test_that("put_theme() errors on unnamed vector override", {
