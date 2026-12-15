@@ -282,10 +282,11 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   expect_no_warning(own_none_upper <- subgraph_lines(list(clusterBkg = "NONE",
                                                          clusterBorder = "None")))
   expect_equal(own_none_upper$class_def, "classDef sourceFile fill:none,stroke:none")
-  # A named value, as cols["bkg"] gives it
-  expect_no_warning(own_named <- subgraph_lines(list(clusterBkg = c(bkg = "none"),
-                                                    clusterBorder = c(border = "#c71585"))))
-  expect_equal(own_named$class_def, "classDef sourceFile fill:none,stroke:#c71585")
+  # A named value, as cols["bkg"] gives it; "none" as the border, where
+  # putior's own (#808080) differs from it
+  expect_no_warning(own_named <- subgraph_lines(list(clusterBkg = c(bkg = "#ffe4e1"),
+                                                    clusterBorder = c(border = "none"))))
+  expect_equal(own_named$class_def, "classDef sourceFile fill:#ffe4e1,stroke:none")
   expect_no_warning(own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
   expect_equal(own_both$class_def, "classDef sourceFile fill:#fee,stroke:#c7158580")
   expect_length(own_both$class, 1)
