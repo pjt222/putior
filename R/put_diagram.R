@@ -1010,7 +1010,9 @@ source_file_subgraph_style <- function(mermaid_config) {
       return(putior_color)
     }
     value <- theme_variables[[key]]
-    if (identical(value, "none") || is_valid_hex_color(value)) {
+    # unname(): a value taken from a named vector, as cols["bkg"], keeps its
+    # name, which a hex color passes with too
+    if (identical(unname(value), "none") || is_valid_hex_color(value)) {
       return(value)
     }
     shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) {

@@ -593,7 +593,11 @@ manifest <- lapply(cases, function(case) {
     subgraph_colour <- function(own, putior_colour) {
       if (!styles_subgraphs) return("mermaid")
       hex <- "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-      if (identical(own, "none") || (is.character(own) && length(own) == 1 && grepl(hex, own))) own else putior_colour
+      if (identical(unname(own), "none") || (is.character(own) && length(own) == 1 && grepl(hex, own))) {
+        own
+      } else {
+        putior_colour
+      }
     }
     entry$subgraph_fill <- subgraph_colour(own_colours$clusterBkg, "none")
     entry$subgraph_border <- subgraph_colour(own_colours$clusterBorder, "contrast")
