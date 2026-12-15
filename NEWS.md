@@ -197,7 +197,7 @@ versions of 0.2.0, not putior 0.1.0.
   - `magma`: Purple-red-yellow (high contrast, print-friendly)
   - `plasma`: Purple-pink-orange-yellow (presentations)
   - `cividis`: Blue-gray-yellow (deuteranopia/protanopia optimized)
-* The four themes use colours of the perceptually uniform viridis palettes;
+* The four themes use colors of the perceptually uniform viridis palettes;
   like all themes, they are checked for contrast also in simulated
   deuteranopia, protanopia and tritanopia.
 
@@ -530,7 +530,7 @@ versions of 0.2.0, not putior 0.1.0.
   (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
   against the node's fill, below the 4.5:1 that WCAG asks for text, and
   the outline 2.70:1 against a white page, below 3:1.
-* The `dark`, `auto`, `minimal` and `github` themes have new colours. In
+* The `dark`, `auto`, `minimal` and `github` themes have new colors. In
   `dark`, `auto` and `minimal`, node text or outlines were hard to see.
   Node text now has a contrast of at least 4.5:1 against its fill, and
   each node's outline or fill at least 3:1 against GitHub's dark page
@@ -562,16 +562,16 @@ development version.
   GitHub's dark page (`#0d1117`). Several nodes reached neither: light
   nodes with light outlines against white (`magma`'s output node: outline
   1.05:1, fill 2.02:1), and dark input nodes with dark outlines against
-  the dark page. The new outlines are colours of each theme's own palette;
-  a few were picked to keep 3:1 also in simulated colour-blind vision.
+  the dark page. The new outlines are colors of each theme's own palette;
+  a few were picked to keep 3:1 also in simulated color-blind vision.
   `magma`'s start node has a darker fill (`#f1605d`), which tells it apart
   from the output node also in simulated deuteranopia. All outlines but
-  the artifact's (grey, as before) now come from one part of each theme's
+  the artifact's (gray, as before) now come from one part of each theme's
   palette, in two or three close shades: teal in `viridis`, red to pink in
-  `magma` and `plasma`, grey in `cividis`. The fills, unchanged but for
+  `magma` and `plasma`, gray in `cividis`. The fills, unchanged but for
   `magma`'s start node, tell the node types apart.
-* A `put_theme()` palette inherits the new colours of its base theme, the
-  text colour included, for every theme whose colours changed (see the
+* A `put_theme()` palette inherits the new colors of its base theme, the
+  text color included, for every theme whose colors changed (see the
   entries above and under Bug Fixes).
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
@@ -700,16 +700,16 @@ development version.
   the subgraph label then includes as much of the folder path as it takes
   to tell them apart (`x/load.R`, `a/x/load.R`). (#45, #46)
 * With `show_source_info = TRUE` and `source_info_style = "subgraph"`, the
-  subgraphs have no fill and a grey border (`classDef sourceFile
+  subgraphs have no fill and a gray border (`classDef sourceFile
   fill:none,stroke:#808080`), so that their nodes show on the page. On
   Mermaid's subgraph fill, `#474949` with its dark theme, nodes of several
   themes had less than 3:1 (the `dark` theme's process node: 1.44:1). The
   border has 3.95:1 against white and 4.79:1 against GitHub's dark page
   (`#0d1117`). In the classic look that putior sets by default, Mermaid's
   own border had 2.47:1 against white with Mermaid's default theme, and
-  2.21:1 against `#0d1117` with its dark theme. A subgraph colour set in
+  2.21:1 against `#0d1117` with its dark theme. A subgraph color set in
   `mermaid_config` (`themeVariables`: `clusterBkg`, `clusterBorder`, as a
-  hex colour) takes the place of putior's fill or border; putior writes it
+  hex color) takes the place of putior's fill or border; putior writes it
   into the class, so that Mermaid draws it in the classic and the neo look,
   whether or not the page sets a Mermaid theme. For any other value it
   warns and keeps its own fill or border. With `style_nodes = FALSE`,
