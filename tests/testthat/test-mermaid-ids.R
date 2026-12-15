@@ -266,8 +266,9 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
          class = grep("^class \\S+ sourceFile$", code_lines, value = TRUE))
   }
 
-  # In the class, so that every look and host draws them, not only the
-  # frontmatter, which Mermaid's neo look ignores for clusterBorder
+  # In the class, so that the classic and the neo look draw them whether or
+  # not the page sets a Mermaid theme; not only in the frontmatter, which
+  # the neo look of Mermaid 11.17.2 and later ignores for clusterBorder
   expect_no_warning(own_fill <- subgraph_lines(list(clusterBkg = "#ffe4e1")))
   expect_equal(own_fill$class_def, "classDef sourceFile fill:#ffe4e1,stroke:#808080")
   expect_length(own_fill$class, 1)
