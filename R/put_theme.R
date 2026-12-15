@@ -5,8 +5,9 @@
 #' from the \code{base} theme.
 #'
 #' Each node type accepts a named character vector with keys \code{fill},
-#' \code{stroke}, and \code{color} (text color; \code{colour} works too, as
-#' in ggplot2). All values must be valid hex colors (e.g.,
+#' \code{stroke}, and \code{color} (text color, also spelled
+#' \code{colour}; unlike ggplot2's \code{colour}, it is not the outline,
+#' which is \code{stroke}). All values must be valid hex colors (e.g.,
 #' \code{"#1a5276"}). Keys you leave out keep the
 #' \code{base} theme's value for that node type, and so does the border
 #' width (3px for start and end nodes, 1px for artifacts in most themes).
