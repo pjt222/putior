@@ -285,12 +285,18 @@ test_that("subgraph colours set in mermaid_config go into the sourceFile class",
   # color: putior warns and keeps its own
   for (bad_color in list("c71585", "#c7158", "red", 5, TRUE, list())) {
     expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
-                   "themeVariables clusterBorder is not a hex color", fixed = TRUE)
+                   paste0("themeVariables clusterBorder = ", deparse1(bad_color), " is not a hex color"),
+                   fixed = TRUE)
     expect_equal(typo$class_def, "classDef sourceFile fill:none,stroke:#808080")
   }
+  # The warning names the accepted forms and what the subgraphs keep
   expect_warning(bad_fill <- subgraph_lines(list(clusterBkg = "")),
-                 "themeVariables clusterBkg is not a hex color", fixed = TRUE)
+                 paste0('themeVariables clusterBkg = "" is not a hex color; give one as #RGB, #RRGGBB ',
+                        "or #RRGGBBAA"),
+                 fixed = TRUE)
   expect_equal(bad_fill$class_def, "classDef sourceFile fill:none,stroke:#808080")
+  expect_warning(subgraph_lines(list(clusterBkg = "pink")), "keep putior's fill (none).", fixed = TRUE)
+  expect_warning(subgraph_lines(list(clusterBorder = "red")), "keep putior's border (#808080).", fixed = TRUE)
 
   # Without node styles, no class line: Mermaid alone applies the frontmatter
   unstyled <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",

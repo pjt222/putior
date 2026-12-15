@@ -971,7 +971,7 @@ mermaid_config_lines <- function(mermaid_config) {
 #' @noRd
 source_file_subgraph_style <- function(mermaid_config) {
   theme_variables <- if (is.list(mermaid_config)) mermaid_config[["themeVariables"]]
-  own_color <- function(key, putior_color) {
+  own_color <- function(key, putior_color, property) {
     if (!is.list(theme_variables) || !key %in% names(theme_variables)) {
       return(putior_color)
     }
@@ -980,12 +980,15 @@ source_file_subgraph_style <- function(mermaid_config) {
       return(value)
     }
     warning(
-      "mermaid_config: themeVariables ", key, " is not a hex color such as \"#ffe4e1\", ",
-      "so the subgraphs keep putior's ", putior_color, call. = FALSE
+      "mermaid_config: themeVariables ", key, " = ", deparse1(value), " is not a hex color; ",
+      "give one as #RGB, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\" (a color name such as ",
+      "\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
+      call. = FALSE
     )
     putior_color
   }
-  paste0("fill:", own_color("clusterBkg", "none"), ",stroke:", own_color("clusterBorder", "#808080"))
+  paste0("fill:", own_color("clusterBkg", "none", "fill (none)"),
+         ",stroke:", own_color("clusterBorder", "#808080", "border (#808080)"))
 }
 
 #' YAML lines for a named list of scalars and nested named lists
