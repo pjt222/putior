@@ -117,6 +117,10 @@ add_case("node_styles_by_type", data.frame(
   node_type = c("", "unknown_type", "process", "input", "input", NA),
   stringsAsFactors = FALSE
 ), expected_texts = c("Empty type", "Unknown type", "Typed input", "Untyped"))
+# No annotation has a label, so put() returns no label column
+add_case("no_labels", scan_fixture("no_labels", list(
+  "a.R" = c('# put id:"load_it", output:"a.csv"', '# put id:"use_it", input:"a.csv"')
+)), expected_texts = c("load_it", "use_it"))
 add_case("node_labels_name", pipeline, node_labels = "name")
 add_case("node_labels_both", pipeline, node_labels = "both")
 add_case("show_files", pipeline, show_files = TRUE)

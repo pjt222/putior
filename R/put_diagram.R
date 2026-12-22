@@ -921,16 +921,18 @@ get_node_shape <- function(node_type, show_workflow_boundaries = TRUE) {
 #' @return Character string of the resolved label text
 #' @keywords internal
 resolve_label <- function(node, node_labels, suffix = NULL) {
+  # A workflow in which no annotation has a label has no label column
+  has_label <- !is.null(node$label) && !is.na(node$label) && node$label != ""
   raw_label <- switch(node_labels,
     "name" = node$id,
-    "label" = if (!is.na(node$label) && node$label != "") node$label else node$id,
-    "both" = if (!is.na(node$label) && node$label != "") {
+    "label" = if (has_label) node$label else node$id,
+    "both" = if (has_label) {
       paste0(node$id, ": ", node$label)
     } else {
       node$id
     },
     # Default to label
-    if (!is.na(node$label) && node$label != "") node$label else node$id
+    if (has_label) node$label else node$id
   )
   # Fold any suffix (e.g. source-file info) into the raw label BEFORE sanitizing,
   # so it lands inside the quoted label and any special chars are escaped (#mermaid-01).

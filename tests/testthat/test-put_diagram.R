@@ -1619,3 +1619,21 @@ test_that("replace_control_chars() accepts what gsub() accepts", {
   expect_identical(putior:::replace_control_chars(NA), NA_character_)
   expect_identical(putior:::replace_control_chars(factor("a\tb")), "a b")
 })
+
+test_that("a workflow without any label shows the ids", {
+  scan_dir <- tempfile("putior_no_labels_")
+  dir.create(scan_dir)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c('# put id:"first", output:"x.csv"', '# put id:"second", input:"x.csv"'),
+             file.path(scan_dir, "steps.R"))
+  workflow <- put(scan_dir)
+  expect_null(workflow$label)
+
+  for (node_labels in c("label", "both", "name")) {
+    code <- put_diagram(workflow, output = "raw", node_labels = node_labels)
+    expect_match(code, 'first["first"]', fixed = TRUE)
+    expect_match(code, 'second["second"]', fixed = TRUE)
+  }
+  code <- put_diagram(workflow, output = "raw", show_source_info = TRUE)
+  expect_match(code, 'first["first<br/>(steps.R)"]', fixed = TRUE)
+})

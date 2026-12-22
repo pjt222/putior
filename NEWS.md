@@ -421,6 +421,9 @@ versions of 0.2.0, not putior 0.1.0.
   one, it silently dropped the others. This broke the quick-start example and
   the sandbox templates for anyone without uuid. The sandbox now also shows
   diagram errors in its status line instead of a blank preview. (#58)
+* `put_diagram()` no longer fails with "missing value where TRUE/FALSE
+  needed" when no annotation of the workflow has a `label`. The nodes then
+  show their ids, as a node without a label already did next to labeled ones
 * Annotation values may now contain the other kind of quote:
   `label:"Don't panic"` and `label:'Say "hi"'` keep their labels. Before,
   `put()` dropped any value with a quote character in it, without a warning,
