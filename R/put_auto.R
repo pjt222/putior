@@ -34,8 +34,11 @@ NULL
 #' @param include_hidden Logical. Should a folder scan include files and
 #'   folders whose names start with a dot, such as \code{.github/}? They are
 #'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
-#'   folders such as \code{.git} are searched too, which can take long; leave
-#'   them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
 #'   A path to a single file is read either way. Default: FALSE
 #'
 #' @return A data frame in the same format as \code{\link{put}()}, containing:
@@ -197,8 +200,11 @@ put_auto <- function(path,
 #' @param include_hidden Logical. Should a folder scan include files and
 #'   folders whose names start with a dot, such as \code{.github/}? They are
 #'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
-#'   folders such as \code{.git} are searched too, which can take long; leave
-#'   them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
 #'   A path to a single file is read either way. With \code{insert = TRUE},
 #'   annotations are inserted into these files too. Default: FALSE
 #'
@@ -391,8 +397,11 @@ put_generate <- function(path,
 #' @param include_hidden Logical. Should a folder scan include files and
 #'   folders whose names start with a dot, such as \code{.github/}? They are
 #'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
-#'   folders such as \code{.git} are searched too, which can take long; leave
-#'   them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
 #'   A path to a single file is read either way. Default: FALSE
 #'
 #' @return A data frame in the same format as \code{\link{put}()}, containing

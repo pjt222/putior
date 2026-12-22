@@ -777,12 +777,20 @@ put_merge("./src/", exclude = c("mock", "snapshot"))
 ```
 
 A folder scan leaves out files and folders whose names start with a dot. To
-read them too, such as the workflows in `.github/`, set
-`include_hidden = TRUE` and exclude what you do not need:
+read one such folder, give it as the path; to read all of them, set
+`include_hidden = TRUE`:
 
 ```{r}
-workflow <- put(".", include_hidden = TRUE, exclude = "/\\.git/")
+# Only the workflows in .github/ (fast)
+workflow <- put(".github")
+
+# Everything, hidden files included, except those in .git/ and .venv/
+workflow <- put(".", include_hidden = TRUE, exclude = c("/\\.git/", "/\\.venv/"))
 ```
+
+`exclude` keeps files from being read, but the scan still searches their
+folders, so `include_hidden = TRUE` can take long in a project with large
+hidden folders.
 
 **3. Disable validation for performance-critical scripts:**
 

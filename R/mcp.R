@@ -838,7 +838,7 @@ make_tool_put <- function() {
       include_hidden = ellmer::type_boolean(
         description = paste0(
           "Also scan files and folders whose names start with a dot, such as .github; ",
-          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+          "set exclude to /\\.git/ to leave out the files in .git (default: FALSE)"
         ),
         required = FALSE
       ),
@@ -909,7 +909,7 @@ make_tool_put_diagram <- function() {
       include_hidden = ellmer::type_boolean(
         description = paste0(
           "Also scan files and folders whose names start with a dot, such as .github; ",
-          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+          "set exclude to /\\.git/ to leave out the files in .git (default: FALSE)"
         ),
         required = FALSE
       ),
@@ -1060,7 +1060,7 @@ make_tool_put_auto <- function() {
       include_hidden = ellmer::type_boolean(
         description = paste0(
           "Also scan files and folders whose names start with a dot, such as .github; ",
-          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+          "set exclude to /\\.git/ to leave out the files in .git (default: FALSE)"
         ),
         required = FALSE
       ),
@@ -1120,7 +1120,7 @@ make_tool_put_generate <- function() {
       include_hidden = ellmer::type_boolean(
         description = paste0(
           "Also scan files and folders whose names start with a dot, such as .github; ",
-          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+          "set exclude to /\\.git/ to leave out the files in .git (default: FALSE)"
         ),
         required = FALSE
       ),
@@ -1187,7 +1187,7 @@ make_tool_put_merge <- function() {
       include_hidden = ellmer::type_boolean(
         description = paste0(
           "Also scan files and folders whose names start with a dot, such as .github; ",
-          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+          "set exclude to /\\.git/ to leave out the files in .git (default: FALSE)"
         ),
         required = FALSE
       ),
