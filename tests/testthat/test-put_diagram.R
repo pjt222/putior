@@ -1572,3 +1572,26 @@ test_that("put_diagram() warns above Mermaid's 50,000 characters (#56)", {
   expect_warning(put_diagram(one_step(paste0(at_limit, "x")), output = "raw"),
                  "The diagram has 50001 characters", fixed = TRUE)
 })
+
+test_that("a title and a tooltip keep characters of the session's own encoding", {
+  # Euro sign, curly quotes and a dash. Before R 4.2 on Windows they are the
+  # CP1252 bytes 80 to 9F, which [[:cntrl:]] matches; this test can fail only
+  # there
+  shown_text <- "5 \u20ac \u201cnet\u201d \u2013 total"
+  native_text <- enc2native(shown_text)
+  skip_if_not(identical(enc2utf8(native_text), shown_text), "the session's encoding lacks these characters")
+
+  workflow <- data.frame(
+    file_name = native_text, id = "n1", label = "Step", node_type = "process",
+    stringsAsFactors = FALSE
+  )
+  diagram <- put_diagram(workflow, output = "raw", title = native_text, enable_clicks = TRUE)
+  expect_true(grepl(paste0("title: \"", shown_text, "\""), diagram, fixed = TRUE))
+  expect_true(grepl(paste0("\"Open ", shown_text, "\""), diagram, fixed = TRUE))
+})
+
+test_that("replace_control_chars() accepts what gsub() accepts", {
+  expect_identical(putior:::replace_control_chars(character()), character())
+  expect_identical(putior:::replace_control_chars(NA), NA_character_)
+  expect_identical(putior:::replace_control_chars(factor("a\tb")), "a b")
+})
