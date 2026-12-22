@@ -99,7 +99,7 @@ node tests/mermaid/validate.mjs tests/mermaid/corpus
 - README diagrams are generated: `inst/examples/update-readme.R` replaces the ```` ```mermaid ```` block after each `<!-- putior-diagram: <name> -->` marker (`tldr`, `pipeline`, `self-documentation`); the pipeline diagram is built from the example files shown in the README itself. The `update-readme` workflow runs it on pushes to `main` that change `R/` and commits README.md if it changed; a missing marker fails the workflow. A PR that changes diagram output should run it too (inside renv: `pkgload::load_all(); source("inst/examples/update-readme.R")`), so README.md changes in the same PR
 
 ### CI/CD Considerations
-- `R-CMD-check` also runs on R 4.1, the oldest R that DESCRIPTION allows, without mcptools, ellmer and plumber2 (they need R 4.2); tests that need them are skipped there. A new package in Suggests must be added to that job's list in `.github/workflows/r.yml`
+- `R-CMD-check` also runs on R 4.1, the oldest R series that DESCRIPTION allows, without mcptools, ellmer and plumber2 (they need R 4.2); tests that need them are skipped there. A new package in Suggests must be added to that job's list in `.github/workflows/r.yml`
 - GitHub Actions does not use renv: `r-lib/actions/setup-r-dependencies` installs DESCRIPTION's dependencies from CRAN (all of them, mcptools included, are on CRAN)
 - `.Rprofile` loads the development-only `acquaint` MCP session only if it is installed, so it never breaks a session that lacks it
 - Spell check passes cleanly with comprehensive WORDLIST (`spelling::spell_check_package()`, 2026-10-14; spelling is not in renv, so install it into a scratch library to run it)
