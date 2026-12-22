@@ -17,7 +17,7 @@
 // (Mermaid can cut the end off an entity without an error). When the
 // diagram's frontmatter sets a look, every node that carries a data-look
 // attribute (Mermaid 11.17.2 and later) must have it, and labels listed in
-// wide_texts must be drawn wider than Mermaid 12's 120px wrapping width.
+// wide_texts must be found and drawn wider than Mermaid 12's 120px wrapping width.
 // The drawn title and the SVG's <title> and <desc> must show the expected
 // title, accTitle and accDescr text, every click line must give its node a link, and expected
 // tooltips must show as written. Every drawn node must carry exactly the
@@ -47,9 +47,9 @@
 //
 // Mermaid 13 is a rewrite with another interface and other SVG: checkInPage()
 // reads its nodes and edges from mermaid.prepare(), and its node ids, labels,
-// links and tooltips from data-id, <text>, <a> and <title> elements. What it
-// refuses or ignores is a problem like any other: a link it removes ("click")
-// and a look it ignores ("look").
+// links and tooltips from data-id, <text>, <a> and <title> elements. A link
+// it does not draw is a problem ("click"), and so is a look it ignores
+// ("look"); its other warnings are not reported.
 //
 // MERMAID_EXTRA_ALIASES (comma-separated) adds packages installed in
 // node_modules but not listed in package.json, e.g. the scheduled run's
@@ -472,7 +472,9 @@ function compareTitles(entry, result) {
 
 // The index of the first label that shows a text, -1 if none does. Between two
 // lines of a label the text may have a space (Mermaid wrapped it there) or
-// nothing (a <br>).
+// nothing (a <br>). The two cannot be told apart in Mermaid 13's SVG, so a
+// text that differs from the label only by a space at a line break is taken
+// for shown; Mermaid 11 and 12 labels are one line here and compared exactly.
 function indexOfLabel(labelLines, text) {
   const wanted = text.replace(/\s+/g, ' ').trim();
   return labelLines.findIndex((lines) => {
