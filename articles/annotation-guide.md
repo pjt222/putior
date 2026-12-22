@@ -349,9 +349,9 @@ as a character entity (such as `#35;`) and a `%%{`, which would start a
 Mermaid directive. Mermaid still renders HTML tags such as `<br/>` and
 `$$...$$` math in labels. So a `<` followed by a letter, `/`, `!` or `?`
 starts a tag, and the text up to the next `>` disappears (`a<b and c>d`
-shows “ad”); write `&lt;` for a `<` that should show
-(`label:"n &lt;threshold"`), and `\lt` inside `$$...$$` math, where
-`&lt;` breaks KaTeX.
+shows “ad”; Mermaid 13 shows some tags, and math, as written); write
+`&lt;` for a `<` that should show (`label:"n &lt;threshold"`), and `\lt`
+inside `$$...$$` math, where `&lt;` breaks KaTeX.
 [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
 warns about such a `<`, unless it starts one of the tags `br`, `b`, `i`,
 `em`, `strong`, `sub`, `sup`, `code` or `span`. Their attribute values

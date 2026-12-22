@@ -551,7 +551,8 @@ warned that a label contains a `<` before a letter, `/`, `!` or `?`.
 **Cause**: Mermaid draws labels as HTML, so `<` followed by a letter (or
 by `/`, `!` or `?`) starts an HTML tag. A tag it does not know, such as
 `<draft>`, disappears, and so does text that looks like the attributes
-of a real tag: `a<b and c>d` shows “ad”.
+of a real tag: `a<b and c>d` shows “ad”. Mermaid 13 drops less: it shows
+a tag such as `<draft>` as written.
 
 **Solution**: Write `&lt;` for a `<` that should show:
 
@@ -581,7 +582,9 @@ title contains a `<`, the drawn title shows HTML entities such as
 like an HTML tag (such as `<draft>`) disappears. No escape avoids that.
 
 **Solution**: Leave the `<` out of the title, or write “less than”. The
-title that screen readers announce (`accTitle`) shows it as written.
+title that screen readers announce (`accTitle`) shows it as written,
+except in Mermaid 13, where the drawn title is right and `accTitle`
+shows `&#60;`.
 
 ### Theme Issues
 
@@ -658,12 +661,14 @@ put_diagram(workflow, show_artifacts = TRUE)
 exceeded”, “Syntax error in text” or a one-node “Maximum text size in
 diagram exceeded” placeholder.
 
-Mermaid draws at most 500 edges and 50,000 characters by default
-(`maxEdges`, `maxTextSize`). Both are settings that only the page can
-change (`mermaid.initialize()`); a diagram cannot raise them, and
-GitHub, GitLab and Quarto keep the defaults.
+Mermaid 11 and 12 draw at most 500 edges and 50,000 characters by
+default (`maxEdges`, `maxTextSize`). Both are settings that only the
+page can change (`mermaid.initialize()`); a diagram cannot raise them,
+and GitHub, GitLab and Quarto keep the defaults.
 [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
-warns when its output is over either limit.
+warns when its output is over either limit. Mermaid 13 has an edge limit
+of 5,000, so a diagram reaches its limit of 50,000 characters first,
+which there also counts the frontmatter and comments.
 
 **Solutions**:
 
@@ -679,6 +684,35 @@ put_diagram(workflow[workflow$file_name %in% c("load.R", "clean.R"), ])
 # Less text: shorter labels, no styling lines
 put_diagram(workflow, node_labels = "name", style_nodes = FALSE)
 ```
+
+### Mermaid 13 Draws Something Else
+
+**Problem**: A page that loads Mermaid 13 draws a diagram in another
+style, its nodes are not clickable, or `&quot;`, an HTML tag or `$$`
+shows as text.
+
+**Cause**: Mermaid 13.0.0 is a rewrite. Nodes, edges and putior’s node
+colors stay the same, but it:
+
+- ignores the `look` that `mermaid_config` writes and draws its own
+  style;
+- removes `vscode://` and `file://` links;
+- shows some characters in click tooltips and in the title for screen
+  readers as entities, such as `&quot;` or `&#60;`;
+- shows `$$...$$` math in labels as written, and HTML tags that it does
+  not draw, such as `<code>`, `<span>` or `<draft>`.
+
+**Solution**: If the page is yours, load Mermaid 12 (`mermaid@12.3.0`,
+as putior’s own site does), or allow editor links in Mermaid 13:
+
+``` js
+mermaid.initialize({ linkSchemes: ["http", "https", "mailto", "vscode"] });
+```
+
+The list replaces Mermaid’s default (`http`, `https`, `mailto`). Mermaid
+13 removes `file://` links even when they are listed there. Mermaid has
+plugins for math and for HTML labels; the latter also needs
+`htmlLabels: true`.
 
 ------------------------------------------------------------------------
 

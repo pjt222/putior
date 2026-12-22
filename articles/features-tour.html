@@ -697,6 +697,11 @@ on this site. They work in a page or tool where you set
 <code>"loose"</code> also lets click callbacks run JavaScript, so use it
 only for diagrams you trust. Browsers open <code>file://</code> links
 only from a page that is itself a local file.</p>
+<p>Mermaid 13 removes these links, also with <code>"loose"</code>.
+There, a page can allow <code>vscode://</code> links with
+<code>mermaid.initialize({ linkSchemes: ["http", "https", "mailto", "vscode"] })</code>;
+<code>file://</code> links stay removed. See <a href="troubleshooting.html#mermaid-13-draws-something-else">Mermaid 13
+Draws Something Else</a>.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, include_line_numbers <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>

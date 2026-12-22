@@ -270,7 +270,8 @@ then shows HTML entities such as <code>&amp;lt;</code>, <code>&amp;gt;</code> an
 The <code>accTitle</code> line (see <code>accessibility</code>) shows it as
 written. (Measured with the security levels <code>strict</code>,
 <code>antiscript</code> and <code>loose</code>; with <code>sandbox</code>, Mermaid
-before 11.17.2 writes entities into every title.)</p></dd>
+before 11.17.2 writes entities into every title. Mermaid 13 differs;
+see the section on Mermaid 13.)</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -357,7 +358,8 @@ sandbox, which stay <code>"strict"</code> because <code>"loose"</code> would als
 let click callbacks run JavaScript. They work where you render the
 diagram yourself with <code>mermaid.initialize({ securityLevel:
 "loose" })</code>; browsers open <code>file://</code> links only from a page that
-is itself a local file.</p></dd>
+is itself a local file. Mermaid 13 removes these links; see the section
+on Mermaid 13.</p></dd>
 
 
 <dt id="arg-click-protocol">click_protocol<a class="anchor" aria-label="anchor" href="#arg-click-protocol"></a></dt>
@@ -436,7 +438,7 @@ cut that entity short.</p></li>
 </ul><p>An edge to an id that ends in <code>direction</code> ends with <code>;</code>. The
 escapes are Mermaid entities such as <code>#quot;</code>. Mermaid shows them as
 the character in HTML labels.
-Where Mermaid 11.17.2 and later draw SVG text instead
+Where Mermaid 11.17.2 to 12 draw SVG text instead
 (<code>htmlLabels: false</code> for all labels, or
 <code>flowchart.htmlLabels: false</code> for edge labels and subgraph titles),
 they show the entity as written; Mermaid 11.12.0 can garble it there.
@@ -449,7 +451,8 @@ the next <code>&gt;</code> disappears (<code>a&lt;b and c&gt;d</code> shows <cod
 of the tags <code>br</code>, <code>b</code>, <code>i</code>, <code>em</code>, <code>strong</code>,
 <code>sub</code>, <code>sup</code>, <code>code</code> or <code>span</code>. Their attribute
 values need single quotes: double quotes are escaped, and Mermaid then
-keeps them in the value, so the attribute has no effect.</p>
+keeps them in the value, so the attribute has no effect. Mermaid 13
+differs for tags and math; see the section on Mermaid 13.</p>
 <p>Node ids are reduced to letters, digits and underscores. An id that starts
 with a digit or is a Mermaid keyword (such as <code>end</code> or <code>class</code>)
 gets a <code>node_</code> prefix. Ids that only differ in punctuation (<code>a-b</code>
@@ -478,13 +481,13 @@ page draws dark titles on it.</p>
     <h2 id="size-limits">Size limits<a class="anchor" aria-label="anchor" href="#size-limits"></a></h2>
 
 
-<p>Mermaid draws at most 500 edges and 50,000 characters (not counting the
-frontmatter and <code>%%</code> comments) by default, and shows an error or a
+<p>Mermaid 11 and 12 draw at most 500 edges and 50,000 characters (not counting the
+frontmatter and <code>%%</code> comments) by default, and show an error or a
 placeholder instead. Only the page that renders the diagram can raise
 these limits (<code>maxEdges</code>, <code>maxTextSize</code> in
 <code>mermaid.initialize()</code>); GitHub, GitLab and Quarto keep the
 defaults. <code>put_diagram()</code> warns when its output is over either
-limit.</p>
+limit. Mermaid 13 has other limits; see the section on Mermaid 13.</p>
     </div>
     <div class="section level2">
     <h2 id="mermaid-versions">Mermaid versions<a class="anchor" aria-label="anchor" href="#mermaid-versions"></a></h2>
@@ -501,6 +504,39 @@ and 12.3.0; 10.9.8 was checked once. Renderers (2026-10-12): GitHub
 Newer syntax such as <code>@{ shape: ... }</code> needs Mermaid 11.3 or
 later and is not used while Quarto ships 11.12.0.</p>
     </div>
+    <div class="section level2">
+    <h2 id="mermaid-">Mermaid 13<a class="anchor" aria-label="anchor" href="#mermaid-"></a></h2>
+
+
+<p>Mermaid 13.0.0 (December 2026) is a rewrite. It draws putior's diagrams
+with the same nodes and edges and with putior's node colors, but differs in these
+points (measured on 13.0.0 with its defaults):</p><ul><li><p>It ignores the <code>look</code> that <code>mermaid_config</code> writes
+(<code>"classic"</code>, and also <code>"neo"</code>) and draws its own style. The
+wrapping width and the minimum node width still apply.</p></li>
+<li><p>It removes the links of <code>enable_clicks = TRUE</code>, also with
+<code>securityLevel: "loose"</code>; the tooltips stay. A page can allow
+<code>vscode://</code> links with <code>linkSchemes: ["http", "https",
+    "mailto", "vscode"]</code> in <code>mermaid.initialize()</code>, which replaces
+the default list; <code>"loose"</code> is then not needed. <code>file://</code>
+links stay removed.</p></li>
+<li><p>Click tooltips and <code>accTitle</code> show the entities that putior
+writes for some characters, such as <code>&amp;quot;</code> for a quote in a
+file name or <code>&amp;#60;</code> for a <code>&lt;</code> in the title. There, Mermaid
+11 and 12 need the entity and Mermaid 13 decodes none, so no spelling
+suits all three. The drawn title shows a <code>&lt;</code>
+as written.</p></li>
+<li><p>It draws only some HTML tags in labels. It shows the others as
+written, among them <code>code</code>, <code>span</code> and unknown ones such as
+<code>&lt;draft&gt;</code>, which Mermaid 11 and 12 drop. <code>&amp;lt;</code> works on
+all three. <code>$$...$$</code> math shows as written, too. A page can add
+Mermaid's plugins for math and for HTML labels (which also needs
+<code>htmlLabels: true</code>).</p></li>
+<li><p>Its edge limit is 5,000, so the limit of 50,000 characters is
+reached first. That one also counts the frontmatter and comments, so
+Mermaid 13 can refuse a diagram a little below the size at which
+<code>put_diagram()</code> warns. The warning at 500 edges does not
+concern Mermaid 13.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other core-workflow:

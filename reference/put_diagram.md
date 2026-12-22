@@ -80,7 +80,8 @@ put_diagram(
   that in the drawn title. The `accTitle` line (see `accessibility`)
   shows it as written. (Measured with the security levels `strict`,
   `antiscript` and `loose`; with `sandbox`, Mermaid before 11.17.2
-  writes entities into every title.)
+  writes entities into every title. Mermaid 13 differs; see the section
+  on Mermaid 13.)
 
 - direction:
 
@@ -182,7 +183,8 @@ put_diagram(
   `"loose"` would also let click callbacks run JavaScript. They work
   where you render the diagram yourself with
   `mermaid.initialize({ securityLevel: "loose" })`; browsers open
-  `file://` links only from a page that is itself a local file.
+  `file://` links only from a page that is itself a local file. Mermaid
+  13 removes these links; see the section on Mermaid 13.
 
 - click_protocol:
 
@@ -269,7 +271,7 @@ Mermaid would read as syntax:
 
 An edge to an id that ends in `direction` ends with `;`. The escapes are
 Mermaid entities such as `#quot;`. Mermaid shows them as the character
-in HTML labels. Where Mermaid 11.17.2 and later draw SVG text instead
+in HTML labels. Where Mermaid 11.17.2 to 12 draw SVG text instead
 (`htmlLabels: false` for all labels, or `flowchart.htmlLabels: false`
 for edge labels and subgraph titles), they show the entity as written;
 Mermaid 11.12.0 can garble it there. Mermaid still interprets HTML tags
@@ -280,7 +282,8 @@ the next `>` disappears (`a<b and c>d` shows `ad`); write `&lt;` for a
 a `<`, unless it starts one of the tags `br`, `b`, `i`, `em`, `strong`,
 `sub`, `sup`, `code` or `span`. Their attribute values need single
 quotes: double quotes are escaped, and Mermaid then keeps them in the
-value, so the attribute has no effect.
+value, so the attribute has no effect. Mermaid 13 differs for tags and
+math; see the section on Mermaid 13.
 
 Node ids are reduced to letters, digits and underscores. An id that
 starts with a digit or is a Mermaid keyword (such as `end` or `class`)
@@ -308,12 +311,13 @@ page draws dark titles on it.
 
 ## Size limits
 
-Mermaid draws at most 500 edges and 50,000 characters (not counting the
-frontmatter and `%%` comments) by default, and shows an error or a
-placeholder instead. Only the page that renders the diagram can raise
-these limits (`maxEdges`, `maxTextSize` in `mermaid.initialize()`);
-GitHub, GitLab and Quarto keep the defaults. `put_diagram()` warns when
-its output is over either limit.
+Mermaid 11 and 12 draw at most 500 edges and 50,000 characters (not
+counting the frontmatter and `%%` comments) by default, and show an
+error or a placeholder instead. Only the page that renders the diagram
+can raise these limits (`maxEdges`, `maxTextSize` in
+`mermaid.initialize()`); GitHub, GitLab and Quarto keep the defaults.
+`put_diagram()` warns when its output is over either limit. Mermaid 13
+has other limits; see the section on Mermaid 13.
 
 ## Mermaid versions
 
@@ -326,6 +330,41 @@ CI draws every diagram option on Mermaid 11.12.0, 11.17.2, 12.1.0 and
 11.17.0, Positron 11.15.0. The pkgdown site and the sandbox load 12.3.0
 (putior's pin since 2026-11-20). Newer syntax such as `@{ shape: ... }`
 needs Mermaid 11.3 or later and is not used while Quarto ships 11.12.0.
+
+## Mermaid 13
+
+Mermaid 13.0.0 (December 2026) is a rewrite. It draws putior's diagrams
+with the same nodes and edges and with putior's node colors, but differs
+in these points (measured on 13.0.0 with its defaults):
+
+- It ignores the `look` that `mermaid_config` writes (`"classic"`, and
+  also `"neo"`) and draws its own style. The wrapping width and the
+  minimum node width still apply.
+
+- It removes the links of `enable_clicks = TRUE`, also with
+  `securityLevel: "loose"`; the tooltips stay. A page can allow
+  `vscode://` links with
+  `linkSchemes: ["http", "https", "mailto", "vscode"]` in
+  `mermaid.initialize()`, which replaces the default list; `"loose"` is
+  then not needed. `file://` links stay removed.
+
+- Click tooltips and `accTitle` show the entities that putior writes for
+  some characters, such as `&quot;` for a quote in a file name or
+  `&#60;` for a `<` in the title. There, Mermaid 11 and 12 need the
+  entity and Mermaid 13 decodes none, so no spelling suits all three.
+  The drawn title shows a `<` as written.
+
+- It draws only some HTML tags in labels. It shows the others as
+  written, among them `code`, `span` and unknown ones such as `<draft>`,
+  which Mermaid 11 and 12 drop. `&lt;` works on all three. `$$...$$`
+  math shows as written, too. A page can add Mermaid's plugins for math
+  and for HTML labels (which also needs `htmlLabels: true`).
+
+- Its edge limit is 5,000, so the limit of 50,000 characters is reached
+  first. That one also counts the frontmatter and comments, so Mermaid
+  13 can refuse a diagram a little below the size at which
+  `put_diagram()` warns. The warning at 500 edges does not concern
+  Mermaid 13.
 
 ## See also
 

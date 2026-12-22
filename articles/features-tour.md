@@ -420,6 +420,12 @@ also lets click callbacks run JavaScript, so use it only for diagrams
 you trust. Browsers open `file://` links only from a page that is itself
 a local file.
 
+Mermaid 13 removes these links, also with `"loose"`. There, a page can
+allow `vscode://` links with
+`mermaid.initialize({ linkSchemes: ["http", "https", "mailto", "vscode"] })`;
+`file://` links stay removed. See [Mermaid 13 Draws Something
+Else](https://pjt222.github.io/putior/articles/troubleshooting.html#mermaid-13-draws-something-else).
+
 ``` r
 
 workflow <- put("./src/", include_line_numbers = TRUE)
