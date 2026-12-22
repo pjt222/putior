@@ -776,6 +776,14 @@ put_generate("./src/", exclude = "fixture")
 put_merge("./src/", exclude = c("mock", "snapshot"))
 ```
 
+A folder scan leaves out files and folders whose names start with a dot. To
+read them too, such as the workflows in `.github/`, set
+`include_hidden = TRUE` and exclude what you do not need:
+
+```{r}
+workflow <- put(".", include_hidden = TRUE, exclude = "/\\.git/")
+```
+
 **3. Disable validation for performance-critical scripts:**
 
 ```{r}

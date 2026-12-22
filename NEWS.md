@@ -221,6 +221,11 @@ versions of 0.2.0, not putior 0.1.0.
 ### File Exclusion
 * Added `exclude` parameter to `put()`, `put_auto()`, `put_generate()`, and
   `put_merge()` for regex-based file exclusion (#38)
+* Added `include_hidden` parameter to `put()`, `put_auto()`, `put_generate()`,
+  `put_merge()` and the MCP scan tools. A folder scan leaves out files and
+  folders whose names start with a dot, such as `.github/`; with
+  `include_hidden = TRUE` it reads them too. The sandbox now says when it does
+  not scan a file for this reason.
 
 ### WGSL Shader Language Support
 * Registered `.wgsl` with `//` comment prefix (#31)

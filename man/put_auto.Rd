@@ -13,7 +13,8 @@ put_auto(
   detect_dependencies = TRUE,
   include_line_numbers = FALSE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 }
 \arguments{
@@ -44,6 +45,13 @@ matches any pattern are excluded from scanning. Default: NULL (no exclusion).}
 \item{log_level}{Character string specifying log verbosity for this call.
 Overrides the global option \code{putior.log_level} when specified.
 Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.}
+
+\item{include_hidden}{Logical. Should a folder scan include files and
+folders whose names start with a dot, such as \code{.github/}? They are
+left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+folders such as \code{.git} are searched too, which can take long; leave
+them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+A path to a single file is read either way. Default: FALSE}
 }
 \value{
 A data frame in the same format as \code{\link{put}()}, containing:

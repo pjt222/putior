@@ -516,16 +516,16 @@ mcp_loopback_hosts <- function(host, port) {
 #' a relative path is taken from the root, a path outside it is an error,
 #' and a recursive scan skips the files that links inside it lead outside
 #' to. Over stdio nothing changes.
-#' @param path,recursive,exclude The tool's arguments
+#' @param path,recursive,exclude,include_hidden The tool's arguments
 #' @return A list with the path and exclude to scan with
 #' @noRd
-mcp_confine_scan <- function(path, recursive, exclude) {
+mcp_confine_scan <- function(path, recursive, exclude, include_hidden = FALSE) {
   root <- .mcp_state$root
   if (is.null(root)) {
     return(list(path = path, exclude = exclude))
   }
   confined <- confine_acp_path(sanitize_acp_path(path), root)
-  outside_patterns <- acp_outside_excludes(confined, recursive, root)
+  outside_patterns <- acp_outside_excludes(confined, recursive, root, include_hidden)
   if (!is.null(outside_patterns) && !is.null(exclude)) {
     # put() splits a single pattern at its commas only if it is the only one
     if (length(exclude) == 1 && grepl(",", exclude)) {
@@ -563,14 +563,16 @@ use_defaults_for_null <- function(env = parent.frame()) {
 #' @noRd
 mcp_put <- function(path, pattern = NULL, recursive = TRUE,
                     include_line_numbers = FALSE, validate = TRUE,
-                    exclude = NULL, log_level = NULL) {
+                    exclude = NULL, log_level = NULL,
+                    include_hidden = FALSE) {
   use_defaults_for_null()
   mcp_reply({
-    scan <- mcp_confine_scan(path, recursive, exclude)
+    scan <- mcp_confine_scan(path, recursive, exclude, include_hidden)
     mcp_json(mcp_scan(put(
       scan$path, pattern = pattern, recursive = recursive,
       include_line_numbers = include_line_numbers, validate = validate,
-      exclude = scan$exclude, log_level = log_level
+      exclude = scan$exclude, log_level = log_level,
+      include_hidden = include_hidden
     )))
   })
 }
@@ -595,7 +597,8 @@ mcp_put_diagram <- function(path, source = "annotations",
                             artifact_edges = "replace",
                             mermaid_config = "classic",
                             accessibility = TRUE,
-                            log_level = NULL) {
+                            log_level = NULL,
+                            include_hidden = FALSE) {
   use_defaults_for_null()
   if (length(source) != 1 || !source %in% c("annotations", "auto", "merge")) {
     stop('source must be "annotations", "auto" or "merge", not ',
@@ -607,7 +610,7 @@ mcp_put_diagram <- function(path, source = "annotations",
          "files by their path on the server.", call. = FALSE)
   }
   mcp_reply(style = "mermaid", {
-    scan <- mcp_confine_scan(path, recursive, exclude)
+    scan <- mcp_confine_scan(path, recursive, exclude, include_hidden)
     path <- scan$path
     exclude <- scan$exclude
     # Click links include line numbers when the workflow has them
@@ -616,18 +619,18 @@ mcp_put_diagram <- function(path, source = "annotations",
       annotations = put(
         path, pattern = pattern, recursive = recursive,
         include_line_numbers = include_line_numbers, exclude = exclude,
-        log_level = log_level
+        log_level = log_level, include_hidden = include_hidden
       ),
       auto = put_auto(
         path, pattern = pattern, recursive = recursive,
         include_line_numbers = include_line_numbers, exclude = exclude,
-        log_level = log_level
+        log_level = log_level, include_hidden = include_hidden
       ),
       merge = put_merge(
         path, pattern = pattern, recursive = recursive,
         merge_strategy = merge_strategy,
         include_line_numbers = include_line_numbers, exclude = exclude,
-        log_level = log_level
+        log_level = log_level, include_hidden = include_hidden
       )
     ))
     # Files were found, but the scan made no nodes and raised no warning:
@@ -672,16 +675,17 @@ mcp_put_auto <- function(path, pattern = NULL, recursive = TRUE,
                          detect_inputs = TRUE, detect_outputs = TRUE,
                          detect_dependencies = TRUE,
                          include_line_numbers = FALSE, exclude = NULL,
-                         log_level = NULL) {
+                         log_level = NULL,
+                         include_hidden = FALSE) {
   use_defaults_for_null()
   mcp_reply({
-    scan <- mcp_confine_scan(path, recursive, exclude)
+    scan <- mcp_confine_scan(path, recursive, exclude, include_hidden)
     mcp_json(mcp_scan(put_auto(
       scan$path, pattern = pattern, recursive = recursive,
       detect_inputs = detect_inputs, detect_outputs = detect_outputs,
       detect_dependencies = detect_dependencies,
       include_line_numbers = include_line_numbers, exclude = scan$exclude,
-      log_level = log_level
+      log_level = log_level, include_hidden = include_hidden
     )))
   })
 }
@@ -689,13 +693,15 @@ mcp_put_auto <- function(path, pattern = NULL, recursive = TRUE,
 #' @noRd
 mcp_put_generate <- function(path, pattern = NULL, recursive = TRUE,
                              style = "multiline", exclude = NULL,
-                             log_level = NULL) {
+                             log_level = NULL,
+                             include_hidden = FALSE) {
   use_defaults_for_null()
   mcp_reply({
-    scan <- mcp_confine_scan(path, recursive, exclude)
+    scan <- mcp_confine_scan(path, recursive, exclude, include_hidden)
     annotations <- mcp_scan(put_generate(
       scan$path, pattern = pattern, recursive = recursive, output = "raw",
-      insert = FALSE, style = style, exclude = scan$exclude, log_level = log_level
+      insert = FALSE, style = style, exclude = scan$exclude, log_level = log_level,
+      include_hidden = include_hidden
     ))
     paste(annotations, collapse = "\n\n")
   })
@@ -705,15 +711,17 @@ mcp_put_generate <- function(path, pattern = NULL, recursive = TRUE,
 mcp_put_merge <- function(path, pattern = NULL, recursive = TRUE,
                           merge_strategy = "manual_priority",
                           include_line_numbers = FALSE, validate = TRUE,
-                          exclude = NULL, log_level = NULL) {
+                          exclude = NULL, log_level = NULL,
+                          include_hidden = FALSE) {
   use_defaults_for_null()
   mcp_reply({
-    scan <- mcp_confine_scan(path, recursive, exclude)
+    scan <- mcp_confine_scan(path, recursive, exclude, include_hidden)
     mcp_json(mcp_scan(put_merge(
       scan$path, pattern = pattern, recursive = recursive,
       merge_strategy = merge_strategy,
       include_line_numbers = include_line_numbers, validate = validate,
-      exclude = scan$exclude, log_level = log_level
+      exclude = scan$exclude, log_level = log_level,
+      include_hidden = include_hidden
     )))
   })
 }
@@ -827,6 +835,13 @@ make_tool_put <- function() {
         description = "Comma-separated regex patterns to exclude files (default: none)",
         required = FALSE
       ),
+      include_hidden = ellmer::type_boolean(
+        description = paste0(
+          "Also scan files and folders whose names start with a dot, such as .github; ",
+          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+        ),
+        required = FALSE
+      ),
       log_level = ellmer::type_enum(
         description = "Log level: DEBUG, INFO, WARN, or ERROR (default: from options)",
         values = c("DEBUG", "INFO", "WARN", "ERROR"),
@@ -889,6 +904,13 @@ make_tool_put_diagram <- function() {
       ),
       exclude = ellmer::type_string(
         description = "Comma-separated regex patterns to exclude files (default: none)",
+        required = FALSE
+      ),
+      include_hidden = ellmer::type_boolean(
+        description = paste0(
+          "Also scan files and folders whose names start with a dot, such as .github; ",
+          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+        ),
         required = FALSE
       ),
       title = ellmer::type_string(
@@ -1035,6 +1057,13 @@ make_tool_put_auto <- function() {
         description = "Comma-separated regex patterns to exclude files (default: none)",
         required = FALSE
       ),
+      include_hidden = ellmer::type_boolean(
+        description = paste0(
+          "Also scan files and folders whose names start with a dot, such as .github; ",
+          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+        ),
+        required = FALSE
+      ),
       log_level = ellmer::type_enum(
         description = "Log level: DEBUG, INFO, WARN, or ERROR (default: from options)",
         values = c("DEBUG", "INFO", "WARN", "ERROR"),
@@ -1086,6 +1115,13 @@ make_tool_put_generate <- function() {
       ),
       exclude = ellmer::type_string(
         description = "Comma-separated regex patterns to exclude files (default: none)",
+        required = FALSE
+      ),
+      include_hidden = ellmer::type_boolean(
+        description = paste0(
+          "Also scan files and folders whose names start with a dot, such as .github; ",
+          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+        ),
         required = FALSE
       ),
       log_level = ellmer::type_enum(
@@ -1146,6 +1182,13 @@ make_tool_put_merge <- function() {
       ),
       exclude = ellmer::type_string(
         description = "Comma-separated regex patterns to exclude files (default: none)",
+        required = FALSE
+      ),
+      include_hidden = ellmer::type_boolean(
+        description = paste0(
+          "Also scan files and folders whose names start with a dot, such as .github; ",
+          "set exclude to /\\.git/ to skip .git (default: FALSE)"
+        ),
         required = FALSE
       ),
       log_level = ellmer::type_enum(

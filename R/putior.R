@@ -19,10 +19,16 @@
 #'   Default: TRUE
 #' @param exclude Character vector of regex patterns. Files whose full path
 #'   matches any pattern are excluded from scanning. Default: NULL (no exclusion).
-#'   Example: \code{exclude = c("_meta\\.R$", "deprecated/")}
+#'   Example: \code{exclude = c("_meta\\\\.R$", "deprecated/")}
 #' @param log_level Character string specifying log verbosity for this call.
 #'   Overrides the global option \code{putior.log_level} when specified.
 #'   Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.
+#' @param include_hidden Logical. Should a folder scan include files and
+#'   folders whose names start with a dot, such as \code{.github/}? They are
+#'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+#'   folders such as \code{.git} are searched too, which can take long; leave
+#'   them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+#'   A path to a single file is read either way. Default: FALSE
 #'
 #' @return A data frame containing file names and all properties found in annotations.
 #'   Always includes columns: file_name, file_type, and any properties found in
@@ -132,7 +138,8 @@ put <- function(path,
                 include_line_numbers = FALSE,
                 validate = TRUE,
                 exclude = NULL,
-                log_level = NULL) {
+                log_level = NULL,
+                include_hidden = FALSE) {
   # Set log level for this call if specified
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
@@ -151,13 +158,7 @@ put <- function(path,
   scan_root <- NULL
   if (dir.exists(path)) {
     scan_root <- path
-    files <- list.files(
-      path = path,
-      pattern = pattern,
-      full.names = TRUE,
-      recursive = recursive,
-      ignore.case = ignore_case
-    )
+    files <- list_scan_files(path, pattern, recursive, ignore_case, include_hidden)
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {

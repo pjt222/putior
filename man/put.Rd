@@ -11,7 +11,8 @@ put(
   include_line_numbers = FALSE,
   validate = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 }
 \arguments{
@@ -34,11 +35,18 @@ Default: TRUE}
 
 \item{exclude}{Character vector of regex patterns. Files whose full path
 matches any pattern are excluded from scanning. Default: NULL (no exclusion).
-Example: \code{exclude = c("_meta\\.R$", "deprecated/")}}
+Example: \code{exclude = c("_meta\\\\.R$", "deprecated/")}}
 
 \item{log_level}{Character string specifying log verbosity for this call.
 Overrides the global option \code{putior.log_level} when specified.
 Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.}
+
+\item{include_hidden}{Logical. Should a folder scan include files and
+folders whose names start with a dot, such as \code{.github/}? They are
+left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+folders such as \code{.git} are searched too, which can take long; leave
+them out with \code{exclude}, for example \code{exclude = "/\\\\.git/"}.
+A path to a single file is read either way. Default: FALSE}
 }
 \value{
 A data frame containing file names and all properties found in annotations.

@@ -117,6 +117,33 @@ is_empty_string <- function(x) {
   is.null(x) || is.na(x) || x == ""
 }
 
+#' List the files of a folder scan
+#'
+#' put(), put_auto() and put_generate() list their files with it, and
+#' acp_outside_excludes() the files that such a scan could read, so that its
+#' link check covers hidden files whenever the scan does.
+#' @param path The folder
+#' @param pattern Regex for the file names, or NULL for all files
+#' @param recursive Whether to list subfolders too
+#' @param ignore_case Whether pattern ignores case
+#' @param include_hidden Whether to list names that start with a dot, and
+#'   files in folders with such names
+#' @return Paths that start with path
+#' @noRd
+list_scan_files <- function(path, pattern = NULL, recursive = TRUE,
+                            ignore_case = FALSE, include_hidden = FALSE) {
+  list.files(
+    path = path,
+    pattern = pattern,
+    all.files = include_hidden,
+    full.names = TRUE,
+    recursive = recursive,
+    ignore.case = ignore_case,
+    # Without it, a scan that is not recursive would list "." and ".."
+    no.. = TRUE
+  )
+}
+
 #' Filter files by exclusion patterns
 #'
 #' Removes files whose full path matches any of the given regex patterns.

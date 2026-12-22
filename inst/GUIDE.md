@@ -147,6 +147,9 @@ workflow <- put("./R/", log_level = "DEBUG")
 
 # Exclude test files
 workflow <- put("./R/", exclude = "test")
+
+# Include files and folders whose names start with a dot, such as .github/
+workflow <- put(".", include_hidden = TRUE, exclude = "/\\.git/")
 ```
 
 ### `put_diagram()` - Generate Diagrams
