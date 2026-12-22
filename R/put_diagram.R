@@ -177,9 +177,11 @@
 #' differs for tags and math; see the section on Mermaid 13.
 #'
 #' Node ids are reduced to letters, digits and underscores. An id that starts
-#' with a digit or is a Mermaid keyword (such as \code{end} or \code{class})
-#' gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
-#' and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
+#' with a digit, is a Mermaid keyword (such as \code{end} or \code{class}) or
+#' is the name of a built-in JavaScript property that Mermaid trips over (such
+#' as \code{constructor} or \code{toString}) gets a \code{node_} prefix. Ids
+#' that only differ in punctuation (\code{a-b} and \code{a_b}) are kept apart
+#' with a numeric suffix and a warning; an id
 #' that is already valid (\code{a_b}) keeps its form. With
 #' \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
 #' each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
@@ -1525,6 +1527,20 @@ escape_style_colons <- function(label, line_start = NULL, line_end = NULL) {
   "accDescr"
 )
 
+# Names that every JavaScript object has. Mermaid looks ids up in plain objects
+# and finds these there, so a diagram in which such a node has a connection or
+# is in a subgraph is not drawn. Two places do this: the dagre layout, which
+# put_diagram() selects by default, takes the node for a subgraph (all seven),
+# and the parser fails on hasOwnProperty in a subgraph that another node
+# follows, with any layout. Measured with 408 names, most of them of JavaScript
+# built-ins: with put_diagram()'s default configuration these seven fail on
+# Mermaid 11.12.0, 11.17.2, 12.1.0 and 12.3.0; 13.0.0 draws them. "__proto__"
+# becomes "_proto", which works.
+.JS_OBJECT_PROPERTY_IDS <- c(
+  "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable",
+  "toLocaleString", "toString", "valueOf"
+)
+
 #' Sanitize node ID for mermaid compatibility (IMPROVED VERSION)
 #' @param node_id Raw node identifier
 #' @return Sanitized identifier safe for mermaid
@@ -1553,8 +1569,8 @@ sanitize_node_id <- function(node_id) {
     sanitized <- "unnamed_node"
   }
 
-  # Mermaid keywords cannot be node ids
-  if (sanitized %in% .MERMAID_KEYWORD_IDS) {
+  # Mermaid cannot draw nodes with these ids
+  if (sanitized %in% c(.MERMAID_KEYWORD_IDS, .JS_OBJECT_PROPERTY_IDS)) {
     sanitized <- paste0("node_", sanitized)
   }
 

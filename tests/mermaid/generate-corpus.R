@@ -359,6 +359,18 @@ add_case("keyword_node_ids_all", scan_fixture("keyword_ids_all", list(
   "k.R" = sprintf('# put id:"%s", label:"Step %s", input:"%s.csv", output:"%s.csv"',
                   keyword_ids, keyword_ids, c("start", head(keyword_ids, -1)), keyword_ids)
 )), enable_clicks = TRUE)
+# Names that every JavaScript object has: Mermaid's dagre layout (chain) and
+# parser (hasOwnProperty in a subgraph) look ids up in plain objects and find
+# these there
+builtin_ids <- c("constructor", "toString", "valueOf", "hasOwnProperty",
+                 "isPrototypeOf", "propertyIsEnumerable", "toLocaleString")
+builtin_id_workflow <- scan_fixture("builtin_ids", list(
+  "b.R" = sprintf('# put id:"%s", label:"Step %s", input:"%s.csv", output:"%s.csv"',
+                  builtin_ids, builtin_ids, c("start", head(builtin_ids, -1)), builtin_ids)
+))
+add_case("builtin_name_node_ids", builtin_id_workflow, enable_clicks = TRUE)
+add_case("builtin_name_node_ids_subgraph", builtin_id_workflow,
+         show_source_info = TRUE, source_info_style = "subgraph")
 add_case("subgraph_id_equals_node_id", scan_fixture("subgraph_clash", list(
   "load.R" = '# put id:"load", label:"Load", output:"data.csv"',
   "use.R" = '# put id:"use", label:"Use", input:"data.csv"'

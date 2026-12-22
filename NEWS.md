@@ -480,6 +480,12 @@ versions of 0.2.0, not putior 0.1.0.
   `_top`) made the whole diagram fail to parse. They are now written as
   `node_end` and so on. `id:"end"` is a natural name for a
   pipeline's last step. (#45)
+* A diagram was not drawn if a node with the id `constructor`, `toString`,
+  `valueOf`, `hasOwnProperty`, `isPrototypeOf`, `propertyIsEnumerable` or
+  `toLocaleString` had a connection or was in a subgraph: every JavaScript
+  object has properties with these names, and Mermaid 11 and 12 look ids up
+  in plain objects and find these there. They are now written as
+  `node_constructor` and so on.
 * With `show_files = TRUE`, edge labels are now quoted and escaped like node
   labels (`-->|"raw data (v2).csv"|`). A file name with parentheses or other
   special characters made the diagram fail to parse. (#45)
