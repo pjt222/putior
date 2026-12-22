@@ -99,17 +99,41 @@ test_that("the link check covers hidden links whenever the scan does", {
     file.symlink(outside, file.path(scan_dir, ".link"))
   }
   skip_if_not(isTRUE(linked), "cannot make links")
+  # A link to a file; Windows needs a privilege to make one
+  if (.Platform$OS.type != "windows") {
+    file.symlink(file.path(outside, "secret.R"), file.path(scan_dir, ".filelink.R"))
+  }
   .mcp_state$root <- normalizePath(scan_dir, winslash = "/")
   on.exit(.mcp_state$root <- NULL, add = TRUE)
 
   # The scan itself would follow the link
-  expect_true("secret" %in% put(scan_dir, include_hidden = TRUE)$id)
+  expect_true("secret" %in% put(scan_dir, validate = FALSE, include_hidden = TRUE)$id)
 
-  expect_warning(scan <- mcp_confine_scan(".", TRUE, NULL, include_hidden = TRUE), "1 file reached")
+  expect_warning(scan <- mcp_confine_scan(".", TRUE, NULL, include_hidden = TRUE), "file(s)? reached")
   ids <- put(scan$path, exclude = scan$exclude, include_hidden = TRUE)$id
   expect_setequal(ids, c("plain", "dotfile", "inner", "both"))
 
   # Without hidden files there is nothing to leave out
   expect_no_warning(scan <- mcp_confine_scan(".", TRUE, NULL))
   expect_null(scan$exclude)
+
+  # Each tool hands include_hidden to the link check
+  skip_if_not_installed("ellmer")
+  skip_if_not_installed("jsonlite")
+  tools <- putior_mcp_tools(include = c("put", "put_auto", "put_merge", "put_generate"))
+  calls <- lapply(tools, function(tool) function() tool(path = ".", include_hidden = TRUE))
+  put_diagram_tool <- putior_mcp_tools(include = "put_diagram")[[1]]
+  for (source in c("annotations", "auto", "merge")) {
+    calls[[source]] <- local({
+      diagram_source <- source
+      function() put_diagram_tool(path = ".", include_hidden = TRUE, source = diagram_source)
+    })
+  }
+  for (call_name in names(calls)) {
+    reply <- calls[[call_name]]()
+    texts <- if (is.list(reply)) vapply(reply, function(item) item@text, character(1)) else reply
+    # The first item is the result; the second, the warnings, names the link
+    expect_match(texts[1], "dotfile", fixed = TRUE, info = call_name)
+    expect_no_match(texts[1], "secret", fixed = TRUE, info = call_name)
+  }
 })
