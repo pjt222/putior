@@ -211,7 +211,7 @@ cut that entity short.
 An edge to an id that ends in \code{direction} ends with \code{;}. The
 escapes are Mermaid entities such as \code{#quot;}. Mermaid shows them as
 the character in HTML labels.
-Where Mermaid 11.17.2 and later draw SVG text instead
+Where Mermaid 11.17.2 to 12 draw SVG text instead
 (\code{htmlLabels: false} for all labels, or
 \code{flowchart.htmlLabels: false} for edge labels and subgraph titles),
 they show the entity as written; Mermaid 11.12.0 can garble it there.
@@ -224,7 +224,8 @@ the next \code{>} disappears (\code{a<b and c>d} shows \code{ad}); write
 of the tags \code{br}, \code{b}, \code{i}, \code{em}, \code{strong},
 \code{sub}, \code{sup}, \code{code} or \code{span}. Their attribute
 values need single quotes: double quotes are escaped, and Mermaid then
-keeps them in the value, so the attribute has no effect.
+keeps them in the value, so the attribute has no effect. Mermaid 13
+differs for tags and math; see the section on Mermaid 13.
 
 Node ids are reduced to letters, digits and underscores. An id that starts
 with a digit or is a Mermaid keyword (such as \code{end} or \code{class})
@@ -279,7 +280,7 @@ later and is not used while Quarto ships 11.12.0.
 \section{Mermaid 13}{
 
 Mermaid 13.0.0 (December 2026) is a rewrite. It draws putior's diagrams
-with the same nodes, edges and putior node colors, but differs in these
+with the same nodes and edges and with putior's node colors, but differs in these
 points (measured on 13.0.0 with its defaults):
 \itemize{
 \item It ignores the \code{look} that \code{mermaid_config} writes
@@ -294,11 +295,11 @@ links stay removed.
 \item Click tooltips and \code{accTitle} show the entities that putior
 writes for some characters, such as \code{&quot;} for a quote in a
 file name or \code{&#60;} for a \code{<} in the title. There, Mermaid
-11 and 12 need the entity and Mermaid 13 needs the character itself,
-so no spelling suits all three. The drawn title shows a \code{<}
+11 and 12 need the entity and Mermaid 13 decodes none, so no spelling
+suits all three. The drawn title shows a \code{<}
 as written.
-\item Labels show HTML tags that Mermaid 13 does not draw as written,
-among them \code{code}, \code{span} and unknown ones such as
+\item It draws only some HTML tags in labels. It shows the others as
+written, among them \code{code}, \code{span} and unknown ones such as
 \code{<draft>}, which Mermaid 11 and 12 drop. \code{&lt;} works on
 all three. \code{$$...$$} math shows as written, too. A page can add
 Mermaid's plugins for math and for HTML labels (which also needs
@@ -306,7 +307,8 @@ Mermaid's plugins for math and for HTML labels (which also needs
 \item Its edge limit is 5,000, so the limit of 50,000 characters is
 reached first. That one also counts the frontmatter and comments, so
 Mermaid 13 can refuse a diagram a little below the size at which
-\code{put_diagram()} warns.
+\code{put_diagram()} warns. The warning at 500 edges does not
+concern Mermaid 13.
 }
 }
 
