@@ -1429,9 +1429,9 @@ replace_line_separators <- function(text) {
 #' In a Windows session with a code page such as CP1252, the usual case before
 #' R 4.2, bytes from 80 to 9F are characters such as the euro sign and curly
 #' quotes, but the cntrl character class matches them, so the text is
-#' converted to UTF-8 first. It is not converted in other sessions: a C
-#' locale has no code page, or code page 0, and enc2utf8() damages unmarked
-#' non-ASCII text there.
+#' converted to UTF-8 first. It is not converted in other sessions:
+#' enc2utf8() damages unmarked non-ASCII text in a C locale without a code
+#' page (NULL, or 0 on Windows R 4.6.1; Windows R 4.1.3 keeps 1252 there).
 #' @noRd
 replace_control_chars <- function(text) {
   code_page <- l10n_info()[["codepage"]] # NULL except on Windows

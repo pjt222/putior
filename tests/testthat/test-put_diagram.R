@@ -1602,6 +1602,9 @@ test_that("titles and tooltips keep euro signs and curly quotes in a CP1252 sess
 })
 
 test_that("replace_control_chars() keeps unmarked UTF-8 text in a C locale", {
+  # Windows R 4.1 keeps the system's code page in a C locale
+  code_page <- with_ctype("C", l10n_info()[["codepage"]])
+  skip_if(!is.null(code_page) && code_page != 0L, "the C locale has a code page")
   cafe_bytes <- as.raw(c(0x43, 0x61, 0x66, 0xc3, 0xa9))
   replaced <- with_ctype("C", putior:::replace_control_chars(rawToChar(cafe_bytes)))
   expect_identical(charToRaw(replaced), cafe_bytes)
