@@ -1637,3 +1637,27 @@ test_that("a workflow without any label shows the ids", {
   code <- put_diagram(workflow, output = "raw", show_source_info = TRUE)
   expect_match(code, 'first["first<br/>(steps.R)"]', fixed = TRUE)
 })
+
+test_that("a custom property is not taken for the standard one it starts with", {
+  scan_dir <- tempfile("putior_partial_names_")
+  dir.create(scan_dir)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c(
+    '# put id:"first", label_note:"a note", node_type_hint:"start", output:"x.csv"',
+    '# put id:"second", input_note:"x.csv", output_note:"y"'
+  ), file.path(scan_dir, "steps.R"))
+  expect_no_warning(workflow <- put(scan_dir))
+  # output still defaults to the file name
+  expect_identical(workflow$output, c("x.csv", "steps.R"))
+
+  code <- put_diagram(workflow, output = "raw", node_labels = "both")
+  expect_match(code, 'first["first"]', fixed = TRUE)
+  expect_match(code, 'second["second"]', fixed = TRUE)
+  expect_no_match(code, "-->", fixed = TRUE)
+
+  # id_note is no id: one is generated
+  writeLines('# put id_note:"note", label:"A"', file.path(scan_dir, "steps.R"))
+  generated_id <- put(scan_dir)$id
+  expect_length(generated_id, 1)
+  expect_false(generated_id %in% c("note", "", NA))
+})

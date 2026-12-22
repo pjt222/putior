@@ -888,8 +888,9 @@ process_single_file <- function(file, include_line_numbers, validate,
             properties$line_number <- line_idx
           }
           
-          # Default output to file_name if not specified
-          if (is.null(properties$output) || properties$output == "") {
+          # Default output to file_name if not specified. Not `$output`,
+          # which would also match a custom property such as output_note
+          if (is.null(properties[["output"]]) || properties[["output"]] == "") {
             properties$output <- basename(file)
           }
 
@@ -956,26 +957,27 @@ process_single_file <- function(file, include_line_numbers, validate,
 #' @keywords internal
 validate_annotation <- function(properties, line_content) {
   issues <- character()
+  # [["id"]], not $id, which would also match a custom property such as id_note
 
   # Check for empty id (but not missing - missing ids are auto-generated)
-  if (!is.null(properties$id) && properties$id == "") {
+  if (!is.null(properties[["id"]]) && properties[["id"]] == "") {
     issues <- c(issues, "Empty 'id' property - either omit id for auto-generation or provide a valid value")
   }
 
   # Note: Duplicate ID checking is done at the put() function level
   # Check for valid node_type values
-  if (!is.null(properties$node_type)) {
-    if (!properties$node_type %in% .VALID_NODE_TYPES) {
+  if (!is.null(properties[["node_type"]])) {
+    if (!properties[["node_type"]] %in% .VALID_NODE_TYPES) {
       issues <- c(issues, paste(
-        "Unusual node_type:", properties$node_type,
+        "Unusual node_type:", properties[["node_type"]],
         "(expected one of:", paste(.VALID_NODE_TYPES, collapse = ", "), ")"
       ))
     }
   }
 
   # Check for file extension consistency
-  if (!is.null(properties$input) || !is.null(properties$output)) {
-    files_mentioned <- c(properties$input, properties$output)
+  if (!is.null(properties[["input"]]) || !is.null(properties[["output"]])) {
+    files_mentioned <- c(properties[["input"]], properties[["output"]])
     files_mentioned <- files_mentioned[!is.na(files_mentioned)]
 
     for (file_ref in files_mentioned) {
@@ -1071,7 +1073,7 @@ parse_put_annotation <- function(line) {
     NULL
   } else {
     # Generate UUID if id is missing (not if it's empty)
-    if (is.null(properties$id) && requireNamespace("uuid", quietly = TRUE)) {
+    if (is.null(properties[["id"]]) && requireNamespace("uuid", quietly = TRUE)) {
       properties$id <- uuid::UUIDgenerate()
     }
     # The caller warns about pairs it could not read

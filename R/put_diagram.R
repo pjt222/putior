@@ -489,6 +489,12 @@ put_diagram <- function(workflow,
 
   # Clean the workflow data
   workflow <- workflow[!is.na(workflow$id) & workflow$id != "", ]
+  # put() leaves out the column of a property that no annotation has. Without
+  # it, `$` would return a custom one whose name starts the same: label_note
+  # for label
+  for (column_name in setdiff(c("label", "node_type", "input", "output"), names(workflow))) {
+    workflow[[column_name]] <- rep(NA_character_, nrow(workflow))
+  }
   if (nrow(workflow) == 0) {
     stop(
       "No valid workflow nodes found (all IDs are missing or empty).\n",
@@ -922,8 +928,7 @@ get_node_shape <- function(node_type, show_workflow_boundaries = TRUE) {
 #' @return Character string of the resolved label text
 #' @keywords internal
 resolve_label <- function(node, node_labels, suffix = NULL) {
-  # A workflow in which no annotation has a label has no label column
-  has_label <- !is.null(node$label) && !is.na(node$label) && node$label != ""
+  has_label <- !is.na(node$label) && node$label != ""
   raw_label <- switch(node_labels,
     "name" = node$id,
     "label" = if (has_label) node$label else node$id,

@@ -428,6 +428,11 @@ versions of 0.2.0, not putior 0.1.0.
 * `put_diagram()` no longer fails with "missing value where TRUE/FALSE
   needed" when no annotation of the workflow has a `label`. The nodes then
   show their ids, as a node without a label already did next to labeled ones
+* A custom property whose name starts like a standard one, such as
+  `label_note` or `input_file_count`, is no longer taken for `label` or
+  `input` when no annotation has the standard one. It showed up as the
+  node's label, drew an edge, changed the shape, or kept `output` from
+  defaulting to the file name
 * Annotation values may now contain the other kind of quote:
   `label:"Don't panic"` and `label:'Say "hi"'` keep their labels. Before,
   `put()` dropped any value with a quote character in it, without a warning,
