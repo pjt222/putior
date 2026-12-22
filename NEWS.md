@@ -197,10 +197,13 @@ versions of 0.2.0, not putior 0.1.0.
   - `magma`: Purple-red-yellow (high contrast, print-friendly)
   - `plasma`: Purple-pink-orange-yellow (presentations)
   - `cividis`: Blue-gray-yellow (deuteranopia/protanopia optimized)
-* All themes perceptually uniform and tested for color vision deficiencies
+* The four themes use colors of the perceptually uniform viridis palettes;
+  like all themes, they are checked for contrast also in simulated
+  deuteranopia, protanopia and tritanopia.
 
 ### Custom Theme API
-* Added `put_theme()` for creating custom color palettes (#39)
+* Added `put_theme()` for creating custom color palettes (#39). The text
+  color's key is `color`, also spelled `colour`; the outline is `stroke`.
 * New `palette` parameter on `put_diagram()` accepts `putior_theme` objects
 * Override individual node types (input, process, output, decision, artifact, start, end)
 * Base theme inheritance — customize only what you need. An override keeps
@@ -528,6 +531,26 @@ versions of 0.2.0, not putior 0.1.0.
   (`#9a3412`) and outline (`#e65100`). The text had a contrast of 3.46:1
   against the node's fill, below the 4.5:1 that WCAG asks for text, and
   the outline 2.70:1 against a white page, below 3:1.
+* The `dark`, `auto`, `minimal` and `github` themes have new colors. In
+  `dark`, `auto` and `minimal`, node text or outlines were hard to see.
+  Node text now has a contrast of at least 4.5:1 against its fill, and
+  each node's outline or fill at least 3:1 against GitHub's dark page
+  (`#0d1117`) and, for all but `dark`, against a white page. This holds
+  also in simulated deuteranopia, protanopia and tritanopia. Some picks
+  also keep node types apart in simulated deuteranopia, where they looked
+  alike before.
+  - `dark`: the input node is a lighter blue (`#01579b`, outline
+    `#039be5`), the process outline lighter, the decision node amber
+    (`#ffa000`), and the decision and start nodes have black text.
+  - `auto`: all nodes but artifacts have black text (white reached only
+    2.15:1 to 4.23:1), and the input fill is lighter (`#60a5fa`), so that
+    it differs from the process node; the decision and start outlines are
+    darker.
+  - `minimal`: darker artifact and start outlines.
+  - `github`: the input node is sky blue with a blue outline (`#0284c7`),
+    which tells it apart from the process node also in simulated
+    deuteranopia, where their fills look alike; the decision and start
+    outlines are darker, and the output and end text too.
 
 ## Fixes to features that are new in 0.2.0
 
@@ -535,6 +558,22 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
+  with an outline or fill of at least 3:1 against a white page and against
+  GitHub's dark page (`#0d1117`). Several nodes reached neither: light
+  nodes with light outlines against white (`magma`'s output node: outline
+  1.05:1, fill 2.02:1), and dark input nodes with dark outlines against
+  the dark page. The new outlines are colors of each theme's own palette;
+  a few were picked to keep 3:1 also in simulated color-blind vision.
+  `magma`'s start node has a darker fill (`#f1605d`), which tells it apart
+  from the output node also in simulated deuteranopia. All outlines but
+  the artifact's (gray, as before) now come from one part of each theme's
+  palette, in two or three close shades: teal in `viridis`, red to pink in
+  `magma` and `plasma`, gray in `cividis`. The fills, unchanged but for
+  `magma`'s start node, tell the node types apart.
+* A `put_theme()` palette inherits the new colors of its base theme, the
+  text color included, for every theme whose colors changed (see the
+  entries above and under Bug Fixes).
 * `put_auto()` and `put_generate()` name a file as `put()` does, by its
   path below the scanned folder: in `put_auto()`'s warning
   `Error processing <file>` (which `put_generate()` gives too) and in
@@ -661,6 +700,23 @@ development version.
   in different folders now get one subgraph each instead of sharing one, and
   the subgraph label then includes as much of the folder path as it takes
   to tell them apart (`x/load.R`, `a/x/load.R`). (#45, #46)
+* With `show_source_info = TRUE` and `source_info_style = "subgraph"`, the
+  subgraphs have no fill and a gray border (`classDef sourceFile
+  fill:none,stroke:#808080`), so that their nodes show on the page. On
+  Mermaid's subgraph fill, `#474949` with its dark theme, nodes of several
+  themes had less than 3:1 (the `dark` theme's process node: 1.44:1). The
+  border has 3.95:1 against white and 4.79:1 against GitHub's dark page
+  (`#0d1117`). In the classic look that putior sets by default, Mermaid's
+  own border had 2.47:1 against white with Mermaid's default theme, and
+  2.21:1 against `#0d1117` with its dark theme. A subgraph color set in
+  `mermaid_config` (`themeVariables`: `clusterBkg`, `clusterBorder`, as a
+  hex color, or as `"none"` in any letter case) takes the place of
+  putior's fill or border; putior writes it into the class, so that Mermaid
+  draws it in the classic and the neo look, whether or not the page sets a
+  Mermaid theme. For any other value it warns and keeps its own fill or
+  border. With `style_nodes = FALSE`, putior writes no class and checks no
+  value, and subgraphs keep Mermaid's fill and border, or, where Mermaid
+  applies them, those that `mermaid_config` sets.
 * Fixed ACP `put_generate()` called with invalid `output = "raw"` (now supported)
 * Fixed MCP theme enum missing viridis family themes
 * Fixed ACP theme extraction regex missing colorblind-safe themes

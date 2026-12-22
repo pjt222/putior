@@ -53,7 +53,10 @@
 #'   to nodes with node_type "start" and "end". When TRUE, these nodes get distinctive
 #'   workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.
 #' @param style_nodes Logical indicating whether to apply styling based on node_type.
-#'   A node without node_type is styled as a process, the default.
+#'   A node without node_type is styled as a process, the default. With
+#'   \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+#'   it also draws the file subgraphs without a fill and with a gray border (see
+#'   the section on labels and ids).
 #' @param theme Character string specifying color theme. Options:
 #'   \itemize{
 #'     \item "light" - Default light theme with bright colors (default)
@@ -121,7 +124,11 @@
 #'       keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 #'       out with a warning, because a theme in the diagram overrides the
 #'       host's light or dark theme; use \code{theme} or \code{palette} for
-#'       node colors.
+#'       node colors. Subgraph colors given as \code{themeVariables}
+#'       (\code{clusterBkg}, \code{clusterBorder}) take the place of
+#'       putior's subgraph fill and border; give them as hex colors such as
+#'       \code{"#ffe4e1"}, or as \code{"none"} (see the section on labels and
+#'       ids).
 #'   }
 #' @param accessibility Logical. When TRUE (default), the diagram carries
 #'   accessibility metadata that screen readers announce: \code{accTitle}
@@ -171,8 +178,24 @@
 #' gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
 #' and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 #' that is already valid (\code{a_b}) keeps its form. With
-#' \code{source_info_style = "subgraph"}, each source file becomes a subgraph
-#' with the id \code{file_<name>}.
+#' \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+#' each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
+#' subgraphs have no fill and a gray border (class \code{sourceFile}), so
+#' that their nodes show on the page the theme is made for, and the border
+#' has a contrast of at least 3:1 against a white page and GitHub's dark page.
+#' A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
+#' of \code{mermaid_config} takes the place of the fill or the border. putior
+#' writes it into the class, because Mermaid ignores \code{clusterBorder} in
+#' its neo look (11.17.2 and later) and, from version 12, both where the page
+#' sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
+#' does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}), and
+#' \code{"none"}, in any letter case, for no fill or no border; for any
+#' other value it warns and keeps its own fill or border. With
+#' \code{style_nodes = FALSE}, putior writes no class and checks no value:
+#' only Mermaid applies them, where it does.
+#' Subgraph titles, like edges, have the color of the page's Mermaid theme,
+#' which should therefore suit the page: Mermaid's default theme on a dark
+#' page draws dark titles on it.
 #'
 #' @section Size limits:
 #' Mermaid draws at most 500 edges and 50,000 characters (not counting the
@@ -535,6 +558,17 @@ put_diagram <- function(workflow,
   if (style_nodes) {
     putior_log("DEBUG", "Applying '{theme}' theme styling")
     styling <- generate_node_styling(combined_workflow, theme, show_workflow_boundaries, palette)
+    # Subgraphs without a fill, so that their nodes sit on the page the
+    # theme's colors are made for, not on Mermaid's subgraph fill (#474949
+    # with Mermaid's dark theme), and with a gray border, 3.95:1 against
+    # white and 4.79:1 against GitHub's dark page (#0d1117), unless
+    # mermaid_config sets other subgraph colors. A class line, not a style
+    # line: Mermaid counts the target of a style line as a node
+    subgraph_ids <- attr(node_definitions, "subgraph_ids")
+    if (length(subgraph_ids) > 0) {
+      styling <- c(styling, paste0("    classDef sourceFile ", source_file_subgraph_style(mermaid_config)),
+                   paste0("    class ", paste(subgraph_ids, collapse = ","), " sourceFile"))
+    }
     if (length(styling) > 0) {
       mermaid_lines <- c(mermaid_lines, "", "    %% Styling", styling)
     }
@@ -635,42 +669,42 @@ get_theme_colors <- function(theme) {
       "end" = "fill:#e8f5e8,stroke:#2e7d32,stroke-width:3px,color:#1b5e20"
     ),
     "dark" = list(
-      "input" = "fill:#1a237e,stroke:#3f51b5,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#4a148c,stroke:#9c27b0,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#01579b,stroke:#039be5,stroke-width:2px,color:#ffffff",
+      "process" = "fill:#4a148c,stroke:#ab47bc,stroke-width:2px,color:#ffffff",
       "output" = "fill:#1b5e20,stroke:#4caf50,stroke-width:2px,color:#ffffff",
-      "decision" = "fill:#e65100,stroke:#ff9800,stroke-width:2px,color:#ffffff",
+      "decision" = "fill:#ffa000,stroke:#ff9800,stroke-width:2px,color:#000000",
       "artifact" = "fill:#2d2d2d,stroke:#888888,stroke-width:1px,color:#ffffff",
-      "start" = "fill:#ff6f00,stroke:#ff9800,stroke-width:3px,color:#ffffff",
+      "start" = "fill:#ff6f00,stroke:#ff9800,stroke-width:3px,color:#000000",
       "end" = "fill:#2e7d32,stroke:#4caf50,stroke-width:3px,color:#ffffff"
     ),
     "auto" = list(
       # GitHub-compatible auto theme using solid colors that work in both modes
-      "input" = "fill:#3b82f6,stroke:#1d4ed8,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#8b5cf6,stroke:#6d28d9,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#10b981,stroke:#047857,stroke-width:2px,color:#ffffff",
-      "decision" = "fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#60a5fa,stroke:#1d4ed8,stroke-width:2px,color:#000000",
+      "process" = "fill:#8b5cf6,stroke:#6d28d9,stroke-width:2px,color:#000000",
+      "output" = "fill:#10b981,stroke:#047857,stroke-width:2px,color:#000000",
+      "decision" = "fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#000000",
       "artifact" = "fill:#6b7280,stroke:#374151,stroke-width:1px,color:#ffffff",
-      "start" = "fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#ffffff",
-      "end" = "fill:#10b981,stroke:#047857,stroke-width:3px,color:#ffffff"
+      "start" = "fill:#f59e0b,stroke:#b45309,stroke-width:3px,color:#000000",
+      "end" = "fill:#10b981,stroke:#047857,stroke-width:3px,color:#000000"
     ),
     "minimal" = list(
       "input" = "fill:#f8fafc,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "process" = "fill:#f1f5f9,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "output" = "fill:#f8fafc,stroke:#64748b,stroke-width:1px,color:#1e293b",
       "decision" = "fill:#fef3c7,stroke:#92400e,stroke-width:1px,color:#1e293b",
-      "artifact" = "fill:#e2e8f0,stroke:#94a3b8,stroke-width:1px,color:#475569",
-      "start" = "fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e",
+      "artifact" = "fill:#e2e8f0,stroke:#64748b,stroke-width:1px,color:#475569",
+      "start" = "fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#92400e",
       "end" = "fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d"
     ),
     "github" = list(
       # Optimized specifically for GitHub README files with maximum compatibility
-      "input" = "fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af",
+      "input" = "fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985",
       "process" = "fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6",
-      "output" = "fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d",
-      "decision" = "fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e",
+      "output" = "fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534",
+      "decision" = "fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#92400e",
       "artifact" = "fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#374151",
-      "start" = "fill:#fef3c7,stroke:#d97706,stroke-width:3px,color:#92400e",
-      "end" = "fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#15803d"
+      "start" = "fill:#fef3c7,stroke:#b45309,stroke-width:3px,color:#92400e",
+      "end" = "fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#166534"
     ),
 
     # VIRIDIS FAMILY - Colorblind-safe, perceptually uniform palettes
@@ -679,49 +713,49 @@ get_theme_colors <- function(theme) {
     "viridis" = list(
       # Classic colorblind-safe palette (purple -> blue -> green -> yellow)
       # Most widely tested and validated for accessibility
-      "input" = "fill:#440154,stroke:#31688e,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#440154,stroke:#21918c,stroke-width:2px,color:#ffffff",
       "process" = "fill:#31688e,stroke:#21918c,stroke-width:2px,color:#ffffff",
       "output" = "fill:#35b779,stroke:#21918c,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fde725,stroke:#90d743,stroke-width:2px,color:#000000",
+      "decision" = "fill:#fde725,stroke:#1f9e89,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#b5de2b,stroke:#90d743,stroke-width:3px,color:#000000",
+      "start" = "fill:#b5de2b,stroke:#1f9e89,stroke-width:3px,color:#000000",
       "end" = "fill:#35b779,stroke:#21918c,stroke-width:3px,color:#000000"
     ),
 
     "magma" = list(
       # Warm colorblind-safe palette (black -> purple -> red -> yellow)
       # High contrast, excellent for print and presentations
-      "input" = "fill:#3b0f70,stroke:#8c2981,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#3b0f70,stroke:#cd4071,stroke-width:2px,color:#ffffff",
       "process" = "fill:#b63679,stroke:#de4968,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#fe9f6d,stroke:#fcfdbf,stroke-width:2px,color:#000000",
-      "decision" = "fill:#fcfdbf,stroke:#feb078,stroke-width:2px,color:#000000",
+      "output" = "fill:#fe9f6d,stroke:#de4968,stroke-width:2px,color:#000000",
+      "decision" = "fill:#fcfdbf,stroke:#de4968,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#feb078,stroke:#fe9f6d,stroke-width:3px,color:#000000",
+      "start" = "fill:#f1605d,stroke:#b63679,stroke-width:3px,color:#000000",
       "end" = "fill:#fe9f6d,stroke:#de4968,stroke-width:3px,color:#000000"
     ),
 
     "plasma" = list(
       # Vibrant colorblind-safe palette (purple -> pink -> orange -> yellow)
       # Bold colors ideal for presentations and digital displays
-      "input" = "fill:#0d0887,stroke:#5302a3,stroke-width:2px,color:#ffffff",
-      "process" = "fill:#7e03a8,stroke:#b83289,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#f89540,stroke:#fdca26,stroke-width:2px,color:#000000",
-      "decision" = "fill:#f0f921,stroke:#fdca26,stroke-width:2px,color:#000000",
+      "input" = "fill:#0d0887,stroke:#d8576b,stroke-width:2px,color:#ffffff",
+      "process" = "fill:#7e03a8,stroke:#d8576b,stroke-width:2px,color:#ffffff",
+      "output" = "fill:#f89540,stroke:#cc4778,stroke-width:2px,color:#000000",
+      "decision" = "fill:#f0f921,stroke:#cc4778,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
-      "start" = "fill:#fdca26,stroke:#f89540,stroke-width:3px,color:#000000",
+      "start" = "fill:#fdca26,stroke:#cc4778,stroke-width:3px,color:#000000",
       "end" = "fill:#f89540,stroke:#cc4778,stroke-width:3px,color:#000000"
     ),
 
     "cividis" = list(
       # Optimized specifically for deuteranopia and protanopia (blue -> gray -> yellow)
       # Maximum colorblind safety with blue-yellow only palette
-      "input" = "fill:#00204d,stroke:#355f8d,stroke-width:2px,color:#ffffff",
+      "input" = "fill:#00204d,stroke:#8a8779,stroke-width:2px,color:#ffffff",
       "process" = "fill:#355f8d,stroke:#7d7c78,stroke-width:2px,color:#ffffff",
-      "output" = "fill:#cae11f,stroke:#ffe945,stroke-width:2px,color:#000000",
-      "decision" = "fill:#ffe945,stroke:#cae11f,stroke-width:2px,color:#000000",
+      "output" = "fill:#cae11f,stroke:#7d7c78,stroke-width:2px,color:#000000",
+      "decision" = "fill:#ffe945,stroke:#7d7c78,stroke-width:2px,color:#000000",
       "artifact" = "fill:#e8e8e8,stroke:#757575,stroke-width:1px,color:#333333",
       "start" = "fill:#a69d75,stroke:#7d7c78,stroke-width:3px,color:#000000",
-      "end" = "fill:#cae11f,stroke:#a69d75,stroke-width:3px,color:#000000"
+      "end" = "fill:#cae11f,stroke:#7d7c78,stroke-width:3px,color:#000000"
     ),
 
     # Default to light theme
@@ -929,6 +963,81 @@ mermaid_config_lines <- function(mermaid_config) {
     }
   }
   c("config:", yaml_mapping_lines(mermaid_config, "  ", config_error))
+}
+
+#' A string as a warning shows it, quoted: characters beyond ASCII as
+#' <U+XXXX>, so that an invisible one shows, and bytes that are not UTF-8 as
+#' <xx>; cut after max_characters characters of the shown text, before an
+#' escape it writes rather than inside one, so that the advice after it
+#' stays within R's warning length. enc2utf8() reads an unmarked string in
+#' the session's encoding, so what such a string shows depends on the
+#' session. Built from the code points: iconv() can hang on a "bytes" string
+#' that is not UTF-8, and nchar() and substr() fail on one
+#' @param value A string (not NA)
+#' @param max_characters The most characters shown before "..."
+#' @return The string, deparsed
+#' @noRd
+shown_string <- function(value, max_characters = 50L) {
+  text <- enc2utf8(value)
+  if (validUTF8(text)) {
+    units <- utf8ToInt(text)
+    escape <- "<U+%04X>"
+  } else {
+    units <- as.integer(charToRaw(text))
+    escape <- "<%02x>"
+  }
+  first_units <- units[seq_len(min(length(units), max_characters + 1L))]
+  tokens <- vapply(first_units, function(unit) {
+    if (unit < 128L) intToUtf8(unit) else sprintf(escape, unit)
+  }, character(1))
+  kept <- cumsum(nchar(tokens)) <= max_characters
+  shown <- paste(tokens[kept], collapse = "")
+  if (sum(kept) < length(units)) shown <- paste0(shown, "...")
+  deparse1(shown)
+}
+
+#' The style of the source-file subgraphs: no fill and a gray border, or the
+#' subgraph colors that mermaid_config sets (themeVariables clusterBkg and
+#' clusterBorder, as hex colors or "none"). They go into the class, not only
+#' the frontmatter: Mermaid ignores clusterBorder in its neo look (11.17.2
+#' and later), and Mermaid 12 ignores both where the page sets no theme
+#' @param mermaid_config "classic", "none", NULL or a named list, as
+#'   mermaid_config_lines() accepts it
+#' @return A classDef style string
+#' @noRd
+source_file_subgraph_style <- function(mermaid_config) {
+  theme_variables <- if (is.list(mermaid_config)) mermaid_config[["themeVariables"]]
+  own_color <- function(key, putior_color, property) {
+    if (!is.list(theme_variables) || !key %in% names(theme_variables)) {
+      return(putior_color)
+    }
+    value <- theme_variables[[key]]
+    # "none" in any case, as CSS takes it, also with a name (a value taken
+    # from a named vector, as cols["bkg"], keeps it, and a hex color passes
+    # with one too)
+    if (is.character(value) && length(value) == 1L && !is.na(value) &&
+        grepl("^none$", value, ignore.case = TRUE)) {
+      return("none")
+    }
+    if (is_valid_hex_color(value)) {
+      return(value)
+    }
+    shown <- if (is.character(value) && length(value) == 1L && !is.na(value)) {
+      shown_string(value)
+    } else {
+      shown_other <- deparse1(value)
+      if (nchar(shown_other) > 60) paste0(substr(shown_other, 1, 57), "...") else shown_other
+    }
+    warning(
+      "mermaid_config: themeVariables ", key, " = ", shown, " is not a hex color or \"none\"; ",
+      "give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as \"#ffe4e1\", and a color name ",
+      "in its hex form (\"red\" is \"#ff0000\"). The file subgraphs keep putior's ", property, ".",
+      call. = FALSE
+    )
+    putior_color
+  }
+  paste0("fill:", own_color("clusterBkg", "none", "fill (none)"),
+         ",stroke:", own_color("clusterBorder", "#808080", "border (#808080)"))
 }
 
 #' YAML lines for a named list of scalars and nested named lists
@@ -1653,11 +1762,13 @@ click_tooltip <- function(file_name, line_number = NULL) {
 #' @param workflow Data frame containing workflow nodes
 #' @param node_labels What to show in node labels ("name", "label", "both")
 #' @param show_workflow_boundaries Whether to apply special styling to start/end nodes
-#' @return Character vector of Mermaid subgraph definitions
+#' @return Character vector of Mermaid subgraph definitions, with the
+#'   subgraph ids in its attribute \code{subgraph_ids}
 #' @keywords internal
 generate_file_subgraphs <- function(workflow, node_labels = "label",
                                     show_workflow_boundaries = TRUE) {
   subgraph_lines <- character()
+  subgraph_ids <- character()
   workflow <- ensure_mermaid_ids(workflow)
 
   # Helper function to check if a row is an artifact
@@ -1753,6 +1864,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
       suffix_number <- suffix_number + 1L
     }
     taken_ids <- c(taken_ids, subgraph_id)
+    subgraph_ids <- c(subgraph_ids, subgraph_id)
 
     # Start subgraph
     safe_file_label <- sanitize_mermaid_label(file_label, line_start = subgraph_id)
@@ -1776,6 +1888,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
     subgraph_lines <- c(subgraph_lines, "")
   }
 
+  attr(subgraph_lines, "subgraph_ids") <- subgraph_ids
   return(subgraph_lines)
 }
 

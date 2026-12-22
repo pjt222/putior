@@ -126,6 +126,42 @@ add_case("no_workflow_boundaries", pipeline, show_workflow_boundaries = FALSE)
 add_case("no_node_styles", pipeline, style_nodes = FALSE)
 add_case("source_info_inline", pipeline, show_source_info = TRUE)
 add_case("source_info_subgraph", pipeline, show_source_info = TRUE, source_info_style = "subgraph")
+# Subgraphs without a fill and with a grey border: also with Mermaid 12's
+# own defaults, and with Mermaid's fill when no node is styled
+add_case("source_info_subgraph_mermaid_defaults", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph", mermaid_config = "none")
+add_case("source_info_subgraph_no_node_styles", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph", style_nodes = FALSE)
+# Subgraph colours set in mermaid_config replace putior's fill or border, in
+# the classic look and in the neo look, which ignores clusterBorder in the
+# frontmatter (Mermaid 11.17.2 and later)
+add_case("source_info_subgraph_own_fill", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic", themeVariables = list(clusterBkg = "#ffe4e1")))
+add_case("source_info_subgraph_own_colours", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "#ffe4e1", clusterBorder = "#c71585")))
+add_case("source_info_subgraph_own_colours_neo", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "neo",
+                               themeVariables = list(clusterBkg = "#ffe4e1", clusterBorder = "#c71585")))
+add_case("source_info_subgraph_own_colours_short_and_alpha", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
+add_case("source_info_subgraph_own_colours_four_digits", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "#fee8", clusterBorder = "#c718")))
+add_case("source_info_subgraph_own_none", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "none", clusterBorder = "none")))
+add_case("source_info_subgraph_own_none_upper_case", pipeline, show_source_info = TRUE,
+         source_info_style = "subgraph",
+         mermaid_config = list(look = "classic",
+                               themeVariables = list(clusterBkg = "NONE", clusterBorder = "None")))
 for (protocol in c("vscode", "file")) {
   add_case(paste0("clicks_", protocol), pipeline, enable_clicks = TRUE, click_protocol = protocol)
 }
@@ -388,21 +424,26 @@ match_lines <- function(code_lines, pattern) {
 # Node definitions are lines such as `    id["label"]`, `    id(["label"])`
 # or `    id{"label"}`; edges, class, click and subgraph lines never put a
 # shape bracket right after the id. Artifacts, and only artifacts, use the
-# cylinder `id[("file")]`.
+# cylinder `id[("file")]`. Class lines name nodes, except the one for the
+# class sourceFile, which names the subgraphs that putior draws without a
+# fill when it styles nodes.
 describe_diagram <- function(code_lines) {
   definitions <- match_lines(code_lines, "^\\s+([A-Za-z0-9_]+)(\\[\\(|[\\[\\(\\{>])")
   definition_ids <- vapply(definitions, function(match) match[2], character(1))
   is_artifact <- vapply(definitions, function(match) match[3] == "[(", logical(1))
-  references <- match_lines(code_lines, "^\\s+(?:class|click)\\s+(\\S+)")
+  class_lines <- match_lines(code_lines, "^\\s+class\\s+(\\S+)\\s+(\\S+)")
+  names_subgraphs <- vapply(class_lines, function(match) match[3] == "sourceFile", logical(1))
   clicks <- match_lines(code_lines, "^\\s+click\\s+(\\S+)")
   subgraphs <- match_lines(code_lines, "^\\s*subgraph\\s+([^\\s\\[]+)")
+  # A class line may list several ids: class a,b processStyle
+  listed_ids <- function(matches) {
+    as.character(unlist(lapply(matches, function(match) strsplit(match[2], ",", fixed = TRUE)[[1]])))
+  }
   list(
     defined_node_ids = I(definition_ids[!is_artifact]),
     defined_artifact_ids = I(definition_ids[is_artifact]),
-    # A class line may list several ids: class a,b processStyle
-    referenced_ids = I(as.character(unlist(lapply(references, function(match) {
-      strsplit(match[2], ",", fixed = TRUE)[[1]]
-    })))),
+    referenced_ids = I(c(listed_ids(class_lines[!names_subgraphs]), listed_ids(clicks))),
+    subgraph_class_ids = I(listed_ids(class_lines[names_subgraphs])),
     click_ids = I(vapply(clicks, function(match) match[2], character(1))),
     defined_subgraph_ids = I(vapply(subgraphs, function(match) match[2], character(1)))
   )
@@ -545,6 +586,30 @@ manifest <- lapply(cases, function(case) {
       }
     }
     entry <- c(entry, describe_diagram(code_lines))
+    # How the subgraphs are drawn, worked out from the case's arguments. With
+    # node styles: in the fill or border that mermaid_config sets for them,
+    # a hex color (#rgb, #rgba, #rrggbb or #rrggbbaa) or "none" (no fill, no
+    # border); else in putior's, no fill ("none") and a border of 3:1
+    # against both pages ("contrast"). Without node styles: as Mermaid draws
+    # them ("mermaid")
+    styles_subgraphs <- as_flag(case$args$style_nodes, TRUE) && length(entry$defined_subgraph_ids) > 0
+    config <- case$args$mermaid_config
+    own_colours <- if (is.list(config) && is.list(config$themeVariables)) config$themeVariables else list()
+    subgraph_colour <- function(own, putior_colour) {
+      if (!styles_subgraphs) return("mermaid")
+      hex <- "^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+      own_hex <- is.character(own) && length(own) == 1 && grepl(hex, own)
+      own_none <- is.character(own) && length(own) == 1 && grepl("^none$", own, ignore.case = TRUE)
+      if (own_none) {
+        "none"
+      } else if (own_hex) {
+        own
+      } else {
+        putior_colour
+      }
+    }
+    entry$subgraph_fill <- subgraph_colour(own_colours$clusterBkg, "none")
+    entry$subgraph_border <- subgraph_colour(own_colours$clusterBorder, "contrast")
     # A wrong expectation fails this case (as a nodes problem), not the run
     entry$expected_node_styles <- tryCatch(
       expected_node_styles(case, c(entry$defined_node_ids, entry$defined_artifact_ids)),

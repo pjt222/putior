@@ -295,9 +295,9 @@ flowchart TD
     revenue_analysis --> data_warehouse
     cohort_analysis --> data_warehouse
 
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
 
     class web_logs,app_events,crm_data,finance_data inputStyle
     class parse_logs,parse_events,extract_crm,extract_finance processStyle

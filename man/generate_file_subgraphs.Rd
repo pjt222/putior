@@ -18,7 +18,8 @@ generate_file_subgraphs(
 \item{show_workflow_boundaries}{Whether to apply special styling to start/end nodes}
 }
 \value{
-Character vector of Mermaid subgraph definitions
+Character vector of Mermaid subgraph definitions, with the
+subgraph ids in its attribute \code{subgraph_ids}
 }
 \description{
 Groups workflow nodes by their source file into Mermaid subgraphs,

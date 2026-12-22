@@ -86,7 +86,10 @@ to nodes with node_type "start" and "end". When TRUE, these nodes get distinctiv
 workflow boundary styling (icons, colors). When FALSE, they render as regular nodes.}
 
 \item{style_nodes}{Logical indicating whether to apply styling based on node_type.
-A node without node_type is styled as a process, the default.}
+A node without node_type is styled as a process, the default. With
+\code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+it also draws the file subgraphs without a fill and with a gray border (see
+the section on labels and ids).}
 
 \item{theme}{Character string specifying color theme. Options:
 \itemize{
@@ -162,7 +165,11 @@ to change the configuration, use this argument rather than a
 keys), such as \code{list(look = "neo")}. A \code{theme} key is left
 out with a warning, because a theme in the diagram overrides the
 host's light or dark theme; use \code{theme} or \code{palette} for
-node colors.
+node colors. Subgraph colors given as \code{themeVariables}
+(\code{clusterBkg}, \code{clusterBorder}) take the place of
+putior's subgraph fill and border; give them as hex colors such as
+\code{"#ffe4e1"}, or as \code{"none"} (see the section on labels and
+ids).
 }}
 
 \item{accessibility}{Logical. When TRUE (default), the diagram carries
@@ -222,8 +229,24 @@ with a digit or is a Mermaid keyword (such as \code{end} or \code{class})
 gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
 and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
 that is already valid (\code{a_b}) keeps its form. With
-\code{source_info_style = "subgraph"}, each source file becomes a subgraph
-with the id \code{file_<name>}.
+\code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
+each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
+subgraphs have no fill and a gray border (class \code{sourceFile}), so
+that their nodes show on the page the theme is made for, and the border
+has a contrast of at least 3:1 against a white page and GitHub's dark page.
+A \code{clusterBkg} or \code{clusterBorder} in the \code{themeVariables}
+of \code{mermaid_config} takes the place of the fill or the border. putior
+writes it into the class, because Mermaid ignores \code{clusterBorder} in
+its neo look (11.17.2 and later) and, from version 12, both where the page
+sets no Mermaid theme. It takes only hex colors, as \code{put_theme()}
+does (\code{#RGB}, \code{#RGBA}, \code{#RRGGBB} or \code{#RRGGBBAA}), and
+\code{"none"}, in any letter case, for no fill or no border; for any
+other value it warns and keeps its own fill or border. With
+\code{style_nodes = FALSE}, putior writes no class and checks no value:
+only Mermaid applies them, where it does.
+Subgraph titles, like edges, have the color of the page's Mermaid theme,
+which should therefore suit the page: Mermaid's default theme on a dark
+page draws dark titles on it.
 }
 
 \section{Size limits}{

@@ -12,9 +12,11 @@ diagram_ids <- function(diagram) {
     edge_line <- sub("\\|.*\\|", "", edge_line)
     trimws(strsplit(edge_line, "-->", fixed = TRUE)[[1]])
   }))
-  # A class line may list several ids: class a,b processStyle
-  referenced <- sub("^\\s+(class|click)\\s+(\\S+).*$", "\\2",
-                    grep("^\\s+(class|click)\\s", code_lines, value = TRUE))
+  # A class line may list several ids: class a,b processStyle. The class
+  # sourceFile names subgraphs, not nodes
+  reference_lines <- grep("^\\s+(class|click)\\s", code_lines, value = TRUE)
+  reference_lines <- reference_lines[!grepl("^\\s+class\\s+\\S+\\s+sourceFile$", reference_lines)]
+  referenced <- sub("^\\s+(class|click)\\s+(\\S+).*$", "\\2", reference_lines)
   referenced <- unlist(strsplit(referenced, ",", fixed = TRUE))
   list(defined = defined, used = unique(c(edge_ends, referenced)))
 }
@@ -210,6 +212,157 @@ test_that("subgraphs fall back to file_name without a file_path column", {
                          source_info_style = "subgraph", output = "raw")
 
   expect_equal(subgraph_ids_of(diagram), c("file_load", "file_use"))
+})
+
+test_that("styled diagrams draw subgraphs without a fill and with a visible border", {
+  workflow <- subgraph_workflow(c("load", "use", "file_load"),
+                                c("/p/load.R", "/p/use.R", "/p/x/load.R"))
+
+  diagram <- put_diagram(workflow, show_source_info = TRUE,
+                         source_info_style = "subgraph", output = "raw")
+  code_lines <- trimws(strsplit(diagram, "\n", fixed = TRUE)[[1]])
+
+  subgraph_class <- grep("^classDef sourceFile ", code_lines, value = TRUE)
+  expect_length(subgraph_class, 1)
+  subgraph_style <- sub("^classDef sourceFile ", "", subgraph_class)
+  expect_true(grepl("(^|,)fill:none(,|$)", subgraph_style))
+  # Only a fill and a border colour: the check below reads the colour alone,
+  # so a stroke-opacity or a stroke-width would go unnoticed
+  expect_setequal(sub(":.*", "", strsplit(subgraph_style, ",", fixed = TRUE)[[1]]),
+                  c("fill", "stroke"))
+  # The border has 3:1 against a white page and GitHub's dark page, like
+  # the nodes' edges (WCAG 1.4.11)
+  for (page in c("#ffffff", "#0d1117")) {
+    expect_gte(contrast_ratio(style_colour(subgraph_style, "stroke"), page), 3,
+               label = paste("subgraph border on", page))
+  }
+  # One class line names every subgraph, with the ids the subgraph lines use
+  expect_equal(grep(" sourceFile$", grep("^class ", code_lines, value = TRUE), value = TRUE),
+               paste0("class ", paste(subgraph_ids_of(diagram), collapse = ","), " sourceFile"))
+  # Not a style line: Mermaid counts the target of a style line as a node
+  expect_false(any(grepl("^style ", code_lines)))
+})
+
+test_that("subgraphs keep Mermaid's fill without node styles", {
+  workflow <- subgraph_workflow(c("load", "use"), c("/p/load.R", "/p/use.R"))
+
+  unstyled <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",
+                          style_nodes = FALSE, output = "raw")
+  inline <- put_diagram(workflow, show_source_info = TRUE, output = "raw")
+
+  expect_length(subgraph_ids_of(unstyled), 2)
+  expect_false(grepl("sourceFile", unstyled, fixed = TRUE))
+  expect_false(grepl("sourceFile", inline, fixed = TRUE))
+})
+
+test_that("subgraph colours set in mermaid_config go into the sourceFile class", {
+  workflow <- subgraph_workflow(c("load", "use"), c("/p/load.R", "/p/use.R"))
+  subgraph_lines <- function(theme_variables) {
+    config <- list(look = "classic", themeVariables = theme_variables)
+    diagram <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",
+                           mermaid_config = config, output = "raw")
+    code_lines <- trimws(strsplit(diagram, "\n", fixed = TRUE)[[1]])
+    list(class_def = grep("^classDef sourceFile ", code_lines, value = TRUE),
+         class = grep("^class \\S+ sourceFile$", code_lines, value = TRUE))
+  }
+
+  # In the class, so that the classic and the neo look draw them whether or
+  # not the page sets a Mermaid theme; not only in the frontmatter, which
+  # the neo look of Mermaid 11.17.2 and later ignores for clusterBorder
+  expect_no_warning(own_fill <- subgraph_lines(list(clusterBkg = "#ffe4e1")))
+  expect_equal(own_fill$class_def, "classDef sourceFile fill:#ffe4e1,stroke:#808080")
+  expect_length(own_fill$class, 1)
+  expect_no_warning(own_border <- subgraph_lines(list(clusterBorder = "#C71585", primaryColor = "#ffffff")))
+  expect_equal(own_border$class_def, "classDef sourceFile fill:none,stroke:#C71585")
+  expect_no_warning(own_four <- subgraph_lines(list(clusterBkg = "#fee8", clusterBorder = "#C718")))
+  expect_equal(own_four$class_def, "classDef sourceFile fill:#fee8,stroke:#C718")
+  expect_no_warning(own_none <- subgraph_lines(list(clusterBkg = "none", clusterBorder = "none")))
+  expect_equal(own_none$class_def, "classDef sourceFile fill:none,stroke:none")
+  # "none" in any case, as CSS takes it
+  expect_no_warning(own_none_upper <- subgraph_lines(list(clusterBkg = "NONE",
+                                                         clusterBorder = "None")))
+  expect_equal(own_none_upper$class_def, "classDef sourceFile fill:none,stroke:none")
+  # A named value, as cols["bkg"] gives it; "none" as the border, where
+  # putior's own (#808080) differs from it
+  expect_no_warning(own_named <- subgraph_lines(list(clusterBkg = c(bkg = "#ffe4e1"),
+                                                    clusterBorder = c(border = "none"))))
+  expect_equal(own_named$class_def, "classDef sourceFile fill:#ffe4e1,stroke:none")
+  expect_no_warning(own_both <- subgraph_lines(list(clusterBkg = "#fee", clusterBorder = "#c7158580")))
+  expect_equal(own_both$class_def, "classDef sourceFile fill:#fee,stroke:#c7158580")
+  expect_length(own_both$class, 1)
+
+  # Other theme variables leave putior's fill and border in place
+  others <- subgraph_lines(list(primaryColor = "#ffffff"))
+  expect_equal(others$class_def, "classDef sourceFile fill:none,stroke:#808080")
+
+  # Anything but a hex color or "none" is refused, as put_theme() refuses it: putior
+  # warns and keeps its own fill and border. (In the frontmatter, a mistyped
+  # color drew no border, or a solid box.)
+  # "#fff\n" would end the classDef line and start another
+  for (bad_color in list("c71585", "#c7158", "red", "nones", "none\n", "#fff\n", 5, TRUE, list())) {
+    expect_warning(typo <- subgraph_lines(list(clusterBorder = bad_color)),
+                   paste0("themeVariables clusterBorder = ", deparse1(bad_color), ' is not a hex color or "none"'),
+                   fixed = TRUE)
+    expect_equal(typo$class_def, "classDef sourceFile fill:none,stroke:#808080")
+  }
+  # The warning names the accepted forms and what the subgraphs keep
+  expect_warning(bad_fill <- subgraph_lines(list(clusterBkg = "")),
+                 paste0('themeVariables clusterBkg = "" is not a hex color or "none"; give one as #RGB, ',
+                        "#RGBA, #RRGGBB or #RRGGBBAA"),
+                 fixed = TRUE)
+  expect_equal(bad_fill$class_def, "classDef sourceFile fill:none,stroke:#808080")
+  expect_warning(subgraph_lines(list(clusterBkg = "pink")), "keep putior's fill (none).", fixed = TRUE)
+  # An invisible character shows, and a long value is cut short
+  expect_warning(subgraph_lines(list(clusterBkg = "#ffe4e1\u200b")),
+                 'clusterBkg = "#ffe4e1<U+200B>" is not a hex color', fixed = TRUE)
+  long_message <- tryCatch(subgraph_lines(list(clusterBkg = strrep("a", 1400))), warning = conditionMessage)
+  expect_true(grepl(paste0('clusterBkg = "', strrep("a", 50), '..." is not a hex color'), long_message, fixed = TRUE))
+  expect_warning(subgraph_lines(list(clusterBkg = stats::setNames(as.list(1:40), paste0("k", 1:40)))),
+                 "clusterBkg = list(k1 = 1L, k2 = 2L, k3 = 3L, k4 = 4L, k5 = 5L, k6 = 6L... is not",
+                 fixed = TRUE)
+  expect_true(endsWith(long_message, "keep putior's fill (none)."))
+  expect_lt(nchar(long_message), 400)
+  # The cut falls after 50 characters, before an escape rather than inside one
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("a", 50))),
+                 paste0('clusterBkg = "', strrep("a", 50), '" is not'), fixed = TRUE)
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("a", 51))),
+                 paste0('clusterBkg = "', strrep("a", 50), '..." is not'), fixed = TRUE)
+  expect_warning(subgraph_lines(list(clusterBkg = strrep("\u200b", 10))),
+                 paste0('clusterBkg = "', strrep("<U+200B>", 6), '..." is not'), fixed = TRUE)
+  # A latin1 string shows its characters, and bytes that are not UTF-8 show
+  # as <xx> (iconv() hung on them)
+  latin1_value <- rawToChar(as.raw(c(0x23, 0x66, 0x66, 0xe9)))
+  Encoding(latin1_value) <- "latin1"
+  expect_warning(subgraph_lines(list(clusterBkg = latin1_value)),
+                 'clusterBkg = "#ff<U+00E9>" is not', fixed = TRUE)
+  bytes_value <- rawToChar(as.raw(c(0x23, 0x66, 0x66, 0xff)))
+  Encoding(bytes_value) <- "bytes"
+  expect_warning(subgraph_lines(list(clusterBkg = bytes_value)),
+                 'clusterBkg = "#ff<ff>" is not', fixed = TRUE)
+  expect_warning(
+    subgraph_lines(list(clusterBorder = "red")),
+    paste0('mermaid_config: themeVariables clusterBorder = "red" is not a hex color or "none"; ',
+           'give one as #RGB, #RGBA, #RRGGBB or #RRGGBBAA, such as "#ffe4e1", and a color name ',
+           'in its hex form ("red" is "#ff0000"). The file subgraphs keep putior\'s border (#808080).'),
+    fixed = TRUE
+  )
+
+  # Without node styles, no class line: Mermaid alone applies the frontmatter
+  unstyled <- put_diagram(workflow, show_source_info = TRUE, source_info_style = "subgraph",
+                          style_nodes = FALSE, output = "raw",
+                          mermaid_config = list(themeVariables = list(clusterBkg = "#ffe4e1")))
+  expect_false(grepl("sourceFile", unstyled, fixed = TRUE))
+})
+
+test_that("a diagram with no subgraph gets no sourceFile class line", {
+  workflow <- subgraph_workflow(c("load", "use"), c("", ""))
+  workflow$file_name <- NA_character_
+
+  diagram <- put_diagram(workflow, show_source_info = TRUE,
+                         source_info_style = "subgraph", output = "raw")
+
+  expect_length(subgraph_ids_of(diagram), 0)
+  expect_false(grepl("sourceFile", diagram, fixed = TRUE))
 })
 
 test_that("edge labels are quoted and escaped like node labels (#45)", {
