@@ -230,8 +230,9 @@ differs for tags and math; see the section on Mermaid 13.
 Node ids are reduced to letters, digits and underscores. An id that starts
 with a digit, is a Mermaid keyword (such as \code{end} or \code{class}) or
 is the name of a built-in JavaScript property that Mermaid trips over (such
-as \code{constructor} or \code{toString}) gets a \code{node_} prefix. Ids that only differ in punctuation (\code{a-b}
-and \code{a_b}) are kept apart with a numeric suffix and a warning; an id
+as \code{constructor} or \code{toString}) gets a \code{node_} prefix. Ids
+that only differ in punctuation (\code{a-b} and \code{a_b}) are kept apart
+with a numeric suffix and a warning; an id
 that is already valid (\code{a_b}) keeps its form. With
 \code{show_source_info = TRUE} and \code{source_info_style = "subgraph"},
 each source file becomes a subgraph with the id \code{file_<name>}. With \code{style_nodes = TRUE}, the
