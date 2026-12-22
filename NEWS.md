@@ -357,8 +357,6 @@ versions of 0.2.0, not putior 0.1.0.
   node. A diagram in which several nodes share a style is shorter (by 23
   characters for each further process node), so it reaches Mermaid's
   50,000-character limit later.
-* `put_diagram()` has the output value "raw", as `put_generate()` and
-  `putior_guide()` do
 * `put_diagram(output = "clipboard_raw")` copies the bare Mermaid code to
   the clipboard. `output = "clipboard"` still copies it inside a
   ```` ```mermaid ```` fence, as the console prints it, which a README or
@@ -428,10 +426,12 @@ versions of 0.2.0, not putior 0.1.0.
   needed" when no annotation of the workflow has a `label`. The nodes then
   show their ids, as a node without a label already did next to labeled ones
 * A custom property whose name starts like a standard one, such as
-  `label_note` or `input_file_count`, is no longer taken for `label` or
-  `input` when no annotation has the standard one. It showed up as the
-  node's label, drew an edge, changed the shape, or kept `output` from
-  defaulting to the file name
+  `label_note` or `input_note`, is no longer taken for the standard one.
+  For `label`, `input` and `node_type` this happened when no annotation had
+  the standard property: the custom one showed up as the node's label, drew
+  an edge or changed the shape. For `output` it happened whenever the
+  annotation itself had none, and `output` then did not default to the file
+  name. Validation could also warn about the custom property
 * Annotation values may now contain the other kind of quote:
   `label:"Don't panic"` and `label:'Say "hi"'` keep their labels. Before,
   `put()` dropped any value with a quote character in it, without a warning,
