@@ -357,8 +357,8 @@ versions of 0.2.0, not putior 0.1.0.
   node. A diagram in which several nodes share a style is shorter (by 23
   characters for each further process node), so it reaches Mermaid's
   50,000-character limit later.
-* Standardized `output` parameter across `put_diagram()`, `put_generate()`, and
-  `putior_guide()` -- all now support "raw"
+* `put_diagram()` has the output value "raw", as `put_generate()` and
+  `putior_guide()` do
 * `put_diagram(output = "clipboard_raw")` copies the bare Mermaid code to
   the clipboard. `output = "clipboard"` still copies it inside a
   ```` ```mermaid ```` fence, as the console prints it, which a README or
@@ -423,8 +423,7 @@ versions of 0.2.0, not putior 0.1.0.
   annotations had no id: if none had one, `put_diagram()` failed with a
   misleading "missing required column(s): id" error, and if only some had
   one, it silently dropped the others. This broke the quick-start example and
-  the sandbox templates for anyone without uuid. The sandbox now also shows
-  diagram errors in its status line instead of a blank preview. (#58)
+  the sandbox templates for anyone without uuid. (#58)
 * `put_diagram()` no longer fails with "missing value where TRUE/FALSE
   needed" when no annotation of the workflow has a `label`. The nodes then
   show their ids, as a node without a label already did next to labeled ones
@@ -484,13 +483,7 @@ versions of 0.2.0, not putior 0.1.0.
   Annotation ids that differ only in punctuation (`a-b` and `a_b`) were
   merged into one node with a self-loop; they now stay two nodes (`a_b`,
   `a_b_2`) and `put_diagram()` warns. Two data files whose names differ only
-  in punctuation get two artifact nodes. `put_auto()` and `put_generate()`,
-  which derive ids from file names, now give files that would share an id
-  (`a-b.R` and `a_b.R`, `end.R` and `node_end.R`, or `load.R` in two
-  folders) distinct ids (`load`, `load_2`). `put_generate(output = "file")`
-  now writes each annotation next to the file it belongs to; when a file in
-  between gave no annotation, the next one went into the wrong `.put` file.
-  (#46)
+  in punctuation get two artifact nodes. (#46)
 * Node ids that are Mermaid keywords (`end`, `graph`, `flowchart`,
   `subgraph`, `style`, `class`, `classDef`, `click`, `linkStyle`, `call`,
   `href`, `interpolate`, and the link targets `_self`, `_blank`, `_parent`,
@@ -592,6 +585,14 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* `put_auto()` and `put_generate()`, which derive ids from file names, give
+  files that would share an id (`a-b.R` and `a_b.R`, `end.R` and
+  `node_end.R`, or `load.R` in two folders) distinct ids (`load`, `load_2`).
+  `put_generate(output = "file")` writes each annotation next to the file it
+  belongs to; when a file in between gave no annotation, the next one went
+  into the wrong `.put` file. (#46)
+* The sandbox shows diagram errors in its status line instead of a blank
+  preview. (#58)
 * In a Windows session with a code page such as CP1252 (the default before
   R 4.2), a diagram title, accTitle or click tooltip lost characters such
   as euro signs, curly quotes and dashes: they were taken for control
