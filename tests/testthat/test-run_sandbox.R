@@ -631,14 +631,14 @@ test_that("sandbox scan says in its own words that put() found no file", {
 
   # put() scans none of these names. Its own warning quotes the scratch
   # folder and the file-name pattern. It does not list a name that starts
-  # with a dot, whatever its extension, and the note names the first of them.
+  # with a dot, whatever its extension, and a note of its own says so.
   expected_notes <- list(
     "notes.txt" = no_file_note,
-    ".hidden.py" = paste(
-      no_file_note, "A name that starts with a dot, such as .hidden.py, is not scanned."
+    ".hidden.py" = c(
+      no_file_note, "File .hidden.py is not scanned, because its name starts with a dot."
     ),
-    ".gitlab-ci.yml" = paste(
-      no_file_note, "A name that starts with a dot, such as .gitlab-ci.yml, is not scanned."
+    ".gitlab-ci.yml" = c(
+      no_file_note, "File .gitlab-ci.yml is not scanned, because its name starts with a dot."
     )
   )
   for (file_name in names(expected_notes)) {
@@ -652,7 +652,7 @@ test_that("sandbox scan says in its own words that put() found no file", {
     expect_identical(scan$warnings, character())
   }
 
-  # Two names with a dot next to one without: the first dot name is the example
+  # Two names with a dot next to one without: each gets its note
   mixed_code <- paste0(
     "# ===== File: notes.txt =====\n# put id:\"a\"\n",
     "# ===== File: .first.py =====\n# put id:\"b\"\n",
@@ -662,8 +662,10 @@ test_that("sandbox scan says in its own words that put() found no file", {
     sandbox_env$parse_code_to_files(mixed_code), tempfile("putior_sandbox_test_")
   )
   expect_equal(nrow(scan$workflow), 0)
-  expect_identical(scan$notes, paste(
-    no_file_note, "A name that starts with a dot, such as .first.py, is not scanned."
+  expect_identical(scan$notes, c(
+    no_file_note,
+    "File .first.py is not scanned, because its name starts with a dot.",
+    "File .second.R is not scanned, because its name starts with a dot."
   ))
   expect_identical(scan$warnings, character())
 
@@ -680,6 +682,19 @@ test_that("sandbox scan says in its own words that put() found no file", {
   expect_identical(scan$workflow$id, "a")
   expect_identical(scan$notes, "File .hidden.py is not scanned, because its name starts with a dot.")
   expect_identical(scan$warnings, character())
+
+  # Names that are only an extension, and a repeated name with its folder
+  odd_code <- paste0(
+    "# ===== File: a.R =====\n# put id:\"a\", label:\"A\"\n",
+    paste0("# ===== File: ", c(".R", ".Dockerfile", ".b.R", ".b.R"),
+           " =====\n# put id:\"b\"\n", collapse = "")
+  )
+  odd_files <- sandbox_env$parse_code_to_files(odd_code)
+  scan <- sandbox_env$scan_sandbox_files(odd_files, tempfile("putior_sandbox_test_"))
+  expect_identical(scan$notes, sprintf(
+    "File %s is not scanned, because its name starts with a dot.",
+    c(".R", ".Dockerfile", ".b.R", "copy_2/.b.R")
+  ))
 
   # A name that put() scans gives neither the note nor a warning
   for (file_name in c("a.R", "Dockerfile", "Makefile")) {
@@ -721,7 +736,7 @@ test_that("sandbox scan gives no advice on file names when no file could be writ
   expect_match(scan$notes[2], "^put\\(\\) found no file to scan\\.")
   expect_identical(scan$warnings, character())
 
-  # A dot name that could not be written is not the note's example of one
+  # A dot name that could not be written gets no second note
   dot_long_name <- paste0(".", long_name)
   with_dot_unwritable <- paste0(
     "# ===== File: ", dot_long_name, " =====\n# put id:\"a\"\n",
@@ -735,7 +750,7 @@ test_that("sandbox scan gives no advice on file names when no file could be writ
     scan$notes[1], paste0("File ", dot_long_name, " could not be written and is left out.")
   )
   expect_match(scan$notes[2], "^put\\(\\) found no file to scan\\.")
-  expect_false(grepl("starts with a dot", scan$notes[2], fixed = TRUE))
+  expect_no_match(scan$notes, "starts with a dot", fixed = TRUE)
 })
 
 test_that("sandbox scan keeps the warnings put() gave before it failed", {
