@@ -152,6 +152,27 @@ test_that("a Mermaid keyword as id is written as node_<keyword> everywhere (#45)
   expect_true(all(ids$used %in% ids$defined))
 })
 
+test_that("the name of a JavaScript object property as id gets the node_ prefix", {
+  property_names <- c("constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable",
+                      "toLocaleString", "toString", "valueOf")
+  workflow <- data.frame(
+    id = property_names, label = property_names, node_type = "process",
+    input = c(NA, paste0(head(property_names, -1), ".csv")), output = paste0(property_names, ".csv"),
+    file_name = "a.R", line_number = seq_along(property_names),
+    stringsAsFactors = FALSE
+  )
+
+  ids <- diagram_ids(put_diagram(workflow, enable_clicks = TRUE, output = "raw"))
+
+  expect_setequal(ids$defined, paste0("node_", property_names))
+  expect_setequal(ids$used, ids$defined)
+
+  # Only the exact names: these are drawn
+  for (drawable_id in c("Constructor", "tostring", "constructor_x", "prototype", "length")) {
+    expect_identical(putior:::sanitize_node_id(drawable_id), drawable_id)
+  }
+})
+
 # A workflow as put() returns it, for subgraph tests
 subgraph_workflow <- function(ids, file_paths) {
   data.frame(
