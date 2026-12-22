@@ -47,7 +47,7 @@ Overrides the global option \code{putior.log_level} when specified.
 Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.}
 
 \item{include_hidden}{Logical. Should a folder scan include files and
-folders whose names start with a dot, such as \code{.github/}? They are
+folders whose names start with a dot, such as \code{.config/}? They are
 left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
 folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
 too, which can take long. \code{exclude}, for example

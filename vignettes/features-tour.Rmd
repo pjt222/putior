@@ -790,7 +790,8 @@ workflow <- put(".", include_hidden = TRUE, exclude = c("/\\.git/", "/\\.venv/")
 
 `exclude` keeps files from being read, but the scan still searches their
 folders, so `include_hidden = TRUE` can take long in a project with large
-hidden folders.
+hidden folders. `put_auto()`, `put_generate()` and `put_merge()` skip YAML files
+by default, because YAML has no auto-detection.
 
 **3. Disable validation for performance-critical scripts:**
 
