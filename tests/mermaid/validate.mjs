@@ -181,12 +181,12 @@ async function checkInPage({ code, clickIds }) {
     result.problems.push(`parse: reading the parsed nodes failed: ${summarize(error)}`);
     return result;
   }
+  const container = document.createElement('div');
   try {
     window.renderCounter = (window.renderCounter ?? 0) + 1;
     const { svg, warnings } = await mermaid.render(`putior-check-${window.renderCounter}`, code);
     // Parse as HTML, the way a page inserts it: labels hold HTML such as <br>,
     // which an XML parser rejects.
-    const container = document.createElement('div');
     container.innerHTML = svg;
     const svgRoot = container.querySelector('svg');
     if (svgRoot.getAttribute('aria-roledescription') === 'error') {
@@ -280,10 +280,11 @@ async function checkInPage({ code, clickIds }) {
           strokeOpacity: bordered ? Number(bordered.strokeOpacity) : 1,
         };
       });
-      container.remove();
     }
   } catch (error) {
     result.problems.push(`render: ${summarize(error)}`);
+  } finally {
+    container.remove();
   }
   return result;
 }
