@@ -64,7 +64,9 @@ too, which can take long. \code{exclude}, for example
 being read, but the folders are still searched. To scan one hidden folder
 only, give it as \code{path}.
 A path to a single file is read either way. With \code{insert = TRUE},
-annotations are inserted into these files too. Default: FALSE}
+annotations are inserted into these files too, and
+\code{output = "file"} writes its \code{.put} files next to them.
+Default: FALSE}
 }
 \value{
 Invisibly returns a character vector of generated annotations.
