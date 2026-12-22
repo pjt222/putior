@@ -540,7 +540,8 @@ cat(mermaid_code)
     Mermaid keywords.
     [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
     writes them as `node_end` and `node_class`, so they work; only the
-    id in the Mermaid code differs.
+    id in the Mermaid code differs. The same goes for seven names that
+    JavaScript uses itself, such as `constructor` and `toString`.
 
 ### Label Loses Text After `<`
 

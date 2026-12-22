@@ -454,9 +454,11 @@ values need single quotes: double quotes are escaped, and Mermaid then
 keeps them in the value, so the attribute has no effect. Mermaid 13
 differs for tags and math; see the section on Mermaid 13.</p>
 <p>Node ids are reduced to letters, digits and underscores. An id that starts
-with a digit or is a Mermaid keyword (such as <code>end</code> or <code>class</code>)
-gets a <code>node_</code> prefix. Ids that only differ in punctuation (<code>a-b</code>
-and <code>a_b</code>) are kept apart with a numeric suffix and a warning; an id
+with a digit, is a Mermaid keyword (such as <code>end</code> or <code>class</code>) or
+is the name of a built-in JavaScript property that Mermaid trips over (such
+as <code>constructor</code> or <code>toString</code>) gets a <code>node_</code> prefix. Ids
+that only differ in punctuation (<code>a-b</code> and <code>a_b</code>) are kept apart
+with a numeric suffix and a warning; an id
 that is already valid (<code>a_b</code>) keeps its form. With
 <code>show_source_info = TRUE</code> and <code>source_info_style = "subgraph"</code>,
 each source file becomes a subgraph with the id <code>file_&lt;name&gt;</code>. With <code>style_nodes = TRUE</code>, the

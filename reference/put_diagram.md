@@ -286,10 +286,12 @@ value, so the attribute has no effect. Mermaid 13 differs for tags and
 math; see the section on Mermaid 13.
 
 Node ids are reduced to letters, digits and underscores. An id that
-starts with a digit or is a Mermaid keyword (such as `end` or `class`)
-gets a `node_` prefix. Ids that only differ in punctuation (`a-b` and
-`a_b`) are kept apart with a numeric suffix and a warning; an id that is
-already valid (`a_b`) keeps its form. With `show_source_info = TRUE` and
+starts with a digit, is a Mermaid keyword (such as `end` or `class`) or
+is the name of a built-in JavaScript property that Mermaid trips over
+(such as `constructor` or `toString`) gets a `node_` prefix. Ids that
+only differ in punctuation (`a-b` and `a_b`) are kept apart with a
+numeric suffix and a warning; an id that is already valid (`a_b`) keeps
+its form. With `show_source_info = TRUE` and
 `source_info_style = "subgraph"`, each source file becomes a subgraph
 with the id `file_<name>`. With `style_nodes = TRUE`, the subgraphs have
 no fill and a gray border (class `sourceFile`), so that their nodes show

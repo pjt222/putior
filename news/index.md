@@ -647,6 +647,12 @@ versions of 0.2.0, not putior 0.1.0.
   written as `node_end` and so on. `id:"end"` is a natural name for a
   pipeline’s last step.
   ([\#45](https://github.com/pjt222/putior/issues/45))
+- A diagram was not drawn if a node with the id `constructor`,
+  `toString`, `valueOf`, `hasOwnProperty`, `isPrototypeOf`,
+  `propertyIsEnumerable` or `toLocaleString` had a connection or was in
+  a subgraph: every JavaScript object has properties with these names,
+  and Mermaid 11 and 12 look ids up in plain objects and find these
+  there. They are now written as `node_constructor` and so on.
 - With `show_files = TRUE`, edge labels are now quoted and escaped like
   node labels (`-->|"raw data (v2).csv"|`). A file name with parentheses
   or other special characters made the diagram fail to parse.
@@ -757,6 +763,10 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+- In a Windows session with a code page such as CP1252 (the default
+  before R 4.2), a diagram title, accTitle or click tooltip lost
+  characters such as euro signs, curly quotes and dashes: they were
+  taken for control characters and written as spaces. They now show.
 - The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
   with an outline or fill of at least 3:1 against a white page and
   against GitHub’s dark page (`#0d1117`). Several nodes reached neither:
