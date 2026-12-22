@@ -784,7 +784,7 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
 
   # A line that is not valid in its encoding is no annotation. Newer R finds
   # no match in it, but R 4.1 and 4.2 can: a later step then failed in R 4.1
-  # and lost the whole file, and R 4.2 kept the invalid text
+  # on Linux and lost the whole file, and R 4.2 kept the invalid text
   put_line_indices <- put_line_indices[validEnc(lines[put_line_indices])]
   block_indices <- block_indices[validEnc(lines[block_indices])]
 
