@@ -137,7 +137,7 @@ test_that("put() scans on when a folder's name is not valid UTF-8", {
   # Not file.path(): in R 4.1 it stops on such a name
   odd_dir <- paste0(scan_dir, "/d\xe4r")
   skip_if_not(suppressWarnings(dir.create(odd_dir)), "the file system refused the name")
-  writeLines(banana_line("a"), file.path(odd_dir, "step.R"))
+  writeLines(banana_line("a"), paste0(odd_dir, "/step.R"))
   writeLines(banana_line("b"), file.path(scan_dir, "ok.R"))
 
   scan_warnings <- collect_scan_warnings(workflow <- put(scan_dir))
