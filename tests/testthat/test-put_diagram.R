@@ -1655,9 +1655,28 @@ test_that("a custom property is not taken for the standard one it starts with", 
   expect_match(code, 'second["second"]', fixed = TRUE)
   expect_no_match(code, "-->", fixed = TRUE)
 
-  # id_note is no id: one is generated
-  writeLines('# put id_note:"note", label:"A"', file.path(scan_dir, "steps.R"))
-  generated_id <- put(scan_dir)$id
-  expect_length(generated_id, 1)
-  expect_false(generated_id %in% c("note", "", NA))
+  # A custom flag does not mark an artifact, which would have no click link
+  flag_workflow <- data.frame(file_name = "a.R", file_path = "a.R", id = "one", is_artifact_note = "n")
+  code <- put_diagram(flag_workflow, output = "raw", enable_clicks = TRUE)
+  expect_match(code, "click one", fixed = TRUE)
+
+  # Only a data frame built by hand lacks output: put() fills it in
+  hand_built <- data.frame(file_name = c("a.R", "b.R"), id = c("a", "b"),
+                           input = c(NA, "x.csv"), output_note = c("x.csv", NA))
+  expect_no_match(put_diagram(hand_built, output = "raw"), "-->", fixed = TRUE)
+})
+
+test_that("a custom property is not validated or used as the standard one", {
+  expect_identical(validate_annotation(
+    list(id_note = "", node_type_hint = "slow", input_note = "n", output_note = "n"), ""
+  ), character())
+  # put() always fills in output, so this is the usual case
+  expect_identical(
+    validate_annotation(list(input_note = "n", output = "x.csv"), ""), character()
+  )
+
+  skip_if_not_installed("uuid")
+  # A UUID, not put()'s fallback node_1
+  properties <- parse_put_annotation('# put id_note:"note", label:"A"')
+  expect_match(properties[["id"]], "^[0-9a-f-]{36}$")
 })

@@ -864,9 +864,9 @@ generate_node_definitions <- function(workflow, node_labels = "label",
     # raw label inside resolve_label() so the <br/> and (filename) land INSIDE the
     # quoted label -- otherwise Mermaid rejects `["label"<br/>(file)]` (#mermaid-01).
     is_artifact_node <- "is_artifact" %in% names(node) &&
-                        !is.null(node$is_artifact) &&
-                        !is.na(node$is_artifact) &&
-                        node$is_artifact
+                        !is.null(node[["is_artifact"]]) &&
+                        !is.na(node[["is_artifact"]]) &&
+                        node[["is_artifact"]]
     source_suffix <- NULL
     if (show_source_info &&
         !is.na(node$file_name) && node$file_name != "" &&
@@ -1610,7 +1610,7 @@ assign_mermaid_ids <- function(workflow, warn = TRUE) {
                           USE.NAMES = FALSE)
 
   is_artifact_id <- if ("is_artifact" %in% names(workflow)) {
-    artifact_flags <- !is.na(workflow$is_artifact) & workflow$is_artifact
+    artifact_flags <- !is.na(workflow[["is_artifact"]]) & workflow[["is_artifact"]]
     unique_raw_ids %in% raw_ids[artifact_flags]
   } else {
     rep(FALSE, length(unique_raw_ids))
@@ -1777,7 +1777,7 @@ generate_click_directives <- function(workflow, protocol = "vscode") {
     node_id <- node$mermaid_id
 
     # Skip artifact nodes - they represent data files, not source files
-    if (!is.null(node$is_artifact) && !is.na(node$is_artifact) && node$is_artifact) {
+    if (!is.null(node[["is_artifact"]]) && !is.na(node[["is_artifact"]]) && node[["is_artifact"]]) {
       next
     }
 
@@ -1849,7 +1849,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
     if (!"is_artifact" %in% names(wf)) {
       return(rep(FALSE, nrow(wf)))
     }
-    result <- !is.null(wf$is_artifact) & !is.na(wf$is_artifact) & wf$is_artifact
+    result <- !is.null(wf[["is_artifact"]]) & !is.na(wf[["is_artifact"]]) & wf[["is_artifact"]]
     # Handle any remaining NAs
     result[is.na(result)] <- FALSE
     return(result)
@@ -2043,7 +2043,7 @@ generate_connections <- function(workflow, show_files = FALSE, show_artifacts = 
   # Get script nodes (non-artifacts); handle missing is_artifact column
   has_artifact_col <- "is_artifact" %in% names(workflow)
   if (has_artifact_col) {
-    is_artifact <- !is.na(workflow$is_artifact) & workflow$is_artifact
+    is_artifact <- !is.na(workflow[["is_artifact"]]) & workflow[["is_artifact"]]
     script_nodes <- workflow[!is_artifact, ]
     artifact_nodes <- workflow[is_artifact, ]
   } else {
