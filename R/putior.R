@@ -795,7 +795,7 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
   list(pattern = put_pattern, all = put_line_indices, block = block_indices)
 }
 
-# put id:"process_file", label:"Process Single File", node_type:"process", input:"source_files", output:"annotations.rds"
+# put id:"process_file", label:"Process Single File", node_type:"process", input:"source_files.R", output:"annotations.rds"
 #' Process a single file for PUT annotations
 #' @param file Path to file
 #' @param include_line_numbers Whether to include line numbers
