@@ -147,7 +147,7 @@ async function checkInPage({ code, clickIds }) {
   const result = {
     problems: [], vertexIds: null, edgeCount: null, labelLines: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    drawnIds: null, nodeStyles: null, subgraphShapes: null, lookIgnored: null, linksRefused: false,
+    drawnIds: null, nodeStyles: null, subgraphShapes: null, lookIgnored: null, linksRead: null,
   };
   // Mermaid 13 removed mermaidAPI; prepare() gives its parsed model
   const hasPrepare = !mermaid.mermaidAPI && typeof mermaid.prepare === 'function';
@@ -162,6 +162,9 @@ async function checkInPage({ code, clickIds }) {
       const { model } = (await mermaid.prepare(code)).parse;
       result.vertexIds = model.vertices.map((vertex) => vertex.id);
       result.edgeCount = model.edges.length;
+      // Whether Mermaid read a link for every node that a click line names;
+      // it may still refuse to draw it
+      result.linksRead = (clickIds ?? []).map((id) => Boolean(model.vertices.find((vertex) => vertex.id === id)?.link));
     } else {
       const diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
       const vertices = diagram.db.getVertices();
@@ -227,7 +230,6 @@ async function checkInPage({ code, clickIds }) {
         result.clickLinks = (clickIds ?? []).map((id) => nodeElements
           .find((element) => element.getAttribute('data-id') === id)
           ?.querySelector('a[href]')?.getAttribute('href') ?? null);
-        result.linksRefused = warnings.some((warning) => warning.code === 'URL_REFUSED');
         result.lookIgnored = warnings.some((warning) => warning.code === 'LOOK_REMOVED');
       }
       // Screen reader text from accTitle and accDescr
@@ -502,8 +504,11 @@ function compareWidths(entry, labelLines, labelWidths) {
 // must show as written
 function compareClicks(entry, result) {
   const problems = [];
-  const unlinked = (entry.click_ids ?? []).filter((id, index) => !result.clickLinks?.[index]);
-  if (unlinked.length > 0) problems.push(`click: no link on ${unlinked.join(', ')} (${result.linksRefused ? 'Mermaid refused the link' : 'click line not read'})`);
+  const noLink = (id, index) => !result.clickLinks?.[index];
+  const notRead = (entry.click_ids ?? []).filter((id, index) => noLink(id, index) && !result.linksRead?.[index]);
+  const notDrawn = (entry.click_ids ?? []).filter((id, index) => noLink(id, index) && result.linksRead?.[index]);
+  if (notRead.length > 0) problems.push(`click: no link on ${notRead.join(', ')} (click line not read)`);
+  if (notDrawn.length > 0) problems.push(`click: no link on ${notDrawn.join(', ')} (click line read, link not drawn)`);
   const missingTips = (entry.expected_tooltips ?? []).filter((tip) => !(result.titleAttributes ?? []).includes(tip));
   if (missingTips.length > 0) problems.push(`click: no tooltip shows ${missingTips.map((tip) => JSON.stringify(tip)).join(', ')}`);
   return problems;
