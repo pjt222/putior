@@ -215,7 +215,7 @@ cat("   • direction: 'TD', 'LR', 'BT', 'RL'\n")
 cat("   • node_labels: 'name', 'label', 'both'\n")
 cat("   • show_files: TRUE/FALSE (show file names on arrows)\n")
 cat("   • style_nodes: TRUE/FALSE (color-code by node type)\n")
-cat("   • output: 'console', 'file', 'clipboard'\n\n")
+cat("   • output: 'console', 'file', 'file_raw', 'clipboard', 'clipboard_raw', 'raw'\n\n")
 
 cat("📋 Copy any diagram above and paste it into:\n")
 cat("   • GitHub markdown files\n")

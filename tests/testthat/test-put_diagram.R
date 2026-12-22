@@ -1619,3 +1619,64 @@ test_that("replace_control_chars() accepts what gsub() accepts", {
   expect_identical(putior:::replace_control_chars(NA), NA_character_)
   expect_identical(putior:::replace_control_chars(factor("a\tb")), "a b")
 })
+
+test_that("a workflow without any label shows the ids", {
+  scan_dir <- tempfile("putior_no_labels_")
+  dir.create(scan_dir)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c('# put id:"first", output:"x.csv"', '# put id:"second", input:"x.csv"'),
+             file.path(scan_dir, "steps.R"))
+  workflow <- put(scan_dir)
+  expect_null(workflow$label)
+
+  for (node_labels in c("label", "both", "name")) {
+    code <- put_diagram(workflow, output = "raw", node_labels = node_labels)
+    expect_match(code, 'first["first"]', fixed = TRUE)
+    expect_match(code, 'second["second"]', fixed = TRUE)
+  }
+  code <- put_diagram(workflow, output = "raw", show_source_info = TRUE)
+  expect_match(code, 'first["first<br/>(steps.R)"]', fixed = TRUE)
+})
+
+test_that("a custom property is not taken for the standard one it starts with", {
+  scan_dir <- tempfile("putior_partial_names_")
+  dir.create(scan_dir)
+  on.exit(unlink(scan_dir, recursive = TRUE), add = TRUE)
+  writeLines(c(
+    '# put id:"first", label_note:"a note", node_type_hint:"start", output:"x.csv"',
+    '# put id:"second", input_note:"x.csv", output_note:"y"'
+  ), file.path(scan_dir, "steps.R"))
+  expect_no_warning(workflow <- put(scan_dir))
+  # output still defaults to the file name
+  expect_identical(workflow$output, c("x.csv", "steps.R"))
+
+  code <- put_diagram(workflow, output = "raw", node_labels = "both")
+  expect_match(code, 'first["first"]', fixed = TRUE)
+  expect_match(code, 'second["second"]', fixed = TRUE)
+  expect_no_match(code, "-->", fixed = TRUE)
+
+  # A custom flag does not mark an artifact, which would have no click link
+  flag_workflow <- data.frame(file_name = "a.R", file_path = "a.R", id = "one", is_artifact_note = "n")
+  code <- put_diagram(flag_workflow, output = "raw", enable_clicks = TRUE)
+  expect_match(code, "click one", fixed = TRUE)
+
+  # Only a data frame built by hand lacks output: put() fills it in
+  hand_built <- data.frame(file_name = c("a.R", "b.R"), id = c("a", "b"),
+                           input = c(NA, "x.csv"), output_note = c("x.csv", NA))
+  expect_no_match(put_diagram(hand_built, output = "raw"), "-->", fixed = TRUE)
+})
+
+test_that("a custom property is not validated or used as the standard one", {
+  expect_identical(validate_annotation(
+    list(id_note = "", node_type_hint = "slow", input_note = "n", output_note = "n"), ""
+  ), character())
+  # put() always fills in output, so this is the usual case
+  expect_identical(
+    validate_annotation(list(input_note = "n", output = "x.csv"), ""), character()
+  )
+
+  skip_if_not_installed("uuid")
+  # A UUID, not put()'s fallback node_1
+  properties <- parse_put_annotation('# put id_note:"note", label:"A"')
+  expect_match(properties[["id"]], "^[0-9a-f-]{36}$")
+})

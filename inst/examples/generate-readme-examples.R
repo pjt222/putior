@@ -21,7 +21,7 @@ basic_workflow <- data.frame(
   stringsAsFactors = FALSE
 )
 
-basic_example <- put_diagram(basic_workflow, theme = "github", output = "none")
+basic_example <- put_diagram(basic_workflow, theme = "github", output = "raw")
 
 # =============================================================================
 # Example 2: Workflow Boundaries Demo  
@@ -42,13 +42,13 @@ boundary_workflow <- data.frame(
 boundary_with <- put_diagram(boundary_workflow, 
                            show_workflow_boundaries = TRUE, 
                            theme = "github", 
-                           output = "none")
+                           output = "raw")
 
 # Without boundaries  
 boundary_without <- put_diagram(boundary_workflow, 
                               show_workflow_boundaries = FALSE, 
                               theme = "github", 
-                              output = "none")
+                              output = "raw")
 
 # =============================================================================
 # Example 3: Data Science Pipeline
@@ -67,7 +67,7 @@ datascience_workflow <- data.frame(
   stringsAsFactors = FALSE
 )
 
-datascience_example <- put_diagram(datascience_workflow, theme = "github", output = "none")
+datascience_example <- put_diagram(datascience_workflow, theme = "github", output = "raw")
 
 # =============================================================================
 # Example 4: Theme Showcase
@@ -92,7 +92,7 @@ for (theme in themes) {
   cat("  🎨 Generating", theme, "theme...\n")
   theme_examples[[theme]] <- put_diagram(theme_workflow, 
                                         theme = theme, 
-                                        output = "none")
+                                        output = "raw")
 }
 
 # =============================================================================
@@ -111,13 +111,13 @@ modular_workflow <- data.frame(
 )
 
 # Simple mode
-modular_simple <- put_diagram(modular_workflow, theme = "github", output = "none")
+modular_simple <- put_diagram(modular_workflow, theme = "github", output = "raw")
 
 # Artifact mode
 modular_artifacts <- put_diagram(modular_workflow, 
                                 show_artifacts = TRUE, 
                                 theme = "github", 
-                                output = "none")
+                                output = "raw")
 
 # =============================================================================
 # Example 6: Simple vs Artifact Comparison
@@ -138,13 +138,13 @@ comparison_workflow <- data.frame(
 comparison_simple <- put_diagram(comparison_workflow, 
                                 show_artifacts = FALSE, 
                                 theme = "github", 
-                                output = "none")
+                                output = "raw")
 
 # Artifact mode
 comparison_artifacts <- put_diagram(comparison_workflow, 
                                    show_artifacts = TRUE, 
                                    theme = "github", 
-                                   output = "none")
+                                   output = "raw")
 
 # =============================================================================
 # Output Results

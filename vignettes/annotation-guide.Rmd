@@ -107,7 +107,7 @@ cat("\n```\n")
 Use the `put()` function to scan your files and extract workflow information:
 
 ```{r}
-# Scan all R and Python files in a directory
+# Scan all supported files in a directory and its subdirectories
 workflow <- put("./src/")
 
 # View the extracted workflow
@@ -346,11 +346,11 @@ workflow <- put("./scripts/analysis.R")
 
 ### Recursive Directory Scanning
 
-Include subdirectories in your scan:
+A scan includes subdirectories by default. To leave them out:
 
 ```{r}
-# Search subdirectories recursively
-workflow <- put("./project/", recursive = TRUE)
+# Scan the top level only
+workflow <- put("./project/", recursive = FALSE)
 ```
 
 ### Custom File Patterns
@@ -364,8 +364,8 @@ workflow <- put("./src/", pattern = "\\.R$")
 # R and SQL files only
 workflow <- put("./src/", pattern = "\\.(R|sql)$")
 
-# All supported file types (default)
-workflow <- put("./src/", pattern = "\\.(R|r|py|sql|sh|jl)$")
+# All supported file types, ignoring case (default)
+workflow <- put("./src/")
 ```
 
 ### Including Line Numbers

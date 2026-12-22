@@ -70,7 +70,8 @@
 #'     \item "plasma" - Colorblind-safe vibrant (purple-pink-yellow)
 #'     \item "cividis" - Colorblind-safe for deuteranopia/protanopia (blue-yellow)
 #'   }
-#'   The viridis family themes are perceptually uniform and tested for accessibility.
+#'   The viridis family themes use colors of the perceptually uniform viridis
+#'   palettes and suit light and dark pages.
 #' @param palette Optional \code{putior_theme} object created by
 #'   \code{\link{put_theme}()} for custom node colors. When provided, this
 #'   overrides the \code{theme} parameter. Default is NULL (use \code{theme}).
@@ -488,6 +489,12 @@ put_diagram <- function(workflow,
 
   # Clean the workflow data
   workflow <- workflow[!is.na(workflow$id) & workflow$id != "", ]
+  # put() leaves out the column of a property that no annotation has. Without
+  # it, `$` would return a custom one whose name starts the same: label_note
+  # for label
+  for (column_name in setdiff(c("label", "node_type", "input", "output"), names(workflow))) {
+    workflow[[column_name]] <- rep(NA_character_, nrow(workflow))
+  }
   if (nrow(workflow) == 0) {
     stop(
       "No valid workflow nodes found (all IDs are missing or empty).\n",
@@ -746,7 +753,7 @@ get_theme_colors <- function(theme) {
     ),
 
     # VIRIDIS FAMILY - Colorblind-safe, perceptually uniform palettes
-    # All tested for deuteranopia, protanopia, tritanopia, and grayscale
+    # Contrast tested, also in simulated deuteranopia, protanopia and tritanopia
 
     "viridis" = list(
       # Classic colorblind-safe palette (purple -> blue -> green -> yellow)
@@ -857,9 +864,9 @@ generate_node_definitions <- function(workflow, node_labels = "label",
     # raw label inside resolve_label() so the <br/> and (filename) land INSIDE the
     # quoted label -- otherwise Mermaid rejects `["label"<br/>(file)]` (#mermaid-01).
     is_artifact_node <- "is_artifact" %in% names(node) &&
-                        !is.null(node$is_artifact) &&
-                        !is.na(node$is_artifact) &&
-                        node$is_artifact
+                        !is.null(node[["is_artifact"]]) &&
+                        !is.na(node[["is_artifact"]]) &&
+                        node[["is_artifact"]]
     source_suffix <- NULL
     if (show_source_info &&
         !is.na(node$file_name) && node$file_name != "" &&
@@ -921,16 +928,17 @@ get_node_shape <- function(node_type, show_workflow_boundaries = TRUE) {
 #' @return Character string of the resolved label text
 #' @keywords internal
 resolve_label <- function(node, node_labels, suffix = NULL) {
+  has_label <- !is.na(node$label) && node$label != ""
   raw_label <- switch(node_labels,
     "name" = node$id,
-    "label" = if (!is.na(node$label) && node$label != "") node$label else node$id,
-    "both" = if (!is.na(node$label) && node$label != "") {
+    "label" = if (has_label) node$label else node$id,
+    "both" = if (has_label) {
       paste0(node$id, ": ", node$label)
     } else {
       node$id
     },
     # Default to label
-    if (!is.na(node$label) && node$label != "") node$label else node$id
+    if (has_label) node$label else node$id
   )
   # Fold any suffix (e.g. source-file info) into the raw label BEFORE sanitizing,
   # so it lands inside the quoted label and any special chars are escaped (#mermaid-01).
@@ -1602,7 +1610,7 @@ assign_mermaid_ids <- function(workflow, warn = TRUE) {
                           USE.NAMES = FALSE)
 
   is_artifact_id <- if ("is_artifact" %in% names(workflow)) {
-    artifact_flags <- !is.na(workflow$is_artifact) & workflow$is_artifact
+    artifact_flags <- !is.na(workflow[["is_artifact"]]) & workflow[["is_artifact"]]
     unique_raw_ids %in% raw_ids[artifact_flags]
   } else {
     rep(FALSE, length(unique_raw_ids))
@@ -1769,7 +1777,7 @@ generate_click_directives <- function(workflow, protocol = "vscode") {
     node_id <- node$mermaid_id
 
     # Skip artifact nodes - they represent data files, not source files
-    if (!is.null(node$is_artifact) && !is.na(node$is_artifact) && node$is_artifact) {
+    if (!is.null(node[["is_artifact"]]) && !is.na(node[["is_artifact"]]) && node[["is_artifact"]]) {
       next
     }
 
@@ -1841,7 +1849,7 @@ generate_file_subgraphs <- function(workflow, node_labels = "label",
     if (!"is_artifact" %in% names(wf)) {
       return(rep(FALSE, nrow(wf)))
     }
-    result <- !is.null(wf$is_artifact) & !is.na(wf$is_artifact) & wf$is_artifact
+    result <- !is.null(wf[["is_artifact"]]) & !is.na(wf[["is_artifact"]]) & wf[["is_artifact"]]
     # Handle any remaining NAs
     result[is.na(result)] <- FALSE
     return(result)
@@ -2035,7 +2043,7 @@ generate_connections <- function(workflow, show_files = FALSE, show_artifacts = 
   # Get script nodes (non-artifacts); handle missing is_artifact column
   has_artifact_col <- "is_artifact" %in% names(workflow)
   if (has_artifact_col) {
-    is_artifact <- !is.na(workflow$is_artifact) & workflow$is_artifact
+    is_artifact <- !is.na(workflow[["is_artifact"]]) & workflow[["is_artifact"]]
     script_nodes <- workflow[!is_artifact, ]
     artifact_nodes <- workflow[is_artifact, ]
   } else {
