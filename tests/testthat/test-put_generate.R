@@ -604,7 +604,7 @@ test_that("put_merge() has put()'s validate argument, in put()'s place", {
   expect_identical(
     names(formals(put_merge)),
     c("path", "pattern", "recursive", "merge_strategy", "include_line_numbers",
-      "validate", "exclude", "log_level")
+      "validate", "exclude", "log_level", "include_hidden")
   )
 })
 

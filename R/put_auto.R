@@ -31,6 +31,15 @@ NULL
 #' @param log_level Character string specifying log verbosity for this call.
 #'   Overrides the global option \code{putior.log_level} when specified.
 #'   Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.
+#' @param include_hidden Logical. Should a folder scan include files and
+#'   folders whose names start with a dot, such as \code{.config/}? They are
+#'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
+#'   A path to a single file is read either way. Default: FALSE
 #'
 #' @return A data frame in the same format as \code{\link{put}()}, containing:
 #'   \itemize{
@@ -72,7 +81,8 @@ put_auto <- function(path,
                      detect_dependencies = TRUE,
                      include_line_numbers = FALSE,
                      exclude = NULL,
-                     log_level = NULL) {
+                     log_level = NULL,
+                     include_hidden = FALSE) {
   # Set log level for this call if specified
   restore_log_level <- with_log_level(log_level)
   on.exit(restore_log_level(), add = TRUE)
@@ -91,13 +101,7 @@ put_auto <- function(path,
   scan_root <- NULL
   if (dir.exists(path)) {
     scan_root <- path
-    files <- list.files(
-      path = path,
-      pattern = pattern,
-      full.names = TRUE,
-      recursive = recursive,
-      ignore.case = ignore_case
-    )
+    files <- list_scan_files(path, pattern, recursive, ignore_case, include_hidden)
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
@@ -193,6 +197,18 @@ put_auto <- function(path,
 #' @param log_level Character string specifying log verbosity for this call.
 #'   Overrides the global option \code{putior.log_level} when specified.
 #'   Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.
+#' @param include_hidden Logical. Should a folder scan include files and
+#'   folders whose names start with a dot, such as \code{.config/}? They are
+#'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
+#'   A path to a single file is read either way. With \code{insert = TRUE},
+#'   annotations are inserted into these files too, and
+#'   \code{output = "file"} writes its \code{.put} files next to them.
+#'   Default: FALSE
 #'
 #' @return Invisibly returns a character vector of generated annotations.
 #'   Side effects depend on the \code{output} parameter.
@@ -224,7 +240,8 @@ put_generate <- function(path,
                          insert = FALSE,
                          style = "multiline",
                          exclude = NULL,
-                         log_level = NULL) {
+                         log_level = NULL,
+                         include_hidden = FALSE) {
   # Default pattern covers languages with detection support, ignoring case
   if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
   ignore_case <- pattern_ignores_case(pattern)
@@ -266,13 +283,7 @@ put_generate <- function(path,
   scan_root <- NULL
   if (dir.exists(path)) {
     scan_root <- path
-    files <- list.files(
-      path = path,
-      pattern = pattern,
-      full.names = TRUE,
-      recursive = recursive,
-      ignore.case = ignore_case
-    )
+    files <- list_scan_files(path, pattern, recursive, ignore_case, include_hidden)
   } else {
     # Single file case — match basename like list.files() does
     if (!grepl(pattern, basename(path), ignore.case = ignore_case)) {
@@ -385,6 +396,15 @@ put_generate <- function(path,
 #' @param log_level Character string specifying log verbosity for this call.
 #'   Overrides the global option \code{putior.log_level} when specified.
 #'   Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.
+#' @param include_hidden Logical. Should a folder scan include files and
+#'   folders whose names start with a dot, such as \code{.config/}? They are
+#'   left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+#'   folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+#'   too, which can take long. \code{exclude}, for example
+#'   \code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+#'   being read, but the folders are still searched. To scan one hidden folder
+#'   only, give it as \code{path}.
+#'   A path to a single file is read either way. Default: FALSE
 #'
 #' @return A data frame in the same format as \code{\link{put}()}, containing
 #'   merged workflow information from both manual and auto-detected sources.
@@ -414,7 +434,8 @@ put_merge <- function(path,
                       include_line_numbers = FALSE,
                       validate = TRUE,
                       exclude = NULL,
-                      log_level = NULL) {
+                      log_level = NULL,
+                      include_hidden = FALSE) {
   # Default pattern covers languages with detection support, ignoring case;
   # its mark goes on to put() and put_auto()
   if (is.null(pattern)) pattern <- default_file_pattern(detection_only = TRUE)
@@ -443,7 +464,8 @@ put_merge <- function(path,
     recursive = recursive,
     include_line_numbers = include_line_numbers,
     validate = validate,
-    exclude = exclude
+    exclude = exclude,
+    include_hidden = include_hidden
   )
 
   # Get auto-detected annotations
@@ -452,7 +474,8 @@ put_merge <- function(path,
     pattern = pattern,
     recursive = recursive,
     include_line_numbers = include_line_numbers,
-    exclude = exclude
+    exclude = exclude,
+    include_hidden = include_hidden
   )
 
   # If one is empty, return the other

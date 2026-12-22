@@ -417,13 +417,15 @@ confine_acp_path <- function(path, root = acp_root()) {
 #' @param path The confined path to scan
 #' @param recursive Whether the scan is recursive
 #' @param root The normalized root folder
+#' @param include_hidden Whether the scan includes hidden files
 #' @return Exclude patterns, or NULL when every file is inside the root
 #' @noRd
-acp_outside_excludes <- function(path, recursive = TRUE, root = acp_root()) {
+acp_outside_excludes <- function(path, recursive = TRUE, root = acp_root(),
+                                 include_hidden = FALSE) {
   if (!dir.exists(path)) {
     return(NULL)
   }
-  files <- list.files(path, full.names = TRUE, recursive = recursive)
+  files <- list_scan_files(path, recursive = recursive, include_hidden = include_hidden)
   if (length(files) == 0) {
     return(NULL)
   }

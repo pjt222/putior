@@ -12,7 +12,8 @@ put_merge(
   include_line_numbers = FALSE,
   validate = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 }
 \arguments{
@@ -46,6 +47,16 @@ matches any pattern are excluded. Default: NULL (no exclusion).}
 \item{log_level}{Character string specifying log verbosity for this call.
 Overrides the global option \code{putior.log_level} when specified.
 Options: "DEBUG", "INFO", "WARN", "ERROR". See \code{\link{set_putior_log_level}}.}
+
+\item{include_hidden}{Logical. Should a folder scan include files and
+folders whose names start with a dot, such as \code{.config/}? They are
+left out by default, as in \code{\link{list.files}()}. With \code{TRUE},
+folders such as \code{.git}, \code{.venv} and \code{.claude} are searched
+too, which can take long. \code{exclude}, for example
+\code{exclude = c("/\\\\.git/", "/\\\\.venv/")}, keeps their files from
+being read, but the folders are still searched. To scan one hidden folder
+only, give it as \code{path}.
+A path to a single file is read either way. Default: FALSE}
 }
 \value{
 A data frame in the same format as \code{\link{put}()}, containing

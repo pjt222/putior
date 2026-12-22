@@ -71,6 +71,7 @@ expect_default <- function(fun, argument, value) {
 }
 expect_default(put, "recursive", TRUE)
 expect_default(put, "validate", TRUE)
+expect_default(put, "include_hidden", FALSE)
 expect_default(put_diagram, "direction", "TD")
 expect_default(put_diagram, "theme", "light")
 expect_default(put_diagram, "output", "console")
@@ -82,13 +83,13 @@ expect_default(put_merge, "merge_strategy", "manual_priority")
 expect_default(put_merge, "validate", TRUE)
 expect_default(put_diagram, "accessibility", TRUE)
 stopifnot(
-  all(c("pattern", "recursive", "exclude", "validate", "log_level") %in% names(formals(put))),
+  all(c("pattern", "recursive", "exclude", "include_hidden", "validate", "log_level") %in% names(formals(put))),
   all(c("detect_inputs", "detect_outputs", "detect_dependencies") %in% names(formals(put_auto))),
   all(c("output", "style") %in% names(formals(put_generate))),
   # The three take put()'s arguments, and of them only put_merge() takes
   # validate (the sheet says so)
   all(vapply(list(put_auto, put_generate, put_merge), function(scan_function) {
-    all(c("pattern", "recursive", "exclude", "log_level") %in% names(formals(scan_function)))
+    all(c("pattern", "recursive", "exclude", "include_hidden", "log_level") %in% names(formals(scan_function)))
   }, logical(1))),
   !"validate" %in% names(formals(put_auto)),
   !"validate" %in% names(formals(put_generate)),
@@ -695,15 +696,16 @@ show_example_file("linear", "03_report.R")
 ### `put(path)`: read annotations
 
 | Argument            | Does                                         |
-|:--------------------|:---------------------------------------------|
+|:-------------------------|:----------------------------------------|
 | `pattern`    | Regex for the file names to read                            |
 | `recursive`  | Include subfolders (`TRUE`)                                 |
 | `exclude`    | Regexes of paths to skip                                    |
+| `include_hidden` | Read dot files and folders like `.github/` too (`FALSE`) |
 | `validate`   | Warn about suspect annotations (`TRUE`)                     |
 | `log_level`  | `"DEBUG"` shows what is read, file by file (needs logger)   |
 
-The three functions below take `pattern`, `recursive`, `exclude` and
-`log_level` too; only `put_merge()` takes `validate`.
+The three functions below take `pattern`, `recursive`, `exclude`,
+`include_hidden` and `log_level` too; only `put_merge()` takes `validate`.
 
 ### `put_auto(path)`: read the code
 
