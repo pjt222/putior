@@ -1209,6 +1209,11 @@ putior_acp_server <- function(host = "127.0.0.1", port = 8080L, root = getwd(),
   message("Press Ctrl+C to stop the server.")
 
   # Run the server (port already validated and coerced above)
-  plumber2::api_run(pa, host = host, port = port)
+  acp_run_api(pa, host = host, port = port)
 }
+
+# A function of putior's own, so that tests mock it instead of plumber2's
+# namespace
+#' @noRd
+acp_run_api <- function(...) plumber2::api_run(...)
 
