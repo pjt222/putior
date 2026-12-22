@@ -341,6 +341,12 @@ versions of 0.2.0, not putior 0.1.0.
   into, as on newer R versions. Before, R 4.1 on Linux lost all
   annotations of the file, and R 4.2, or R 4.1 on Windows, could return
   the invalid text. The package is now checked on R 4.1 in CI.
+* `?put_diagram` and the troubleshooting vignette describe what Mermaid 13
+  (13.0.0, December 2026) does differently with putior's diagrams: it
+  ignores the `look` setting, removes the links of `enable_clicks = TRUE`,
+  shows some characters in tooltips and in the screen reader title as
+  entities, shows math and some HTML tags in labels as written, and has
+  other size limits. The output of `put_diagram()` is unchanged.
 * `put_diagram()` writes one `class` line for all nodes of a style, such
   as `class load,clean,report processStyle`, instead of one line per
   node. A diagram in which several nodes share a style is shorter (by 23
