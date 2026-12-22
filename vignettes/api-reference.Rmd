@@ -541,7 +541,7 @@ Character vector of supported file extensions (without dots).
 ```{r}
 get_supported_extensions()
 #> [1] "r"     "py"    "sh"    "bash"  "jl"    "rb"    "pl"    "yaml"
-#> [9] "yml"   "toml"  "sql"   "lua"   "hs"    "js"    "ts"    "jsx"
+#> [9] "yml"   "toml"  "dockerfile" "makefile" "sql" "lua" "hs" "js"
 #> ...
 ```
 
