@@ -66,7 +66,7 @@ putior is an R package that extracts structured annotations from source code fil
 - Comprehensive multiline PUT annotation support implemented
 
 ### Mocking in Tests
-Tests never mock or change another package's namespace, base R's included (CRAN policy). A function of another package that a test must replace is called through a function of putior's own, and the test mocks that one: `acp_run_api()` (plumber2), `has_clipr()` and `write_clipboard()` (clipr), `has_logger()` (logger), `mcp_run_server()`, `mcp_http_request_handler()` and `mcptools_version()` (mcptools). Such a function gets a test of its own that it reaches the package.
+Tests never mock or change another package's namespace, base R's included (CRAN policy). A function of another package that a test must replace is called through a function of putior's own, and the test mocks that one: `acp_run_api()` (plumber2), `has_clipr()` and `write_clipboard()` (clipr), `has_logger()` (logger), `mcp_run_server()`, `mcp_http_request_handler()` and `mcptools_version()` (mcptools). Give a new one a test that it reaches the package.
 
 ### Mermaid Output Check (`tests/mermaid/`)
 The testthat suite compares strings; it cannot tell whether Mermaid accepts the output. `tests/mermaid/` checks that in headless Chromium, on every Mermaid version in `tests/mermaid/package.json` (11.12.0 = Quarto 1.10/1.11, the oldest major renderer; 11.17.2; 12.1.0 = GitHub; 12.3.0 = pkgdown site, sandbox, and the cheatsheet and demo-GIF scripts), with Mermaid's defaults and with the site/sandbox configuration. The `mermaid-check` workflow runs it on pushes to `main` and on pull requests to `main`, and weekly also against npm's newest Mermaid release.
