@@ -36,7 +36,7 @@ There are no reverse dependencies
 See NEWS.md for the full list. Highlights:
 
 * Breaking changes: the `recursive` argument of `put()` now defaults to
-  `TRUE` (was `FALSE`).
+  `TRUE` (was `FALSE`), and `put()` scans all supported file types by default.
   `put_diagram()` output starts with a Mermaid frontmatter block that keeps
   the classic look on Mermaid 12 renderers, carries `accTitle`/`accDescr`
   for screen readers, and draws each data hop once with

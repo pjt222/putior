@@ -7,6 +7,12 @@
   scans now include subdirectories by default. Pass `recursive = FALSE` for
   the old behavior. (#34)
 
+* `put()` scans all supported file types by default, not only `.R`, `.r`,
+  `.py`, `.sql`, `.sh` and `.jl` files, so an unchanged call can return more
+  nodes, for example from `.js` or `.yaml` files. Pass
+  `pattern = "\\.(R|r|py|sql|sh|jl)$"` for the old behavior. See
+  Improvements for details.
+
 * `put_diagram()` output now starts with a frontmatter block that keeps
   Mermaid 11's drawing on Mermaid 12 renderers that set a theme: GitHub
   has drawn Mermaid 12's "neo" look, with labels wrapped at 120px, since
