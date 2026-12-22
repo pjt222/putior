@@ -514,7 +514,7 @@ label contains a `<` before a letter, `/`, `!` or `?`.
 **Cause**: Mermaid draws labels as HTML, so `<` followed by a letter (or by
 `/`, `!` or `?`) starts an HTML tag. A tag it does not know, such as `<draft>`, disappears, and so
 does text that looks like the attributes of a real tag: `a<b and c>d` shows
-"ad".
+"ad". Mermaid 13 drops less: it shows a tag such as `<draft>` as written.
 
 **Solution**: Write `&lt;` for a `<` that should show:
 
@@ -618,8 +618,9 @@ Mermaid 11 and 12 draw at most 500 edges and 50,000 characters by default
 (`maxEdges`, `maxTextSize`). Both are settings that only the page can
 change (`mermaid.initialize()`); a diagram cannot raise them, and GitHub,
 GitLab and Quarto keep the defaults. `put_diagram()` warns when its output
-is over either limit. Mermaid 13 draws up to 5,000 edges, but counts the
-frontmatter and comments among the 50,000 characters.
+is over either limit. Mermaid 13 has an edge limit of 5,000, so a diagram
+reaches its limit of 50,000 characters first, which there also counts the
+frontmatter and comments.
 
 **Solutions**:
 
@@ -638,26 +639,28 @@ put_diagram(workflow, node_labels = "name", style_nodes = FALSE)
 ### Mermaid 13 Draws Something Else
 
 **Problem**: A page that loads Mermaid 13 draws a diagram in another style,
-its nodes are not clickable, or `&quot;`, `<code>` or `$$` shows as text.
+its nodes are not clickable, or `&quot;`, an HTML tag or `$$` shows as text.
 
-**Cause**: Mermaid 13.0.0 is a rewrite. Nodes, edges, labels and node colors
+**Cause**: Mermaid 13.0.0 is a rewrite. Nodes, edges and putior's node colors
 stay the same, but it:
 
 - ignores the `look` that `mermaid_config` writes and draws its own style;
 - removes `vscode://` and `file://` links;
 - shows some characters in click tooltips and in the title for screen readers
   as entities, such as `&quot;` or `&#60;`;
-- shows `<code>`, `<span>` and `$$...$$` math in labels as written, unless
-  the page loads Mermaid's plugins for them.
+- shows `$$...$$` math in labels as written, and HTML tags that it does not
+  draw, such as `<code>`, `<span>` or `<draft>`.
 
 **Solution**: If the page is yours, load Mermaid 12 (`mermaid@12.3.0`, as
 putior's own site does), or allow editor links in Mermaid 13:
 
 ```js
-mermaid.initialize({ linkSchemes: ["https", "vscode"] });
+mermaid.initialize({ linkSchemes: ["http", "https", "mailto", "vscode"] });
 ```
 
-Mermaid 13 removes `file://` links even when they are listed there.
+The list replaces Mermaid's default (`http`, `https`, `mailto`). Mermaid 13
+removes `file://` links even when they are listed there. Mermaid has plugins
+for math and for HTML labels; the latter also needs `htmlLabels: true`.
 
 ---
 

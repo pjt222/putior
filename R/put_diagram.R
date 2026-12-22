@@ -35,7 +35,8 @@
 #'   The \code{accTitle} line (see \code{accessibility}) shows it as
 #'   written. (Measured with the security levels \code{strict},
 #'   \code{antiscript} and \code{loose}; with \code{sandbox}, Mermaid
-#'   before 11.17.2 writes entities into every title.)
+#'   before 11.17.2 writes entities into every title. Mermaid 13 differs;
+#'   see the section on Mermaid 13.)
 #' @param direction Character string specifying diagram direction. Options:
 #'   "TD" (top-down; "TB" is a synonym), "LR" (left-right), "BT" (bottom-top),
 #'   "RL" (right-left)
@@ -200,7 +201,7 @@
 #'
 #' @section Size limits:
 #' Mermaid 11 and 12 draw at most 500 edges and 50,000 characters (not counting the
-#' frontmatter and \code{\%\%} comments) by default, and shows an error or a
+#' frontmatter and \code{\%\%} comments) by default, and show an error or a
 #' placeholder instead. Only the page that renders the diagram can raise
 #' these limits (\code{maxEdges}, \code{maxTextSize} in
 #' \code{mermaid.initialize()}); GitHub, GitLab and Quarto keep the
@@ -221,27 +222,34 @@
 #'
 #' @section Mermaid 13:
 #' Mermaid 13.0.0 (December 2026) is a rewrite. It draws putior's diagrams
-#' with the same nodes, edges, labels and node colors, but differs in these
+#' with the same nodes, edges and putior node colors, but differs in these
 #' points (measured on 13.0.0 with its defaults):
 #' \itemize{
-#'   \item It has no looks: it ignores the \code{look} that
-#'     \code{mermaid_config} writes and draws its own style. The wrapping
-#'     width and the minimum node width still apply.
+#'   \item It ignores the \code{look} that \code{mermaid_config} writes
+#'     (\code{"classic"}, and also \code{"neo"}) and draws its own style. The
+#'     wrapping width and the minimum node width still apply.
 #'   \item It removes the links of \code{enable_clicks = TRUE}, also with
-#'     \code{securityLevel: "loose"}. A page can allow \code{vscode://}
-#'     links with \code{linkSchemes: ["https", "vscode"]} in
-#'     \code{mermaid.initialize()}; \code{file://} links stay removed.
+#'     \code{securityLevel: "loose"}; the tooltips stay. A page can allow
+#'     \code{vscode://} links with \code{linkSchemes: ["http", "https",
+#'     "mailto", "vscode"]} in \code{mermaid.initialize()}, which replaces
+#'     the default list; \code{"loose"} is then not needed. \code{file://}
+#'     links stay removed.
 #'   \item Click tooltips and \code{accTitle} show the entities that putior
-#'     writes for some characters undecoded, such as \code{&quot;} for a
-#'     quote in a file name or \code{&#60;} for a \code{<} in the title. No
-#'     way of writing these characters shows them right on Mermaid 11, 12
-#'     and 13.
-#'   \item Labels show the tags \code{code} and \code{span} and
-#'     \code{$$...$$} math as written, unless the page loads Mermaid's
-#'     plugins for them.
-#'   \item It draws up to 5,000 edges. Its limit of 50,000 characters also
-#'     counts the frontmatter and comments, so it can refuse a diagram a
-#'     little below the size at which \code{put_diagram()} warns.
+#'     writes for some characters, such as \code{&quot;} for a quote in a
+#'     file name or \code{&#60;} for a \code{<} in the title. There, Mermaid
+#'     11 and 12 need the entity and Mermaid 13 needs the character itself,
+#'     so no spelling suits all three. The drawn title shows a \code{<}
+#'     as written.
+#'   \item Labels show HTML tags that Mermaid 13 does not draw as written,
+#'     among them \code{code}, \code{span} and unknown ones such as
+#'     \code{<draft>}, which Mermaid 11 and 12 drop. \code{&lt;} works on
+#'     all three. \code{$$...$$} math shows as written, too. A page can add
+#'     Mermaid's plugins for math and for HTML labels (which also needs
+#'     \code{htmlLabels: true}).
+#'   \item Its edge limit is 5,000, so the limit of 50,000 characters is
+#'     reached first. That one also counts the frontmatter and comments, so
+#'     Mermaid 13 can refuse a diagram a little below the size at which
+#'     \code{put_diagram()} warns.
 #' }
 #'
 #' @return Character string containing the mermaid diagram code

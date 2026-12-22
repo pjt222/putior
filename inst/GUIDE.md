@@ -171,7 +171,7 @@ put_diagram(workflow, theme = "cividis")  # Blue-yellow (max accessibility)
 
 # Interactive features
 put_diagram(workflow,
-  enable_clicks = TRUE,       # Clickable nodes; need a renderer with securityLevel "loose" (not GitHub/GitLab/Quarto defaults); Mermaid 13 removes them unless the page sets linkSchemes
+  enable_clicks = TRUE,       # Clickable nodes; need a renderer with securityLevel "loose" (not GitHub/GitLab/Quarto defaults); Mermaid 13 removes them, except vscode:// links if the page allows them in linkSchemes
   click_protocol = "vscode",  # vscode or file
   show_source_info = TRUE     # Show source file in nodes
 )
