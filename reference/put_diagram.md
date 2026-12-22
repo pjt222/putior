@@ -116,7 +116,10 @@ put_diagram(
 - style_nodes:
 
   Logical indicating whether to apply styling based on node_type. A node
-  without node_type is styled as a process, the default.
+  without node_type is styled as a process, the default. With
+  `show_source_info = TRUE` and `source_info_style = "subgraph"`, it
+  also draws the file subgraphs without a fill and with a gray border
+  (see the section on labels and ids).
 
 - theme:
 
@@ -220,7 +223,11 @@ put_diagram(
   - A named list, written as YAML (nested lists become nested keys),
     such as `list(look = "neo")`. A `theme` key is left out with a
     warning, because a theme in the diagram overrides the host's light
-    or dark theme; use `theme` or `palette` for node colors.
+    or dark theme; use `theme` or `palette` for node colors. Subgraph
+    colors given as `themeVariables` (`clusterBkg`, `clusterBorder`)
+    take the place of putior's subgraph fill and border; give them as
+    hex colors such as `"#ffe4e1"`, or as `"none"` (see the section on
+    labels and ids).
 
 - accessibility:
 
@@ -279,9 +286,25 @@ Node ids are reduced to letters, digits and underscores. An id that
 starts with a digit or is a Mermaid keyword (such as `end` or `class`)
 gets a `node_` prefix. Ids that only differ in punctuation (`a-b` and
 `a_b`) are kept apart with a numeric suffix and a warning; an id that is
-already valid (`a_b`) keeps its form. With
+already valid (`a_b`) keeps its form. With `show_source_info = TRUE` and
 `source_info_style = "subgraph"`, each source file becomes a subgraph
-with the id `file_<name>`.
+with the id `file_<name>`. With `style_nodes = TRUE`, the subgraphs have
+no fill and a gray border (class `sourceFile`), so that their nodes show
+on the page the theme is made for, and the border has a contrast of at
+least 3:1 against a white page and GitHub's dark page. A `clusterBkg` or
+`clusterBorder` in the `themeVariables` of `mermaid_config` takes the
+place of the fill or the border. putior writes it into the class,
+because Mermaid ignores `clusterBorder` in its neo look (11.17.2 and
+later) and, from version 12, both where the page sets no Mermaid theme.
+It takes only hex colors, as
+[`put_theme()`](https://pjt222.github.io/putior/reference/put_theme.md)
+does (`#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`), and `"none"`, in any
+letter case, for no fill or no border; for any other value it warns and
+keeps its own fill or border. With `style_nodes = FALSE`, putior writes
+no class and checks no value: only Mermaid applies them, where it does.
+Subgraph titles, like edges, have the color of the page's Mermaid theme,
+which should therefore suit the page: Mermaid's default theme on a dark
+page draws dark titles on it.
 
 ## Size limits
 

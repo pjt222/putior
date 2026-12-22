@@ -29,4 +29,5 @@ generate_file_subgraphs(
 
 ## Value
 
-Character vector of Mermaid subgraph definitions
+Character vector of Mermaid subgraph definitions, with the subgraph ids
+in its attribute `subgraph_ids`

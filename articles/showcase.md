@@ -45,11 +45,11 @@ flowchart TD
     transform --> load
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class extract inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class transform processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class load outputStyle
 ```
 
@@ -91,11 +91,11 @@ flowchart TD
     analyze --> report
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class fetch inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class analyze processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class report outputStyle
 ```
 
@@ -181,11 +181,11 @@ flowchart TD
     validate --> deploy
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class collect inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class clean,feature,split,train,evaluate,hyper,retrain,validate processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class deploy outputStyle
 ```
 
@@ -257,11 +257,11 @@ flowchart TD
     metrics --> dashboard
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class sales_api,inv_db,cust_crm inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class clean_sales,clean_inv,clean_cust,merge,metrics processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class dashboard outputStyle
 ```
 
@@ -353,9 +353,9 @@ flowchart TD
     revenue_analysis --> data_warehouse
     cohort_analysis --> data_warehouse
 
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
 
     class web_logs,app_events,crm_data,finance_data inputStyle
     class parse_logs,parse_events,extract_crm,extract_finance processStyle
@@ -473,11 +473,11 @@ flowchart TD
     r_viz --> python_report
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class sql inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class python_transform,r_stats,r_viz processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class python_report outputStyle
 ```
 
@@ -545,11 +545,11 @@ flowchart TD
     qc --> report
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class fetch inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class qc,blast,parse,de,pathway processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class report outputStyle
 ```
 
@@ -615,11 +615,11 @@ flowchart TD
     optimize --> dashboard
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class market,holdings inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class returns,risk,attrib,optimize processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class dashboard outputStyle
 ```
 
@@ -681,11 +681,11 @@ flowchart TD
     dedup --> db
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class urls inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class scrape,parse,ner,clean,dedup processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class db outputStyle
 ```
 
@@ -768,11 +768,11 @@ flowchart TD
     final --> deploy_export
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class eda,features,split,train,hyper,final,evaluate processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class report,deploy_export outputStyle
 ```
 
@@ -926,11 +926,11 @@ flowchart TD
     aggregate_regions --> export_results
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class extract_sales inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class clean_data,aggregate_regions processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class export_results outputStyle
 ```
 

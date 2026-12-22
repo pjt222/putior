@@ -176,13 +176,13 @@ flowchart TD
     transform --> check
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class transform processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class export outputStyle
-    classDef decisionStyle fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e
+    classDef decisionStyle fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#92400e
     class check decisionStyle
 ```
 

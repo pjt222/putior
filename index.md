@@ -163,11 +163,11 @@ flowchart TD
     clean --> report
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class fetch inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class clean processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class report outputStyle
 ```
 
@@ -276,9 +276,9 @@ flowchart TD
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class diagram_gen,styling,node_defs,connections,process_file,validate,parser,convert_df processStyle
-    classDef startStyle fill:#fef3c7,stroke:#d97706,stroke-width:3px,color:#92400e
+    classDef startStyle fill:#fef3c7,stroke:#b45309,stroke-width:3px,color:#92400e
     class put_entry startStyle
-    classDef endStyle fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#15803d
+    classDef endStyle fill:#dcfce7,stroke:#16a34a,stroke-width:3px,color:#166534
     class output_handler endStyle
 ```
 

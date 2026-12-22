@@ -306,7 +306,10 @@ workflow boundary styling (icons, colors). When FALSE, they render as regular no
 
 <dt id="arg-style-nodes">style_nodes<a class="anchor" aria-label="anchor" href="#arg-style-nodes"></a></dt>
 <dd><p>Logical indicating whether to apply styling based on node_type.
-A node without node_type is styled as a process, the default.</p></dd>
+A node without node_type is styled as a process, the default. With
+<code>show_source_info = TRUE</code> and <code>source_info_style = "subgraph"</code>,
+it also draws the file subgraphs without a fill and with a gray border (see
+the section on labels and ids).</p></dd>
 
 
 <dt id="arg-theme">theme<a class="anchor" aria-label="anchor" href="#arg-theme"></a></dt>
@@ -388,7 +391,11 @@ to change the configuration, use this argument rather than a
 keys), such as <code>list(look = "neo")</code>. A <code>theme</code> key is left
 out with a warning, because a theme in the diagram overrides the
 host's light or dark theme; use <code>theme</code> or <code>palette</code> for
-node colors.</p></li>
+node colors. Subgraph colors given as <code>themeVariables</code>
+(<code>clusterBkg</code>, <code>clusterBorder</code>) take the place of
+putior's subgraph fill and border; give them as hex colors such as
+<code>"#ffe4e1"</code>, or as <code>"none"</code> (see the section on labels and
+ids).</p></li>
 </ul></dd>
 
 
@@ -448,8 +455,24 @@ with a digit or is a Mermaid keyword (such as <code>end</code> or <code>class</c
 gets a <code>node_</code> prefix. Ids that only differ in punctuation (<code>a-b</code>
 and <code>a_b</code>) are kept apart with a numeric suffix and a warning; an id
 that is already valid (<code>a_b</code>) keeps its form. With
-<code>source_info_style = "subgraph"</code>, each source file becomes a subgraph
-with the id <code>file_&lt;name&gt;</code>.</p>
+<code>show_source_info = TRUE</code> and <code>source_info_style = "subgraph"</code>,
+each source file becomes a subgraph with the id <code>file_&lt;name&gt;</code>. With <code>style_nodes = TRUE</code>, the
+subgraphs have no fill and a gray border (class <code>sourceFile</code>), so
+that their nodes show on the page the theme is made for, and the border
+has a contrast of at least 3:1 against a white page and GitHub's dark page.
+A <code>clusterBkg</code> or <code>clusterBorder</code> in the <code>themeVariables</code>
+of <code>mermaid_config</code> takes the place of the fill or the border. putior
+writes it into the class, because Mermaid ignores <code>clusterBorder</code> in
+its neo look (11.17.2 and later) and, from version 12, both where the page
+sets no Mermaid theme. It takes only hex colors, as <code><a href="put_theme.html">put_theme()</a></code>
+does (<code>#RGB</code>, <code>#RGBA</code>, <code>#RRGGBB</code> or <code>#RRGGBBAA</code>), and
+<code>"none"</code>, in any letter case, for no fill or no border; for any
+other value it warns and keeps its own fill or border. With
+<code>style_nodes = FALSE</code>, putior writes no class and checks no value:
+only Mermaid applies them, where it does.
+Subgraph titles, like edges, have the color of the page's Mermaid theme,
+which should therefore suit the page: Mermaid's default theme on a dark
+page draws dark titles on it.</p>
     </div>
     <div class="section level2">
     <h2 id="size-limits">Size limits<a class="anchor" aria-label="anchor" href="#size-limits"></a></h2>

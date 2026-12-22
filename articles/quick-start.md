@@ -61,11 +61,11 @@ flowchart TD
     clean --> report
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class clean processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class report outputStyle
 ```
 
@@ -107,17 +107,17 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    d00aeed6_4cd7_47bd_9fc4_f535427061be["Extract"]
-    a4d12a75_0eb5_4dad_a36e_f4a9a20875e9["Transform"]
-    node_523f0cde_4da5_4bb4_a794_fd8dea3195b2["Load"]
+    node_3a8788df_b5b6_418e_8825_2e1a3a705ea6["Extract"]
+    node_1aac7380_a077_4944_a7d3_16ed02ac3262["Transform"]
+    d500601a_680f_4abf_85d4_ccda35955983["Load"]
 
     %% Connections
-    d00aeed6_4cd7_47bd_9fc4_f535427061be --> a4d12a75_0eb5_4dad_a36e_f4a9a20875e9
-    a4d12a75_0eb5_4dad_a36e_f4a9a20875e9 --> node_523f0cde_4da5_4bb4_a794_fd8dea3195b2
+    node_3a8788df_b5b6_418e_8825_2e1a3a705ea6 --> node_1aac7380_a077_4944_a7d3_16ed02ac3262
+    node_1aac7380_a077_4944_a7d3_16ed02ac3262 --> d500601a_680f_4abf_85d4_ccda35955983
 
     %% Styling
     classDef processStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000
-    class d00aeed6_4cd7_47bd_9fc4_f535427061be,a4d12a75_0eb5_4dad_a36e_f4a9a20875e9,node_523f0cde_4da5_4bb4_a794_fd8dea3195b2 processStyle
+    class node_3a8788df_b5b6_418e_8825_2e1a3a705ea6,node_1aac7380_a077_4944_a7d3_16ed02ac3262,d500601a_680f_4abf_85d4_ccda35955983 processStyle
 ```
 
 ------------------------------------------------------------------------

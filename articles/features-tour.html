@@ -550,9 +550,9 @@ flowchart TD
     load[["Load to DB"]]
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class extract inputStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class load outputStyle</code></pre>
 <p><em>After merge with <code>supplement</code> strategy (auto-detected
 I/O added):</em></p>
@@ -575,11 +575,11 @@ flowchart TD
     transform --&gt; load
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class extract inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class transform processStyle
-    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#15803d
+    classDef outputStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#166534
     class load outputStyle</code></pre>
 </div>
 <div class="section level3">
@@ -638,7 +638,7 @@ flowchart TD
     load --&gt; process
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
     class process processStyle</code></pre>
@@ -671,10 +671,12 @@ flowchart TD
     load --&gt; process
 
     %% Styling
-    classDef inputStyle fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e40af
+    classDef inputStyle fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#075985
     class load inputStyle
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class process processStyle</code></pre>
+    class process processStyle
+    classDef sourceFile fill:none,stroke:#808080
+    class file_01_load,file_02_process sourceFile</code></pre>
 </div>
 <div class="section level3">
 <h3 id="enable_clicks---clickable-nodes">
