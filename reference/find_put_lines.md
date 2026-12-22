@@ -42,4 +42,5 @@ the first line of a multiline annotation may, or when the next non-blank
 line starts with the comment prefix and a property with a quoted value,
 so that put() can say that a backslash is missing (#122). Other comments
 that start with put, such as `# put the results in a list`, are ordinary
-comments (#137).
+comments (#137). A line that is not valid in its encoding does not
+count.

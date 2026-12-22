@@ -463,6 +463,11 @@ versions of 0.2.0, not putior 0.1.0.
   minutes, because every input looked through every step’s outputs, and
   now takes about two seconds.
   ([\#56](https://github.com/pjt222/putior/issues/56))
+- An annotation line that is not valid UTF-8, such as one with a Latin-1
+  `é`, is now left out on R 4.1 and 4.2 too, with the lines it continues
+  into, as on newer R versions. Before, R 4.1 on Linux lost all
+  annotations of the file, and R 4.2, or R 4.1 on Windows, could return
+  the invalid text. The package is now checked on R 4.1 in CI.
 - [`?put_diagram`](https://pjt222.github.io/putior/reference/put_diagram.md)
   and the troubleshooting vignette describe what Mermaid 13 (13.0.0,
   December 2026) does differently with putior’s diagrams: it ignores the
@@ -752,6 +757,10 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+- In a Windows session with a code page such as CP1252 (the default
+  before R 4.2), a diagram title, accTitle or click tooltip lost
+  characters such as euro signs, curly quotes and dashes: they were
+  taken for control characters and written as spaces. They now show.
 - The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
   with an outline or fill of at least 3:1 against a white page and
   against GitHub’s dark page (`#0d1117`). Several nodes reached neither:
