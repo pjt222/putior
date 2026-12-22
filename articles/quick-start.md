@@ -107,17 +107,17 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    node_15cb592e_19c1_4fc5_a73c_cef67ad619ac["Extract"]
-    node_4b870cde_c3b9_43a1_a5bf_1bad0fec1196["Transform"]
-    node_10df410a_83c3_4f61_8938_d60b6055d0f2["Load"]
+    ffb88692_a495_4d43_b2e1_3913d288345d["Extract"]
+    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f["Transform"]
+    a03c6ca1_111b_4a03_818b_b37ba2c74b11["Load"]
 
     %% Connections
-    node_15cb592e_19c1_4fc5_a73c_cef67ad619ac --> node_4b870cde_c3b9_43a1_a5bf_1bad0fec1196
-    node_4b870cde_c3b9_43a1_a5bf_1bad0fec1196 --> node_10df410a_83c3_4f61_8938_d60b6055d0f2
+    ffb88692_a495_4d43_b2e1_3913d288345d --> node_4c315ede_0bd9_4ff4_994f_3f1db78c431f
+    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f --> a03c6ca1_111b_4a03_818b_b37ba2c74b11
 
     %% Styling
     classDef processStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000
-    class node_15cb592e_19c1_4fc5_a73c_cef67ad619ac,node_4b870cde_c3b9_43a1_a5bf_1bad0fec1196,node_10df410a_83c3_4f61_8938_d60b6055d0f2 processStyle
+    class ffb88692_a495_4d43_b2e1_3913d288345d,node_4c315ede_0bd9_4ff4_994f_3f1db78c431f,a03c6ca1_111b_4a03_818b_b37ba2c74b11 processStyle
 ```
 
 ------------------------------------------------------------------------

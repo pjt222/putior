@@ -49,7 +49,8 @@ functions:
 ``` r
 
 put(path, pattern, recursive = TRUE, include_line_numbers = FALSE,
-    validate = TRUE, exclude = NULL, log_level = NULL)
+    validate = TRUE, exclude = NULL, log_level = NULL,
+    include_hidden = FALSE)
 ```
 
 **[`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)**:

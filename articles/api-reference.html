@@ -346,7 +346,8 @@ files.</p>
 <span>  include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Parameters:</strong></p>
 <table class="table">
@@ -406,6 +407,14 @@ test files)</td>
 <td><code>NULL</code></td>
 <td>Override log level. See <a href="features-tour.html#debugging-with-logging">Debugging with
 Logging</a>
+</td>
+</tr>
+<tr class="even">
+<td><code>include_hidden</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>Also scan files and folders whose names start with a dot, such as
+<code>.github/</code>
 </td>
 </tr>
 </tbody>
@@ -779,7 +788,8 @@ dependencies without requiring manual annotations.</p>
 <span>  detect_outputs <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  detect_dependencies <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Parameters:</strong></p>
 <table class="table">
@@ -844,6 +854,14 @@ dependencies without requiring manual annotations.</p>
 <td><code>NULL</code></td>
 <td>Override log level</td>
 </tr>
+<tr class="odd">
+<td><code>include_hidden</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>Also scan files and folders whose names start with a dot, such as
+<code>.config/</code>
+</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Returns:</strong></p>
@@ -878,7 +896,8 @@ skeletons.</p>
 <span>  output <span class="op">=</span> <span class="st">"console"</span>,</span>
 <span>  style <span class="op">=</span> <span class="st">"single"</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Parameters:</strong></p>
 <table class="table">
@@ -937,6 +956,14 @@ skeletons.</p>
 <td><code>NULL</code></td>
 <td>Override log level</td>
 </tr>
+<tr class="even">
+<td><code>include_hidden</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>Also scan files and folders whose names start with a dot, such as
+<code>.config/</code>
+</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Returns:</strong></p>
@@ -969,7 +996,8 @@ configurable merge strategies.</p>
 <span>  include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  validate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Parameters:</strong></p>
 <table class="table">
@@ -1033,6 +1061,14 @@ configurable merge strategies.</p>
 <td>character</td>
 <td><code>NULL</code></td>
 <td>Override log level</td>
+</tr>
+<tr class="odd">
+<td><code>include_hidden</code></td>
+<td>logical</td>
+<td><code>FALSE</code></td>
+<td>Also scan files and folders whose names start with a dot, such as
+<code>.config/</code>
+</td>
 </tr>
 </tbody>
 </table>

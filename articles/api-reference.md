@@ -43,7 +43,8 @@ put(
   include_line_numbers = FALSE,
   validate = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 ```
 
@@ -58,6 +59,7 @@ put(
 | `validate` | logical | `TRUE` | Show validation warnings |
 | `exclude` | character | `NULL` | Regex patterns to exclude files (e.g., `"test"` skips test files) |
 | `log_level` | character | `NULL` | Override log level. See [Debugging with Logging](https://pjt222.github.io/putior/articles/features-tour.html#debugging-with-logging) |
+| `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.github/` |
 
 **Returns:**
 
@@ -227,7 +229,8 @@ put_auto(
   detect_outputs = TRUE,
   detect_dependencies = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 ```
 
@@ -243,6 +246,7 @@ put_auto(
 | `detect_dependencies` | logical | `TRUE` | Detect script dependencies |
 | `exclude` | character | `NULL` | Regex patterns to exclude files |
 | `log_level` | character | `NULL` | Override log level |
+| `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.config/` |
 
 **Returns:**
 
@@ -283,7 +287,8 @@ put_generate(
   output = "console",
   style = "single",
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 ```
 
@@ -298,6 +303,7 @@ put_generate(
 | `style` | character | `"single"` | Annotation style: “single” or “multiline” |
 | `exclude` | character | `NULL` | Regex patterns to exclude files |
 | `log_level` | character | `NULL` | Override log level |
+| `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.config/` |
 
 **Returns:**
 
@@ -336,7 +342,8 @@ put_merge(
   include_line_numbers = FALSE,
   validate = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 ```
 
@@ -352,6 +359,7 @@ put_merge(
 | `validate` | logical | `TRUE` | Show validation warnings for the manual annotations |
 | `exclude` | character | `NULL` | Regex patterns to exclude files |
 | `log_level` | character | `NULL` | Override log level |
+| `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.config/` |
 
 **Merge Strategies:**
 

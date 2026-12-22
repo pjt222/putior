@@ -1573,21 +1573,35 @@ everything:</strong></p>
 <span><span class="co"># All four scan functions support exclude</span></span>
 <span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span>, exclude <span class="op">=</span> <span class="st">"fixture"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/put_merge.html">put_merge</a></span><span class="op">(</span><span class="st">"./src/"</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mock"</span>, <span class="st">"snapshot"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>A folder scan leaves out files and folders whose names start with a
+dot. To read one such folder, give it as the path; to read all of them,
+set <code>include_hidden = TRUE</code>:</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Only the workflows in .github/ (fast)</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">".github"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Everything, hidden files included, except those in .git/ and .venv/</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"."</span>, include_hidden <span class="op">=</span> <span class="cn">TRUE</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/\\.git/"</span>, <span class="st">"/\\.venv/"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code>exclude</code> keeps files from being read, but the scan still
+searches their folders, so <code>include_hidden = TRUE</code> can take
+long in a project with large hidden folders. <code><a href="../reference/put_auto.html">put_auto()</a></code>,
+<code><a href="../reference/put_generate.html">put_generate()</a></code> and <code><a href="../reference/put_merge.html">put_merge()</a></code> skip YAML files
+by default, because YAML has no auto-detection.</p>
 <p><strong>3. Disable validation for performance-critical
 scripts:</strong></p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Skip validation checks for faster processing</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, validate <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><strong>4. Use <code>recursive = FALSE</code> to limit scope when
 appropriate:</strong></p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Only scan top-level directory (recursive is TRUE by default)</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or scan a specific subdirectory</span></span>
 <span><span class="va">workflow2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/important_module/"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>5. Consider splitting large directories:</strong></p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Process in chunks for very large projects</span></span>
 <span><span class="va">etl_workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/etl/"</span><span class="op">)</span></span>
 <span><span class="va">analysis_workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/analysis/"</span><span class="op">)</span></span>
@@ -1596,7 +1610,7 @@ appropriate:</strong></p>
 <span><span class="co"># Combine if needed</span></span>
 <span><span class="co"># all_workflows &lt;- rbind(etl_workflow, analysis_workflow, reporting_workflow)</span></span></code></pre></div>
 <p><strong>6. Cache results for repeated use:</strong></p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Save workflow for reuse</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">workflow</span>, <span class="st">"workflow_cache.rds"</span><span class="op">)</span></span>
@@ -1605,7 +1619,7 @@ appropriate:</strong></p>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"workflow_cache.rds"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span><span class="op">)</span></span></code></pre></div>
 <p><strong>7. Profile before optimizing:</strong></p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Measure actual time</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1644,7 +1658,7 @@ between builds</li>
 <div class="section level3">
 <h3 id="complete-interactive-documentation-workflow">Complete Interactive Documentation Workflow<a class="anchor" aria-label="anchor" href="#complete-interactive-documentation-workflow"></a>
 </h3>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pjt222.github.io/putior/">putior</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 1. Enable logging for debugging</span></span>
@@ -1680,7 +1694,7 @@ between builds</li>
 <div class="section level3">
 <h3 id="quick-visualization-of-unknown-code">Quick Visualization of Unknown Code<a class="anchor" aria-label="anchor" href="#quick-visualization-of-unknown-code"></a>
 </h3>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Instantly understand a new codebase</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put_auto.html">put_auto</a></span><span class="op">(</span><span class="st">"./unfamiliar_project/"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, show_artifacts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1693,7 +1707,7 @@ between builds</li>
 <div class="section level2">
 <h2 id="try-the-examples">Try the Examples<a class="anchor" aria-label="anchor" href="#try-the-examples"></a>
 </h2>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Auto-annotation example</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"auto-annotation-example.R"</span>, package <span class="op">=</span> <span class="st">"putior"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>

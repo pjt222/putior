@@ -442,6 +442,11 @@ workflow <- put("./src/", recursive = TRUE)
 
 # Check if single file path works
 workflow <- put("./src/script.R")
+
+# Files and folders whose names start with a dot are left out: give such a
+# folder as the path, or include them all
+workflow <- put(".github")
+workflow <- put(".", include_hidden = TRUE)
 ```
 
 ### Wrong File Extensions

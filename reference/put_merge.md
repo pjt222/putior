@@ -15,7 +15,8 @@ put_merge(
   include_line_numbers = FALSE,
   validate = TRUE,
   exclude = NULL,
-  log_level = NULL
+  log_level = NULL,
+  include_hidden = FALSE
 )
 ```
 
@@ -69,6 +70,18 @@ put_merge(
   global option `putior.log_level` when specified. Options: "DEBUG",
   "INFO", "WARN", "ERROR". See
   [`set_putior_log_level`](https://pjt222.github.io/putior/reference/set_putior_log_level.md).
+
+- include_hidden:
+
+  Logical. Should a folder scan include files and folders whose names
+  start with a dot, such as `.config/`? They are left out by default, as
+  in [`list.files()`](https://rdrr.io/r/base/list.files.html). With
+  `TRUE`, folders such as `.git`, `.venv` and `.claude` are searched
+  too, which can take long. `exclude`, for example
+  `exclude = c("/\\.git/", "/\\.venv/")`, keeps their files from being
+  read, but the folders are still searched. To scan one hidden folder
+  only, give it as `path`. A path to a single file is read either way.
+  Default: FALSE
 
 ## Value
 

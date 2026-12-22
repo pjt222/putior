@@ -395,6 +395,9 @@ which provides 6 skills for the complete putior workflow.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # Exclude test files</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> workflow &lt;- put("./R/", exclude = "test")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # Include files and folders whose names start with a dot, such as .github/</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> workflow &lt;- put(".", include_hidden = TRUE, exclude = c("/\\.git/", "/\\.venv/"))</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ```</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ### `put_diagram()` - Generate Diagrams</span>

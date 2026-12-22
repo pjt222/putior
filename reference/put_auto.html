@@ -222,7 +222,8 @@ This is similar to how roxygen2 auto-generates documentation skeletons.</p>
 <span>  detect_dependencies <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  exclude <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  log_level <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  include_hidden <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -274,6 +275,18 @@ matches any pattern are excluded from scanning. Default: NULL (no exclusion).</p
 <dd><p>Character string specifying log verbosity for this call.
 Overrides the global option <code>putior.log_level</code> when specified.
 Options: "DEBUG", "INFO", "WARN", "ERROR". See <code><a href="set_putior_log_level.html">set_putior_log_level</a></code>.</p></dd>
+
+
+<dt id="arg-include-hidden">include_hidden<a class="anchor" aria-label="anchor" href="#arg-include-hidden"></a></dt>
+<dd><p>Logical. Should a folder scan include files and
+folders whose names start with a dot, such as <code>.config/</code>? They are
+left out by default, as in <code><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files()</a></code>. With <code>TRUE</code>,
+folders such as <code>.git</code>, <code>.venv</code> and <code>.claude</code> are searched
+too, which can take long. <code>exclude</code>, for example
+<code>exclude = c("/\\.git/", "/\\.venv/")</code>, keeps their files from
+being read, but the folders are still searched. To scan one hidden folder
+only, give it as <code>path</code>.
+A path to a single file is read either way. Default: FALSE</p></dd>
 
 </dl></div>
     <div class="section level2">

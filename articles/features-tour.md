@@ -925,6 +925,28 @@ put_generate("./src/", exclude = "fixture")
 put_merge("./src/", exclude = c("mock", "snapshot"))
 ```
 
+A folder scan leaves out files and folders whose names start with a dot.
+To read one such folder, give it as the path; to read all of them, set
+`include_hidden = TRUE`:
+
+``` r
+
+# Only the workflows in .github/ (fast)
+workflow <- put(".github")
+
+# Everything, hidden files included, except those in .git/ and .venv/
+workflow <- put(".", include_hidden = TRUE, exclude = c("/\\.git/", "/\\.venv/"))
+```
+
+`exclude` keeps files from being read, but the scan still searches their
+folders, so `include_hidden = TRUE` can take long in a project with
+large hidden folders.
+[`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md),
+[`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
+and
+[`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
+skip YAML files by default, because YAML has no auto-detection.
+
 **3. Disable validation for performance-critical scripts:**
 
 ``` r

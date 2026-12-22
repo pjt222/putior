@@ -303,6 +303,15 @@ versions of 0.2.0, not putior 0.1.0.
   [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
   for regex-based file exclusion
   ([\#38](https://github.com/pjt222/putior/issues/38))
+- Added `include_hidden` parameter to
+  [`put()`](https://pjt222.github.io/putior/reference/put.md),
+  [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md),
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),
+  [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
+  and the MCP scan tools. A folder scan leaves out files and folders
+  whose names start with a dot, such as `.github/`; with
+  `include_hidden = TRUE` it reads them too. The sandbox now says when
+  it does not scan a file for this reason.
 
 #### WGSL Shader Language Support
 

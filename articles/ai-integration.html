@@ -647,7 +647,10 @@ PHP, WGSL</td>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./R/"</span>, log_level <span class="op">=</span> <span class="st">"DEBUG"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Exclude test files</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./R/"</span>, exclude <span class="op">=</span> <span class="st">"test"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./R/"</span>, exclude <span class="op">=</span> <span class="st">"test"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Include files and folders whose names start with a dot, such as .github/</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"."</span>, include_hidden <span class="op">=</span> <span class="cn">TRUE</span>, exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/\\.git/"</span>, <span class="st">"/\\.venv/"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="put_diagram---generate-diagrams">

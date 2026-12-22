@@ -295,6 +295,7 @@
 <div class="section level4">
 <h4 id="file-exclusion-0-2-0">File Exclusion<a class="anchor" aria-label="anchor" href="#file-exclusion-0-2-0"></a></h4>
 <ul><li>Added <code>exclude</code> parameter to <code><a href="../reference/put.html">put()</a></code>, <code><a href="../reference/put_auto.html">put_auto()</a></code>, <code><a href="../reference/put_generate.html">put_generate()</a></code>, and <code><a href="../reference/put_merge.html">put_merge()</a></code> for regex-based file exclusion (<a href="https://github.com/pjt222/putior/issues/38" class="external-link">#38</a>)</li>
+<li>Added <code>include_hidden</code> parameter to <code><a href="../reference/put.html">put()</a></code>, <code><a href="../reference/put_auto.html">put_auto()</a></code>, <code><a href="../reference/put_generate.html">put_generate()</a></code>, <code><a href="../reference/put_merge.html">put_merge()</a></code> and the MCP scan tools. A folder scan leaves out files and folders whose names start with a dot, such as <code>.github/</code>; with <code>include_hidden = TRUE</code> it reads them too. The sandbox now says when it does not scan a file for this reason.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="wgsl-shader-language-support-0-2-0">WGSL Shader Language Support<a class="anchor" aria-label="anchor" href="#wgsl-shader-language-support-0-2-0"></a></h4>
