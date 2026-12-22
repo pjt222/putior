@@ -85,8 +85,8 @@ validate_path_arg <- function(path, caller) {
 #' @return Invisible NULL
 #' @noRd
 copy_to_clipboard <- function(content, success_msg, fallback_content = NULL) {
-  if (requireNamespace("clipr", quietly = TRUE)) {
-    clipr::write_clip(content)
+  if (has_clipr()) {
+    write_clipboard(content)
     message(success_msg)
   } else {
     warning(
@@ -99,6 +99,14 @@ copy_to_clipboard <- function(content, success_msg, fallback_content = NULL) {
   }
   invisible(NULL)
 }
+
+# What copy_to_clipboard() needs from clipr, in functions of putior's own, so
+# that tests mock these instead of clipr's namespace
+#' @noRd
+has_clipr <- function() requireNamespace("clipr", quietly = TRUE)
+
+#' @noRd
+write_clipboard <- function(content) clipr::write_clip(content)
 
 #' Check if a value is empty (NULL, NA, or "")
 #'

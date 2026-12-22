@@ -22,7 +22,7 @@ NULL
 #' @keywords internal
 putior_log <- function(level, ..., .envir = parent.frame()) {
   # Silent return if logger not installed
-  if (!requireNamespace("logger", quietly = TRUE)) {
+  if (!has_logger()) {
     return(invisible(NULL))
   }
 
