@@ -293,6 +293,17 @@ test_that("clipboard output is copied when clipr is available", {
   expect_match(written, "flowchart TD", fixed = TRUE)
 })
 
+test_that("has_clipr() and write_clipboard() reach clipr itself", {
+  expect_identical(putior:::has_clipr(), requireNamespace("clipr", quietly = TRUE))
+  skip_if_not_installed("clipr")
+  # With CLIPR_ALLOW=FALSE clipr refuses before it touches the clipboard, so
+  # its error shows that the call arrives
+  old_setting <- Sys.getenv("CLIPR_ALLOW", unset = NA)
+  Sys.setenv(CLIPR_ALLOW = "FALSE")
+  on.exit(if (is.na(old_setting)) Sys.unsetenv("CLIPR_ALLOW") else Sys.setenv(CLIPR_ALLOW = old_setting))
+  expect_error(putior:::write_clipboard("text"), "write_clip", fixed = TRUE)
+})
+
 test_that("clipboard output is printed with a warning when clipr is missing", {
   local_mocked_bindings(
     has_clipr = function() FALSE,

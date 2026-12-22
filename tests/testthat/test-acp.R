@@ -1088,6 +1088,18 @@ test_that("putior_acp_server() checks root and token, and needs a token off loop
   expect_null(putior:::.acp_state$token)
 })
 
+test_that("putior_acp_server() listens on the host and port it was given, by default locally", {
+  skip_if_not_installed("plumber2")
+  server_arguments <- NULL
+  local_mocked_bindings(acp_run_api = function(...) server_arguments <<- list(...))
+
+  suppressMessages(putior_acp_server())
+  expect_identical(server_arguments[c("host", "port")], list(host = "127.0.0.1", port = 8080L))
+
+  suppressMessages(putior_acp_server(host = "localhost", port = 9001))
+  expect_identical(server_arguments[c("host", "port")], list(host = "localhost", port = 9001L))
+})
+
 test_that("run ids are not guessable, and leave the RNG alone (#111, #67)", {
   skip_if_not_installed("openssl")
   had_seed <- exists(".Random.seed", envir = globalenv())
