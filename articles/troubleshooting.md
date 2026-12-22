@@ -224,9 +224,11 @@ workflow <- put("./src/")  # Now shows detailed output
 ```
 
 A value cannot contain the kind of quote it is wrapped in; there are no
-escapes. [`put()`](https://pjt222.github.io/putior/reference/put.md)
-warns about each property it cannot read (“Ignored label:…”) unless
-`validate = FALSE`.
+escapes. Unless `validate = FALSE`,
+[`put()`](https://pjt222.github.io/putior/reference/put.md) warns
+“Invalid PUT annotation syntax” when it can read no property of an
+annotation, and “Ignored …” for each property it cannot read when it can
+read others.
 
 **Diagnostic**:
 
@@ -413,8 +415,14 @@ returns empty result or “no files found” warning.
 ``` r
 
 workflow <- put("./src/")
-#> Warning: No files matching pattern '\.(R|r|py|sql|sh|jl)$' found in: ./src/
+#> Warning: No files matching pattern '...' (ignoring case) found in: ./src/
+#> Check that:
+#> - The directory contains source files with the expected extensions
+#> - The pattern matches your file types (default covers all supported extensions)
+#> - To limit: pattern = "\\.R$" or see get_supported_extensions()
 ```
+
+In place of `...` the warning shows the whole default pattern.
 
 **Diagnostic Steps**:
 
@@ -437,9 +445,6 @@ list.files("./src/", pattern = "\\.(R|r|py)$")
 # Use correct path (absolute or relative)
 workflow <- put("/full/path/to/src/")
 
-# Scan recursively for subdirectories
-workflow <- put("./src/", recursive = TRUE)
-
 # Check if single file path works
 workflow <- put("./src/script.R")
 
@@ -451,34 +456,33 @@ workflow <- put(".", include_hidden = TRUE)
 
 ### Wrong File Extensions
 
-**Problem**: Your files use extensions not in the default pattern.
+**Problem**: Your files have an extension that putior does not know.
+
+The default pattern of
+[`put()`](https://pjt222.github.io/putior/reference/put.md) covers all
+extensions of
+[`get_supported_extensions()`](https://pjt222.github.io/putior/reference/get_supported_extensions.md),
+and files named `Dockerfile`, `Makefile` or `GNUmakefile`. Other files
+in a folder are skipped.
+
+**Solution**: Pass a pattern for your file type. putior reads `# put`
+annotations in files whose extension it does not know.
 
 ``` r
 
-# Default pattern only matches: R, r, py, sql, sh, jl
-workflow <- put("./src/")  # Won't find .js, .ts, .go files
+# Files with an extension of your own
+workflow <- put("./src/", pattern = "\\.xyz$")
 ```
 
-**Solution**: Specify a custom pattern for your file types.
+[`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md),
+[`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
+and
+[`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
+cover only the languages with auto-detection by default:
 
 ``` r
 
-# JavaScript/TypeScript files
-workflow <- put("./src/", pattern = "\\.(js|ts|jsx|tsx)$")
-
-# Go files
-workflow <- put("./src/", pattern = "\\.go$")
-
-# Rust files
-workflow <- put("./src/", pattern = "\\.rs$")
-
-# Multiple languages
-workflow <- put("./src/", pattern = "\\.(R|py|js|ts|go|rs)$")
-
-# All supported extensions
-all_exts <- paste(get_supported_extensions(), collapse = "|")
-pattern <- paste0("\\.(", all_exts, ")$")
-workflow <- put("./src/", pattern = pattern)
+list_supported_languages(detection_only = TRUE)
 ```
 
 ### Case Sensitivity
@@ -810,15 +814,16 @@ comments)
 workflow <- put("workflow-annotations.R")
 ```
 
-**Option 3: Use text input for ad-hoc annotations**
+**Option 3: Write ad-hoc annotations to a temporary file**
 
 ``` r
 
-# Define workflow without files
-workflow <- put(text = '
-# put id:"step1", label:"Custom Step 1", output:"data.xyz"
-# put id:"step2", label:"Custom Step 2", input:"data.xyz"
-')
+annotation_file <- tempfile(fileext = ".R")
+writeLines(c(
+  '# put id:"step1", label:"Custom Step 1", output:"data.xyz"',
+  '# put id:"step2", label:"Custom Step 2", input:"data.xyz"'
+), annotation_file)
+workflow <- put(annotation_file)
 put_diagram(workflow)
 ```
 
@@ -867,8 +872,8 @@ workflow_etl <- put("./src/etl/")
 workflow_ml <- put("./src/ml/")
 
 # Generate separate diagrams
-put_diagram(workflow_etl, file = "etl_workflow.md")
-put_diagram(workflow_ml, file = "ml_workflow.md")
+put_diagram(workflow_etl, output = "file", file = "etl_workflow.md")
+put_diagram(workflow_ml, output = "file", file = "ml_workflow.md")
 
 # 2. Hide artifacts for cleaner diagrams
 put_diagram(workflow, show_artifacts = FALSE)

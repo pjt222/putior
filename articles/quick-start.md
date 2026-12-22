@@ -107,17 +107,17 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    ffb88692_a495_4d43_b2e1_3913d288345d["Extract"]
-    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f["Transform"]
-    a03c6ca1_111b_4a03_818b_b37ba2c74b11["Load"]
+    c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81["Extract"]
+    node_912c0105_68b2_4751_b3ea_78cae281ad2e["Transform"]
+    node_933cccdf_437d_4520_938b_f44467ff57ab["Load"]
 
     %% Connections
-    ffb88692_a495_4d43_b2e1_3913d288345d --> node_4c315ede_0bd9_4ff4_994f_3f1db78c431f
-    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f --> a03c6ca1_111b_4a03_818b_b37ba2c74b11
+    c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81 --> node_912c0105_68b2_4751_b3ea_78cae281ad2e
+    node_912c0105_68b2_4751_b3ea_78cae281ad2e --> node_933cccdf_437d_4520_938b_f44467ff57ab
 
     %% Styling
     classDef processStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000
-    class ffb88692_a495_4d43_b2e1_3913d288345d,node_4c315ede_0bd9_4ff4_994f_3f1db78c431f,a03c6ca1_111b_4a03_818b_b37ba2c74b11 processStyle
+    class c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81,node_912c0105_68b2_4751_b3ea_78cae281ad2e,node_933cccdf_437d_4520_938b_f44467ff57ab processStyle
 ```
 
 ------------------------------------------------------------------------
@@ -128,7 +128,7 @@ flowchart TD
 
 | Field | Purpose | Required |
 |----|----|----|
-| `label` | Human-readable name | Yes |
+| `label` | Human-readable name | Recommended (defaults to the `id`) |
 | `input` | Files/data consumed | No |
 | `output` | Files/data produced | No |
 | `id` | Unique identifier | No (auto-generated) |
@@ -161,11 +161,11 @@ workflow <- put("./src/")
 put_diagram(workflow)
 ```
 
-### Include Subdirectories
+### Leave Out Subdirectories
 
 ``` r
 
-workflow <- put("./project/", recursive = TRUE)
+workflow <- put("./project/", recursive = FALSE)
 ```
 
 ### Auto-Detect Workflow (No Annotations!)
@@ -215,9 +215,9 @@ put_auto(path)               # Auto-detect workflow (no annotations)
 put_generate(path)           # Generate annotation suggestions
 
 # Useful options
-put("./", recursive = TRUE)  # Include subdirectories
+put("./", recursive = FALSE)  # Leave out subdirectories
 put_diagram(wf, theme = "github", direction = "LR")
-put_diagram(wf, show_artifacts = FALSE)  # Hide data files
+put_diagram(wf, show_artifacts = TRUE)  # Show data files
 ```
 
 **Need help?** Run

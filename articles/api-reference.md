@@ -37,8 +37,8 @@ files.
 ``` r
 
 put(
-  path = ".",
-  pattern = "\\.(R|r|py|sql|sh|jl)$",
+  path,
+  pattern = NULL,
   recursive = TRUE,
   include_line_numbers = FALSE,
   validate = TRUE,
@@ -52,8 +52,8 @@ put(
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `path` | character | `"."` | File or directory path to scan |
-| `pattern` | character | `"\\.(R|r|py|sql|sh|jl)$"` | Regex pattern for file matching |
+| `path` | character | (required) | File or directory path to scan |
+| `pattern` | character | `NULL` | Regex for the file names to read, matched as written. `NULL` reads all supported file types, ignoring case |
 | `recursive` | logical | `TRUE` | Search subdirectories |
 | `include_line_numbers` | logical | `FALSE` | Include line numbers in output |
 | `validate` | logical | `TRUE` | Show validation warnings |
@@ -111,7 +111,7 @@ Converts workflow data into Mermaid flowchart syntax.
 put_diagram(
   workflow,
   output = "console",
-  file = "workflow_diagram.md",
+  file = NULL,
   title = NULL,
   direction = "TD",
   node_labels = "label",
@@ -137,8 +137,8 @@ put_diagram(
 | Parameter | Type | Default | Description |
 |----|----|----|----|
 | `workflow` | data.frame | (required) | Workflow data from [`put()`](https://pjt222.github.io/putior/reference/put.md) |
-| `output` | character | `"console"` | Output mode: “console”, “file”, “clipboard”, “raw” |
-| `file` | character | `"workflow_diagram.md"` | Output file path (when output = “file”) |
+| `output` | character | `"console"` | Output mode: “console”, “file”, “file_raw”, “clipboard”, “clipboard_raw” or “raw” (see below) |
+| `file` | character | `NULL` | Output file path. `NULL` means `workflow_diagram.md` for “file” and `workflow_diagram.mmd` for “file_raw” |
 | `direction` | character | `"TD"` | Flow direction: “TD” (or “TB”), “LR”, “BT”, “RL” |
 | `theme` | character | `"light"` | Theme: “light”, “dark”, “auto”, “minimal”, “github”, “viridis”, “magma”, “plasma”, “cividis” (colorblind-safe) |
 | `palette` | putior_theme | `NULL` | Custom node colors from [`put_theme()`](https://pjt222.github.io/putior/reference/put_theme.md); overrides `theme` |
@@ -152,17 +152,24 @@ put_diagram(
 | `source_info_style` | character | `"inline"` | Source info style: “inline”, “subgraph” |
 | `enable_clicks` | logical | `FALSE` | Make nodes clickable. See [Features Tour](https://pjt222.github.io/putior/articles/features-tour.html#enable_clicks---clickable-nodes) |
 | `click_protocol` | character | `"vscode"` | Click protocol: “vscode” or “file” |
-| `artifact_edges` | character | `"replace"` | With `show_artifacts`: “replace” draws each data hop once, through the file; “both” also draws the direct edge |
+| `artifact_edges` | character | `"replace"` | With `show_artifacts`: “replace” (default) draws each data hop once, through the file; “both” also draws the direct edge |
 | `mermaid_config` | character or list | `"classic"` | Mermaid configuration in the frontmatter: “classic”, “none” or a named list |
 | `accessibility` | logical | `TRUE` | Write `accTitle` (from `title`) and `accDescr` for screen readers |
 | `log_level` | character | `NULL` | Override log level. See [Features Tour](https://pjt222.github.io/putior/articles/features-tour.html#debugging-with-logging) |
 
 **Returns:**
 
-- `"console"`: Prints to console, returns invisible `NULL`
-- `"file"`: Writes to file, returns file path
-- `"clipboard"`: Copies to clipboard, returns invisible `NULL`
-- `"raw"`: Returns Mermaid code as character string
+The Mermaid code as a character string, invisibly, for every `output`
+value. `output` sets what happens besides:
+
+- `"console"`: prints the code in a ```` ```mermaid ```` fence
+- `"file"`: writes the fenced code to `file`, for a Markdown file
+- `"file_raw"`: writes the code without the fence to `file`, for a
+  `.mmd` file
+- `"clipboard"`: copies the fenced code, for a README or an issue
+- `"clipboard_raw"`: copies the code without the fence, for a Mermaid
+  editor
+- `"raw"`: nothing else
 
 **Examples:**
 
@@ -222,12 +229,13 @@ dependencies without requiring manual annotations.
 ``` r
 
 put_auto(
-  path = ".",
-  pattern = "\\.(R|r|py|sql|sh|jl)$",
+  path,
+  pattern = NULL,
   recursive = TRUE,
   detect_inputs = TRUE,
   detect_outputs = TRUE,
   detect_dependencies = TRUE,
+  include_line_numbers = FALSE,
   exclude = NULL,
   log_level = NULL,
   include_hidden = FALSE
@@ -238,12 +246,13 @@ put_auto(
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `path` | character | `"."` | File or directory to analyze |
-| `pattern` | character | `"\\.(R|r|py|sql|sh|jl)$"` | File pattern |
+| `path` | character | (required) | File or directory to analyze |
+| `pattern` | character | `NULL` | Regex for the file names to read, matched as written. `NULL` reads all file types with auto-detection, ignoring case |
 | `recursive` | logical | `TRUE` | Search subdirectories |
 | `detect_inputs` | logical | `TRUE` | Detect file read operations |
 | `detect_outputs` | logical | `TRUE` | Detect file write operations |
 | `detect_dependencies` | logical | `TRUE` | Detect script dependencies |
+| `include_line_numbers` | logical | `FALSE` | Include line numbers in output |
 | `exclude` | character | `NULL` | Regex patterns to exclude files |
 | `log_level` | character | `NULL` | Override log level |
 | `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.config/` |
@@ -281,11 +290,12 @@ source files. Similar to how roxygen2 generates documentation skeletons.
 ``` r
 
 put_generate(
-  path = ".",
-  pattern = "\\.(R|r|py|sql|sh|jl)$",
+  path,
+  pattern = NULL,
   recursive = TRUE,
   output = "console",
-  style = "single",
+  insert = FALSE,
+  style = "multiline",
   exclude = NULL,
   log_level = NULL,
   include_hidden = FALSE
@@ -296,11 +306,12 @@ put_generate(
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `path` | character | `"."` | File or directory to analyze |
-| `pattern` | character | `"\\.(R|r|py|sql|sh|jl)$"` | File pattern |
+| `path` | character | (required) | File or directory to analyze |
+| `pattern` | character | `NULL` | Regex for the file names to read, matched as written. `NULL` reads all file types with auto-detection, ignoring case |
 | `recursive` | logical | `TRUE` | Search subdirectories |
-| `output` | character | `"console"` | Output: “console” or “clipboard” |
-| `style` | character | `"single"` | Annotation style: “single” or “multiline” |
+| `output` | character | `"console"` | Output: “console”, “clipboard”, “file” (writes `.put` files next to the sources) or “raw” |
+| `insert` | logical | `FALSE` | Insert each annotation into its source file. The file is written again: use with caution |
+| `style` | character | `"multiline"` | Annotation style: “single” or “multiline” |
 | `exclude` | character | `NULL` | Regex patterns to exclude files |
 | `log_level` | character | `NULL` | Override log level |
 | `include_hidden` | logical | `FALSE` | Also scan files and folders whose names start with a dot, such as `.config/` |
@@ -335,8 +346,8 @@ configurable merge strategies.
 ``` r
 
 put_merge(
-  path = ".",
-  pattern = "\\.(R|r|py|sql|sh|jl)$",
+  path,
+  pattern = NULL,
   recursive = TRUE,
   merge_strategy = "manual_priority",
   include_line_numbers = FALSE,
@@ -351,8 +362,8 @@ put_merge(
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `path` | character | `"."` | File or directory to process |
-| `pattern` | character | `"\\.(R|r|py|sql|sh|jl)$"` | File pattern |
+| `path` | character | (required) | File or directory to process |
+| `pattern` | character | `NULL` | Regex for the file names to read, matched as written. `NULL` reads all file types with auto-detection, ignoring case |
 | `recursive` | logical | `TRUE` | Search subdirectories |
 | `merge_strategy` | character | `"manual_priority"` | Merge strategy (see below) |
 | `include_line_numbers` | logical | `FALSE` | Include line numbers in output |
@@ -409,7 +420,7 @@ get_detection_patterns(language = "r", type = NULL)
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
-| `language` | character | `"r"` | Language: “r”, “python”, “sql”, “shell”, “julia” |
+| `language` | character | `"r"` | Language: one of the 18 in `list_supported_languages(detection_only = TRUE)` |
 | `type` | character | `NULL` | Filter by type: “input”, “output”, “dependency” |
 
 **Returns:**
@@ -464,15 +475,16 @@ Character vector of supported language names.
 
 ``` r
 
-# All languages with annotation support (25+)
+# All languages with annotation support (30)
 list_supported_languages()
 #> [1] "r"          "python"     "shell"      "julia"      "ruby"
-#> [6] "perl"       "yaml"       "toml"       "sql"        "lua"
+#> [6] "perl"       "yaml"       "toml"       "dockerfile" "makefile"
 #> ...
 
 # Only languages with auto-detection patterns
 list_supported_languages(detection_only = TRUE)
-#> [1] "r"      "python" "sql"    "shell"  "julia"
+#> [1] "r"          "python"     "sql"        "shell"      "julia"
+#> ...
 ```
 
 ------------------------------------------------------------------------
@@ -551,7 +563,7 @@ Character vector of supported file extensions (without dots).
 
 get_supported_extensions()
 #> [1] "r"     "py"    "sh"    "bash"  "jl"    "rb"    "pl"    "yaml"
-#> [9] "yml"   "toml"  "sql"   "lua"   "hs"    "js"    "ts"    "jsx"
+#> [9] "yml"   "toml"  "dockerfile" "makefile" "sql" "lua" "hs" "js"
 #> ...
 ```
 
@@ -559,7 +571,7 @@ get_supported_extensions()
 
 ### `get_diagram_themes()` - List Available Themes
 
-Returns the names of available diagram themes.
+Returns the available diagram themes with a short description of each.
 
 **Usage:**
 
@@ -570,7 +582,7 @@ get_diagram_themes()
 
 **Returns:**
 
-Character vector of theme names.
+A named list: the names are the themes, the values their descriptions.
 
 **Examples:**
 

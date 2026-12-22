@@ -13,7 +13,7 @@ put("./src/") |> put_diagram()
 
 | Field | Required | Default | Description |
 |----|----|----|----|
-| `label` | **Yes** | \- | Human-readable name |
+| `label` | Recommended | the `id` | Human-readable name |
 | `id` | No | generated | Unique identifier (UUID, or `node_1`, … without uuid) |
 | `node_type` | No | `process` | `input`, `process`, `output`, `decision`, `start`, `end` |
 | `input` | No | \- | Comma-separated input files |
@@ -48,7 +48,7 @@ functions:
 
 ``` r
 
-put(path, pattern, recursive = TRUE, include_line_numbers = FALSE,
+put(path, pattern = NULL, recursive = TRUE, include_line_numbers = FALSE,
     validate = TRUE, exclude = NULL, log_level = NULL,
     include_hidden = FALSE)
 ```
@@ -58,7 +58,7 @@ put(path, pattern, recursive = TRUE, include_line_numbers = FALSE,
 ``` r
 
 put_diagram(workflow, output = "console", file = NULL, direction = "TD",
-    theme = "github", show_artifacts = FALSE, show_source_info = FALSE,
+    theme = "light", show_artifacts = FALSE, show_source_info = FALSE,
     enable_clicks = FALSE, click_protocol = "vscode", palette = NULL,
     style_nodes = TRUE, node_labels = "label", title = NULL)
 ```
@@ -86,7 +86,7 @@ put("./src/") |> put_diagram()
 ``` r
 
 put_diagram(wf, theme = "dark", direction = "LR")
-put_diagram(wf, show_artifacts = FALSE)       # Hide data files
+put_diagram(wf, show_artifacts = TRUE)        # Show data files
 put_diagram(wf, show_source_info = TRUE)      # Show file info
 put_diagram(wf, palette = put_theme(base = "dark", input = c(fill = "#1a5276")))
 ```
@@ -96,7 +96,9 @@ put_diagram(wf, palette = put_theme(base = "dark", input = c(fill = "#1a5276")))
 ``` r
 
 put_diagram(wf, output = "file", file = "workflow.md")
+put_diagram(wf, output = "file_raw", file = "workflow.mmd")  # No fence, for mermaid-cli
 put_diagram(wf, output = "clipboard")
+put_diagram(wf, output = "clipboard_raw")     # No fence, for Mermaid editors
 mermaid_code <- put_diagram(wf, output = "raw")
 ```
 
@@ -134,6 +136,7 @@ put("./", log_level = "DEBUG")
 |-----------|----------------------------------------------|
 | `light`   | Bright colors (default)                      |
 | `dark`    | Dark mode UIs                                |
+| `auto`    | Light and dark pages                         |
 | `minimal` | Print-friendly, grayscale                    |
 | `github`  | README files                                 |
 | `viridis` | Colorblind-safe (purple-blue-green-yellow)   |

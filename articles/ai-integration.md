@@ -154,7 +154,7 @@ results <- analyze(clean)
 
 | Property | Required | Description | Example |
 |----|----|----|----|
-| `id` | Yes | Unique node identifier | `id:"load_data"` |
+| `id` | No | Unique node identifier (generated if left out) | `id:"load_data"` |
 | `label` | No | Display text (defaults to id) | `label:"Load CSV"` |
 | `input` | No | Input files/data (comma-separated) | `input:"a.csv, b.csv"` |
 | `output` | No | Output files/data | `output:"result.rds"` |

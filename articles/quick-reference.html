@@ -258,8 +258,9 @@
 <tbody>
 <tr class="odd">
 <td><code>label</code></td>
-<td><strong>Yes</strong></td>
-<td>-</td>
+<td>Recommended</td>
+<td>the <code>id</code>
+</td>
 <td>Human-readable name</td>
 </tr>
 <tr class="even">
@@ -348,13 +349,13 @@ continuation.</p>
 </h2>
 <p><strong><code><a href="../reference/put.html">put()</a></code></strong> and scan functions:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="va">path</span>, <span class="va">pattern</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="va">path</span>, pattern <span class="op">=</span> <span class="cn">NULL</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, include_line_numbers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    validate <span class="op">=</span> <span class="cn">TRUE</span>, exclude <span class="op">=</span> <span class="cn">NULL</span>, log_level <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    include_hidden <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><strong><code><a href="../reference/put_diagram.html">put_diagram()</a></code></strong>:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span>, output <span class="op">=</span> <span class="st">"console"</span>, file <span class="op">=</span> <span class="cn">NULL</span>, direction <span class="op">=</span> <span class="st">"TD"</span>,</span>
-<span>    theme <span class="op">=</span> <span class="st">"github"</span>, show_artifacts <span class="op">=</span> <span class="cn">FALSE</span>, show_source_info <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    theme <span class="op">=</span> <span class="st">"light"</span>, show_artifacts <span class="op">=</span> <span class="cn">FALSE</span>, show_source_info <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    enable_clicks <span class="op">=</span> <span class="cn">FALSE</span>, click_protocol <span class="op">=</span> <span class="st">"vscode"</span>, palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    style_nodes <span class="op">=</span> <span class="cn">TRUE</span>, node_labels <span class="op">=</span> <span class="st">"label"</span>, title <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
 <p><strong><code><a href="../reference/put_theme.html">put_theme()</a></code></strong>:</p>
@@ -372,13 +373,15 @@ continuation.</p>
 <p><strong>Customize</strong></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, theme <span class="op">=</span> <span class="st">"dark"</span>, direction <span class="op">=</span> <span class="st">"LR"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_artifacts <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>       <span class="co"># Hide data files</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_artifacts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>        <span class="co"># Show data files</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_source_info <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>      <span class="co"># Show file info</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, palette <span class="op">=</span> <span class="fu"><a href="../reference/put_theme.html">put_theme</a></span><span class="op">(</span>base <span class="op">=</span> <span class="st">"dark"</span>, input <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#1a5276"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Save</strong></p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, output <span class="op">=</span> <span class="st">"file"</span>, file <span class="op">=</span> <span class="st">"workflow.md"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, output <span class="op">=</span> <span class="st">"file_raw"</span>, file <span class="op">=</span> <span class="st">"workflow.mmd"</span><span class="op">)</span>  <span class="co"># No fence, for mermaid-cli</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, output <span class="op">=</span> <span class="st">"clipboard"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, output <span class="op">=</span> <span class="st">"clipboard_raw"</span><span class="op">)</span>     <span class="co"># No fence, for Mermaid editors</span></span>
 <span><span class="va">mermaid_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, output <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Exclude files</strong></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -466,26 +469,30 @@ continuation.</p>
 <td>Dark mode UIs</td>
 </tr>
 <tr class="odd">
+<td><code>auto</code></td>
+<td>Light and dark pages</td>
+</tr>
+<tr class="even">
 <td><code>minimal</code></td>
 <td>Print-friendly, grayscale</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>github</code></td>
 <td>README files</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>viridis</code></td>
 <td>Colorblind-safe (purple-blue-green-yellow)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>magma</code></td>
 <td>Colorblind-safe warm (purple-red-yellow)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>plasma</code></td>
 <td>Colorblind-safe vibrant (purple-pink-yellow)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cividis</code></td>
 <td>Maximum accessibility (blue-yellow only)</td>
 </tr>

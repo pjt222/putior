@@ -400,20 +400,20 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    load_data_R_1["load_data.R"]
-    process_R_1["process.R"]
-    report_R_1["report.R"]
+    load_data["load_data"]
+    process["process"]
+    report["report"]
 
     %% Connections
-    load_data_R_1 --&gt; process_R_1
-    process_R_1 --&gt; report_R_1
+    load_data --&gt; process
+    process --&gt; report
 
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class load_data_R_1,process_R_1,report_R_1 processStyle</code></pre>
-<p><em>Note: Auto-detected labels default to file names. Use
-<code><a href="../reference/put_generate.html">put_generate()</a></code> to create annotation templates with better
-labels.</em></p>
+    class load_data,process,report processStyle</code></pre>
+<p><em>Note: Auto-detected ids and labels come from the file names. For
+better labels, let <code><a href="../reference/put_generate.html">put_generate()</a></code> write the annotations and
+edit them.</em></p>
 <p><strong>What Gets Detected:</strong></p>
 <p>For R code: - <strong>Inputs</strong>: <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code>,
 <code>read_csv()</code>, <code><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS()</a></code>, <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code>,
@@ -442,8 +442,8 @@ etc.</p>
 <p><strong>Problem: Detects wrong files or patterns</strong> - Use
 <code><a href="../reference/put_merge.html">put_merge()</a></code> with
 <code>merge_strategy = "manual_priority"</code> to override with manual
-annotations - Exclude files with specific <code>pattern</code> argument:
-<code>put_auto("./src/", pattern = "^(?!test_).*\\.R$")</code></p>
+annotations - Leave files out with <code>exclude</code>:
+<code>put_auto("./src/", exclude = "/test_")</code></p>
 <p><strong>Problem: Misses important file I/O</strong> - Check if your
 library is supported:
 <code>grep("yourfunc", sapply(get_detection_patterns("r")$input, \</code>[[`,
@@ -452,7 +452,7 @@ via GitHub issue</p>
 <p><strong>Problem: Too much noise in results</strong> - Use
 <code>detect_dependencies = FALSE</code> to skip <code><a href="https://rdrr.io/r/base/source.html" class="external-link">source()</a></code>
 detection - Filter results:
-<code>workflow[workflow$node_type != "dependency", ]</code> - Switch to
+<code>workflow[workflow$file_name != "test.R", ]</code> - Switch to
 manual annotations for precise control</p>
 </blockquote>
 </div>
@@ -467,28 +467,34 @@ API docs</a>)</em></p>
 <code class="sourceCode R"><span><span class="co"># Print suggested annotations to console</span></span>
 <span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Example Output:</strong></p>
-<pre><code><span><span class="co"># For file: process_data.R</span></span>
-<span><span class="co"># put id:"process_data", label:"Process Data", node_type:"process", input:"raw_data.csv", output:"clean_data.csv"</span></span>
+<pre><code><span><span class="co"># Suggested annotations for: analyze.R</span></span>
+<span><span class="co">#put id:"analyze", label:"analyze", \</span></span>
+<span><span class="co">#    node_type:"process", \</span></span>
+<span><span class="co">#    input:"clean_data.csv", \</span></span>
+<span><span class="co">#    output:"results.json"</span></span>
 <span></span>
-<span><span class="co"># For file: analyze.R</span></span>
-<span><span class="co"># put id:"analyze", label:"Analyze", node_type:"process", input:"clean_data.csv", output:"results.json"</span></span></code></pre>
+<span><span class="co"># Suggested annotations for: process_data.R</span></span>
+<span><span class="co">#put id:"process_data", label:"process_data", \</span></span>
+<span><span class="co">#    node_type:"process", \</span></span>
+<span><span class="co">#    input:"raw_data.csv", \</span></span>
+<span><span class="co">#    output:"clean_data.csv"</span></span></code></pre>
 <p><strong>Copy to Clipboard:</strong></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Copy annotations to clipboard for pasting</span></span>
 <span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span>, output <span class="op">=</span> <span class="st">"clipboard"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Annotation Styles:</strong></p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Single-line style (default)</span></span>
-<span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span>, style <span class="op">=</span> <span class="st">"single"</span><span class="op">)</span></span>
-<span><span class="co"># Output: # put id:"step1", label:"Step 1", input:"a.csv", output:"b.csv"</span></span>
-<span></span>
-<span><span class="co"># Multiline style for complex annotations</span></span>
+<code class="sourceCode R"><span><span class="co"># Multiline style (default)</span></span>
 <span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span>, style <span class="op">=</span> <span class="st">"multiline"</span><span class="op">)</span></span>
 <span><span class="co"># Output:</span></span>
-<span><span class="co"># # put id:"step1", \</span></span>
-<span><span class="co"># #     label:"Step 1", \</span></span>
-<span><span class="co"># #     input:"a.csv", \</span></span>
-<span><span class="co"># #     output:"b.csv"</span></span></code></pre></div>
+<span><span class="co"># #put id:"step1", label:"step1", \</span></span>
+<span><span class="co"># #    node_type:"process", \</span></span>
+<span><span class="co"># #    input:"a.csv", \</span></span>
+<span><span class="co"># #    output:"b.csv"</span></span>
+<span></span>
+<span><span class="co"># Single-line style</span></span>
+<span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="st">"./src/"</span>, style <span class="op">=</span> <span class="st">"single"</span><span class="op">)</span></span>
+<span><span class="co"># Output: #put id:"step1", label:"step1", node_type:"process", input:"a.csv", output:"b.csv"</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="put_merge---combine-manual-auto">
@@ -760,7 +766,7 @@ and outputs.</p>
 <span><span class="co"># Get only input patterns for R</span></span>
 <span><span class="va">input_patterns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_detection_patterns.html">get_detection_patterns</a></span><span class="op">(</span><span class="st">"r"</span>, type <span class="op">=</span> <span class="st">"input"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">input_patterns</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 58  # R has 58+ input patterns!</span></span>
+<span><span class="co">#&gt; [1] 67</span></span>
 <span></span>
 <span><span class="co"># View a specific pattern</span></span>
 <span><span class="va">input_patterns</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
@@ -782,10 +788,11 @@ and outputs.</p>
 <code class="sourceCode R"><span><span class="co"># All languages with annotation support</span></span>
 <span><span class="fu"><a href="../reference/list_supported_languages.html">list_supported_languages</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "r"          "python"     "shell"      "julia"      "ruby"</span></span>
-<span><span class="co">#&gt; [6] "perl"       "yaml"       "toml"       "sql"        "lua"</span></span>
-<span><span class="co">#&gt; [11] "haskell"   "javascript" "typescript" "c"          "cpp"</span></span>
-<span><span class="co">#&gt; [16] "java"      "go"         "rust"       "swift"      "kotlin"</span></span>
-<span><span class="co">#&gt; [21] "csharp"    "php"        "scala"      "matlab"     "latex"</span></span>
+<span><span class="co">#&gt; [6] "perl"       "yaml"       "toml"       "dockerfile" "makefile"</span></span>
+<span><span class="co">#&gt; [11] "sql"        "lua"        "haskell"    "javascript" "typescript"</span></span>
+<span><span class="co">#&gt; [16] "c"          "cpp"        "java"       "go"         "rust"</span></span>
+<span><span class="co">#&gt; [21] "swift"      "kotlin"     "csharp"     "php"        "scala"</span></span>
+<span><span class="co">#&gt; [26] "groovy"     "d"          "wgsl"       "matlab"     "latex"</span></span>
 <span></span>
 <span><span class="co"># Languages with auto-detection patterns (18 languages, 900+ patterns)</span></span>
 <span><span class="fu"><a href="../reference/list_supported_languages.html">list_supported_languages</a></span><span class="op">(</span>detection_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1294,9 +1301,9 @@ complete</td>
 <div class="section level4">
 <h4 id="colorblind-safe-themes-viridis-family">Colorblind-Safe Themes (Viridis Family)<a class="anchor" aria-label="anchor" href="#colorblind-safe-themes-viridis-family"></a>
 </h4>
-<p>These themes are perceptually uniform and tested for accessibility
-with color vision deficiencies (deuteranopia, protanopia,
-tritanopia).</p>
+<p>These themes use colors of the perceptually uniform viridis palettes.
+Their nodes stand out on light and on dark pages, also in simulated
+color vision deficiencies (deuteranopia, protanopia, tritanopia).</p>
 <table class="table">
 <colgroup>
 <col width="26%">
@@ -1430,9 +1437,7 @@ manually with Mermaid CLI:
 <p><strong>Problem: Nodes overlap or layout looks wrong</strong> - Try
 different directions: <code>direction = "LR"</code> often works better
 for wide workflows - Split large workflows into subgraphs:
-<code>show_source_info = TRUE, source_info_style = "subgraph"</code> -
-Use explicit IDs to control node ordering (Mermaid renders in ID
-order)</p>
+<code>show_source_info = TRUE, source_info_style = "subgraph"</code></p>
 <p><strong>Problem: Too many nodes, diagram is unreadable</strong> -
 Hide data file nodes: <code>show_artifacts = FALSE</code> - Filter
 workflow before rendering:
@@ -1440,8 +1445,8 @@ workflow before rendering:
 multiple diagrams by directory or stage</p>
 <p><strong>Problem: Need to manually edit the Mermaid output</strong> -
 Use <code>output = "raw"</code> to get editable Mermaid code - Save to
-file:
-<code>put_diagram(workflow, output = "file", file = "workflow.mmd")</code>
+file, without the Markdown fence:
+<code>put_diagram(workflow, output = "file_raw", file = "workflow.mmd")</code>
 - Edit the <code>.mmd</code> file and render with your preferred
 tool</p>
 </blockquote>
@@ -1560,8 +1565,8 @@ everything:</strong></p>
 <span><span class="co"># Faster: only scan R files</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.R$"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Fastest: scan specific directories</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"./src/etl/"</span>, <span class="st">"./src/analysis/"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Fastest: scan one directory</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/etl/"</span><span class="op">)</span></span></code></pre></div>
 <p><strong>2. Exclude files with regex patterns:</strong></p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Skip test files</span></span>

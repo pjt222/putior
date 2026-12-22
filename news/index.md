@@ -4,15 +4,23 @@
 
 ### Breaking Changes
 
-- [`put()`](https://pjt222.github.io/putior/reference/put.md),
+- [`put()`](https://pjt222.github.io/putior/reference/put.md) now
+  defaults to `recursive = TRUE` (previously `FALSE`), as do the new
+  functions
   [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md),
-  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
   and
-  [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
-  now default to `recursive = TRUE` (previously `FALSE`). Directory
-  scans now include subdirectories by default. Pass `recursive = FALSE`
-  for the old behavior.
+  [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md).
+  Directory scans now include subdirectories by default. Pass
+  `recursive = FALSE` for the old behavior.
   ([\#34](https://github.com/pjt222/putior/issues/34))
+
+- [`put()`](https://pjt222.github.io/putior/reference/put.md) scans all
+  supported file types by default, not only `.R`, `.r`, `.py`, `.sql`,
+  `.sh` and `.jl` files, so an unchanged call can return more nodes, for
+  example from `.js` or `.yaml` files. Pass
+  `pattern = "\\.(R|r|py|sql|sh|jl)$"` for the old behavior. See
+  Improvements for details.
 
 - [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
   output now starts with a frontmatter block that keeps Mermaid 11’s
@@ -492,12 +500,6 @@ versions of 0.2.0, not putior 0.1.0.
   A diagram in which several nodes share a style is shorter (by 23
   characters for each further process node), so it reaches Mermaid’s
   50,000-character limit later.
-- Standardized `output` parameter across
-  [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md),
-  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),
-  and
-  [`putior_guide()`](https://pjt222.github.io/putior/reference/putior_guide.md)
-  – all now support “raw”
 - `put_diagram(output = "clipboard_raw")` copies the bare Mermaid code
   to the clipboard. `output = "clipboard"` still copies it inside a
   ```` ```mermaid ```` fence, as the console prints it, which a README
@@ -541,6 +543,12 @@ versions of 0.2.0, not putior 0.1.0.
   scanned folder itself, and a single scanned file, keep their base
   name, and so does a file whose path is not valid in the session’s
   encoding (such as a folder named in Latin-1 on a UTF-8 system)
+- [`put()`](https://pjt222.github.io/putior/reference/put.md) scans
+  every supported file type by default (see
+  [`get_supported_extensions()`](https://pjt222.github.io/putior/reference/get_supported_extensions.md)),
+  and files named `Dockerfile`, `Makefile` or `GNUmakefile`. 0.1.0
+  scanned `.R`, `.r`, `.py`, `.sql`, `.sh` and `.jl` files. Pass a
+  `pattern` to scan fewer types
 - [`put()`](https://pjt222.github.io/putior/reference/put.md)’s default
   file-name pattern ignores case, so a scan without `pattern` now also
   finds files such as `APP.PY` and `query.SQL`. 0.1.0’s
@@ -570,9 +578,19 @@ versions of 0.2.0, not putior 0.1.0.
   failed with a misleading “missing required column(s): id” error, and
   if only some had one, it silently dropped the others. This broke the
   quick-start example and the sandbox templates for anyone without uuid.
-  The sandbox now also shows diagram errors in its status line instead
-  of a blank preview.
   ([\#58](https://github.com/pjt222/putior/issues/58))
+- [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
+  no longer fails with “missing value where TRUE/FALSE needed” when no
+  annotation of the workflow has a `label`. The nodes then show their
+  ids, as a node without a label already did next to labeled ones
+- A custom property whose name starts like a standard one, such as
+  `label_note` or `input_note`, is no longer taken for the standard one.
+  For `label`, `input` and `node_type` this happened when no annotation
+  had the standard property: the custom one showed up as the node’s
+  label, drew an edge or changed the shape. For `output` it happened
+  whenever the annotation itself had none, and `output` then did not
+  default to the file name. Validation could also warn about the custom
+  property
 - Annotation values may now contain the other kind of quote:
   `label:"Don't panic"` and `label:'Say "hi"'` keep their labels.
   Before, [`put()`](https://pjt222.github.io/putior/reference/put.md)
@@ -638,17 +656,7 @@ versions of 0.2.0, not putior 0.1.0.
   nodes (`a_b`, `a_b_2`) and
   [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
   warns. Two data files whose names differ only in punctuation get two
-  artifact nodes.
-  [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md)
-  and
-  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),
-  which derive ids from file names, now give files that would share an
-  id (`a-b.R` and `a_b.R`, `end.R` and `node_end.R`, or `load.R` in two
-  folders) distinct ids (`load`, `load_2`).
-  `put_generate(output = "file")` now writes each annotation next to the
-  file it belongs to; when a file in between gave no annotation, the
-  next one went into the wrong `.put` file.
-  ([\#46](https://github.com/pjt222/putior/issues/46))
+  artifact nodes. ([\#46](https://github.com/pjt222/putior/issues/46))
 - Node ids that are Mermaid keywords (`end`, `graph`, `flowchart`,
   `subgraph`, `style`, `class`, `classDef`, `click`, `linkStyle`,
   `call`, `href`, `interpolate`, and the link targets `_self`, `_blank`,
@@ -732,10 +740,10 @@ versions of 0.2.0, not putior 0.1.0.
 - [`put_diagram()`](https://pjt222.github.io/putior/reference/put_diagram.md)
   gives a node without `node_type` the theme’s process style. Such a
   node was drawn with the process shape, the documented default, but
-  without a style, so Mermaid drew it in its own default colours under
+  without a style, so Mermaid drew it in its own default colors under
   every theme. This includes every node of a project whose annotations
   set no `node_type` at all. An empty `node_type` counts as none; a
-  `node_type` putior does not know, such as a misspelt one, still gets
+  `node_type` putior does not know, such as a misspelled one, still gets
   no style. Each untyped node adds a `class` line, as typed nodes always
   did, so a diagram close to Mermaid’s 50,000-character limit can now go
   over it
@@ -772,6 +780,18 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+- [`put_auto()`](https://pjt222.github.io/putior/reference/put_auto.md)
+  and
+  [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md),
+  which derive ids from file names, give files that would share an id
+  (`a-b.R` and `a_b.R`, `end.R` and `node_end.R`, or `load.R` in two
+  folders) distinct ids (`load`, `load_2`).
+  `put_generate(output = "file")` writes each annotation next to the
+  file it belongs to; when a file in between gave no annotation, the
+  next one went into the wrong `.put` file.
+  ([\#46](https://github.com/pjt222/putior/issues/46))
+- The sandbox shows diagram errors in its status line instead of a blank
+  preview. ([\#58](https://github.com/pjt222/putior/issues/58))
 - In a Windows session with a code page such as CP1252 (the default
   before R 4.2), a diagram title, accTitle or click tooltip lost
   characters such as euro signs, curly quotes and dashes: they were

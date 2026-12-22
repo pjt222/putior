@@ -328,7 +328,7 @@ flowchart TD
 <p>Use the <code><a href="../reference/put.html">put()</a></code> function to scan your files and extract
 workflow information:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Scan all R and Python files in a directory</span></span>
+<code class="sourceCode R"><span><span class="co"># Scan all supported files in a directory and its subdirectories</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># View the extracted workflow</span></span>
@@ -774,10 +774,10 @@ workflow management systems.</p>
 <div class="section level3">
 <h3 id="recursive-directory-scanning">Recursive Directory Scanning<a class="anchor" aria-label="anchor" href="#recursive-directory-scanning"></a>
 </h3>
-<p>Include subdirectories in your scan:</p>
+<p>A scan includes subdirectories by default. To leave them out:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Search subdirectories recursively</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./project/"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># Scan the top level only</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./project/"</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="custom-file-patterns">Custom File Patterns<a class="anchor" aria-label="anchor" href="#custom-file-patterns"></a>
@@ -790,8 +790,8 @@ workflow management systems.</p>
 <span><span class="co"># R and SQL files only</span></span>
 <span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.(R|sql)$"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># All supported file types (default)</span></span>
-<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span>, pattern <span class="op">=</span> <span class="st">"\\.(R|r|py|sql|sh|jl)$"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># All supported file types, ignoring case (default)</span></span>
+<span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./src/"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="including-line-numbers">Including Line Numbers<a class="anchor" aria-label="anchor" href="#including-line-numbers"></a>

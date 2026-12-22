@@ -145,8 +145,8 @@ put_diagram(
   - "cividis" - Colorblind-safe for deuteranopia/protanopia
     (blue-yellow)
 
-  The viridis family themes are perceptually uniform and tested for
-  accessibility.
+  The viridis family themes use colors of the perceptually uniform
+  viridis palettes and suit light and dark pages.
 
 - palette:
 

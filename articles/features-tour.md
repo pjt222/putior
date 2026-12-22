@@ -90,22 +90,23 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    load_data_R_1["load_data.R"]
-    process_R_1["process.R"]
-    report_R_1["report.R"]
+    load_data["load_data"]
+    process["process"]
+    report["report"]
 
     %% Connections
-    load_data_R_1 --> process_R_1
-    process_R_1 --> report_R_1
+    load_data --> process
+    process --> report
 
     %% Styling
     classDef processStyle fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#5b21b6
-    class load_data_R_1,process_R_1,report_R_1 processStyle
+    class load_data,process,report processStyle
 ```
 
-*Note: Auto-detected labels default to file names. Use
+*Note: Auto-detected ids and labels come from the file names. For better
+labels, let
 [`put_generate()`](https://pjt222.github.io/putior/reference/put_generate.md)
-to create annotation templates with better labels.*
+write the annotations and edit them.*
 
 **What Gets Detected:**
 
@@ -141,8 +142,8 @@ workflow <- put_auto("./src/", detect_inputs = FALSE, detect_dependencies = FALS
 > **Problem: Detects wrong files or patterns** - Use
 > [`put_merge()`](https://pjt222.github.io/putior/reference/put_merge.md)
 > with `merge_strategy = "manual_priority"` to override with manual
-> annotations - Exclude files with specific `pattern` argument:
-> `put_auto("./src/", pattern = "^(?!test_).*\\.R$")`
+> annotations - Leave files out with `exclude`:
+> `put_auto("./src/", exclude = "/test_")`
 >
 > **Problem: Misses important file I/O** - Check if your library is
 > supported:
@@ -154,7 +155,7 @@ workflow <- put_auto("./src/", detect_inputs = FALSE, detect_dependencies = FALS
 > **Problem: Too much noise in results** - Use
 > `detect_dependencies = FALSE` to skip
 > [`source()`](https://rdrr.io/r/base/source.html) detection - Filter
-> results: `workflow[workflow$node_type != "dependency", ]` - Switch to
+> results: `workflow[workflow$file_name != "test.R", ]` - Switch to
 > manual annotations for precise control
 
 ### `put_generate()` - Generate Annotation Comments
@@ -171,11 +172,17 @@ put_generate("./src/")
 
 **Example Output:**
 
-    # For file: process_data.R
-    # put id:"process_data", label:"Process Data", node_type:"process", input:"raw_data.csv", output:"clean_data.csv"
+    # Suggested annotations for: analyze.R
+    #put id:"analyze", label:"analyze", \
+    #    node_type:"process", \
+    #    input:"clean_data.csv", \
+    #    output:"results.json"
 
-    # For file: analyze.R
-    # put id:"analyze", label:"Analyze", node_type:"process", input:"clean_data.csv", output:"results.json"
+    # Suggested annotations for: process_data.R
+    #put id:"process_data", label:"process_data", \
+    #    node_type:"process", \
+    #    input:"raw_data.csv", \
+    #    output:"clean_data.csv"
 
 **Copy to Clipboard:**
 
@@ -189,17 +196,17 @@ put_generate("./src/", output = "clipboard")
 
 ``` r
 
-# Single-line style (default)
-put_generate("./src/", style = "single")
-# Output: # put id:"step1", label:"Step 1", input:"a.csv", output:"b.csv"
-
-# Multiline style for complex annotations
+# Multiline style (default)
 put_generate("./src/", style = "multiline")
 # Output:
-# # put id:"step1", \
-# #     label:"Step 1", \
-# #     input:"a.csv", \
-# #     output:"b.csv"
+# #put id:"step1", label:"step1", \
+# #    node_type:"process", \
+# #    input:"a.csv", \
+# #    output:"b.csv"
+
+# Single-line style
+put_generate("./src/", style = "single")
+# Output: #put id:"step1", label:"step1", node_type:"process", input:"a.csv", output:"b.csv"
 ```
 
 ### `put_merge()` - Combine Manual + Auto
@@ -477,7 +484,7 @@ names(r_patterns)
 # Get only input patterns for R
 input_patterns <- get_detection_patterns("r", type = "input")
 length(input_patterns)
-#> [1] 58  # R has 58+ input patterns!
+#> [1] 67
 
 # View a specific pattern
 input_patterns[[1]]
@@ -500,10 +507,11 @@ input_patterns[[1]]
 # All languages with annotation support
 list_supported_languages()
 #> [1] "r"          "python"     "shell"      "julia"      "ruby"
-#> [6] "perl"       "yaml"       "toml"       "sql"        "lua"
-#> [11] "haskell"   "javascript" "typescript" "c"          "cpp"
-#> [16] "java"      "go"         "rust"       "swift"      "kotlin"
-#> [21] "csharp"    "php"        "scala"      "matlab"     "latex"
+#> [6] "perl"       "yaml"       "toml"       "dockerfile" "makefile"
+#> [11] "sql"        "lua"        "haskell"    "javascript" "typescript"
+#> [16] "c"          "cpp"        "java"       "go"         "rust"
+#> [21] "swift"      "kotlin"     "csharp"     "php"        "scala"
+#> [26] "groovy"     "d"          "wgsl"       "matlab"     "latex"
 
 # Languages with auto-detection patterns (18 languages, 900+ patterns)
 list_supported_languages(detection_only = TRUE)
@@ -737,7 +745,8 @@ get_diagram_themes()
 
 #### Colorblind-Safe Themes (Viridis Family)
 
-These themes are perceptually uniform and tested for accessibility with
+These themes use colors of the perceptually uniform viridis palettes.
+Their nodes stand out on light and on dark pages, also in simulated
 color vision deficiencies (deuteranopia, protanopia, tritanopia).
 
 | Theme     | Best For              | Palette                                   |
@@ -829,8 +838,7 @@ put_diagram(workflow,
 > **Problem: Nodes overlap or layout looks wrong** - Try different
 > directions: `direction = "LR"` often works better for wide workflows -
 > Split large workflows into subgraphs:
-> `show_source_info = TRUE, source_info_style = "subgraph"` - Use
-> explicit IDs to control node ordering (Mermaid renders in ID order)
+> `show_source_info = TRUE, source_info_style = "subgraph"`
 >
 > **Problem: Too many nodes, diagram is unreadable** - Hide data file
 > nodes: `show_artifacts = FALSE` - Filter workflow before rendering:
@@ -838,9 +846,10 @@ put_diagram(workflow,
 > diagrams by directory or stage
 >
 > **Problem: Need to manually edit the Mermaid output** - Use
-> `output = "raw"` to get editable Mermaid code - Save to file:
-> `put_diagram(workflow, output = "file", file = "workflow.mmd")` - Edit
-> the `.mmd` file and render with your preferred tool
+> `output = "raw"` to get editable Mermaid code - Save to file, without
+> the Markdown fence:
+> `put_diagram(workflow, output = "file_raw", file = "workflow.mmd")` -
+> Edit the `.mmd` file and render with your preferred tool
 
 ------------------------------------------------------------------------
 
@@ -906,8 +915,8 @@ workflow <- put("./src/")
 # Faster: only scan R files
 workflow <- put("./src/", pattern = "\\.R$")
 
-# Fastest: scan specific directories
-workflow <- put(c("./src/etl/", "./src/analysis/"))
+# Fastest: scan one directory
+workflow <- put("./src/etl/")
 ```
 
 **2. Exclude files with regex patterns:**

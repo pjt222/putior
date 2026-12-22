@@ -326,17 +326,17 @@ config:
 ---
 flowchart TD
     accDescr: Workflow with 3 steps and 3 data files.
-    ffb88692_a495_4d43_b2e1_3913d288345d["Extract"]
-    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f["Transform"]
-    a03c6ca1_111b_4a03_818b_b37ba2c74b11["Load"]
+    c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81["Extract"]
+    node_912c0105_68b2_4751_b3ea_78cae281ad2e["Transform"]
+    node_933cccdf_437d_4520_938b_f44467ff57ab["Load"]
 
     %% Connections
-    ffb88692_a495_4d43_b2e1_3913d288345d --&gt; node_4c315ede_0bd9_4ff4_994f_3f1db78c431f
-    node_4c315ede_0bd9_4ff4_994f_3f1db78c431f --&gt; a03c6ca1_111b_4a03_818b_b37ba2c74b11
+    c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81 --&gt; node_912c0105_68b2_4751_b3ea_78cae281ad2e
+    node_912c0105_68b2_4751_b3ea_78cae281ad2e --&gt; node_933cccdf_437d_4520_938b_f44467ff57ab
 
     %% Styling
     classDef processStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#000000
-    class ffb88692_a495_4d43_b2e1_3913d288345d,node_4c315ede_0bd9_4ff4_994f_3f1db78c431f,a03c6ca1_111b_4a03_818b_b37ba2c74b11 processStyle</code></pre>
+    class c5842344_ad1d_4fc7_aa9e_cad4f1d0dd81,node_912c0105_68b2_4751_b3ea_78cae281ad2e,node_933cccdf_437d_4520_938b_f44467ff57ab processStyle</code></pre>
 <hr>
 </div>
 <div class="section level2">
@@ -358,7 +358,7 @@ flowchart TD
 <tr class="odd">
 <td><code>label</code></td>
 <td>Human-readable name</td>
-<td>Yes</td>
+<td>Recommended (defaults to the <code>id</code>)</td>
 </tr>
 <tr class="even">
 <td><code>input</code></td>
@@ -430,10 +430,10 @@ flowchart TD
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">workflow</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="include-subdirectories">Include Subdirectories<a class="anchor" aria-label="anchor" href="#include-subdirectories"></a>
+<h3 id="leave-out-subdirectories">Leave Out Subdirectories<a class="anchor" aria-label="anchor" href="#leave-out-subdirectories"></a>
 </h3>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./project/"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">workflow</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./project/"</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="auto-detect-workflow-no-annotations">Auto-Detect Workflow (No Annotations!)<a class="anchor" aria-label="anchor" href="#auto-detect-workflow-no-annotations"></a>
@@ -476,9 +476,9 @@ flowchart TD
 <span><span class="fu"><a href="../reference/put_generate.html">put_generate</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span>           <span class="co"># Generate annotation suggestions</span></span>
 <span></span>
 <span><span class="co"># Useful options</span></span>
-<span><span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./"</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># Include subdirectories</span></span>
+<span><span class="fu"><a href="../reference/put.html">put</a></span><span class="op">(</span><span class="st">"./"</span>, recursive <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Leave out subdirectories</span></span>
 <span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, theme <span class="op">=</span> <span class="st">"github"</span>, direction <span class="op">=</span> <span class="st">"LR"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_artifacts <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># Hide data files</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/put_diagram.html">put_diagram</a></span><span class="op">(</span><span class="va">wf</span>, show_artifacts <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># Show data files</span></span></code></pre></div>
 <p><strong>Need help?</strong> Run <code><a href="../reference/put.html">?put</a></code> or
 <code><a href="../reference/put_diagram.html">?put_diagram</a></code> for full documentation. For a two-page summary
 to print, open the <a href="https://github.com/pjt222/putior/blob/main/inst/cheatsheet/putior-cheatsheet.pdf" class="external-link">cheatsheet
