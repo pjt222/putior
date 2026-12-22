@@ -32,7 +32,7 @@ jobs:
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'devel'}
-          # The oldest R that DESCRIPTION allows. mcptools, ellmer and
+          # The oldest R series that DESCRIPTION allows. mcptools, ellmer and
           # plumber2 need R 4.2, so the tests that use them are skipped here
           - os: ubuntu-latest
             r: '4.1'
@@ -65,9 +65,6 @@ jobs:
           needs: check
 
       - name: Check
-        env:
-          # R CMD check stops on a missing suggested package unless this is false
-          _R_CHECK_FORCE_SUGGESTS_: ${{ matrix.config.r != '4.1' }}
         uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
