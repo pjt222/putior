@@ -70,7 +70,8 @@
 #'     \item "plasma" - Colorblind-safe vibrant (purple-pink-yellow)
 #'     \item "cividis" - Colorblind-safe for deuteranopia/protanopia (blue-yellow)
 #'   }
-#'   The viridis family themes are perceptually uniform and tested for accessibility.
+#'   The viridis family themes use colors of the perceptually uniform viridis
+#'   palettes and suit light and dark pages.
 #' @param palette Optional \code{putior_theme} object created by
 #'   \code{\link{put_theme}()} for custom node colors. When provided, this
 #'   overrides the \code{theme} parameter. Default is NULL (use \code{theme}).

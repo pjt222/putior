@@ -102,7 +102,7 @@ cat("```mermaid\n", put_diagram(workflow, output = "raw"), "\n```\n", sep = "")
 
 | Field | Purpose | Required |
 |-------|---------|----------|
-| `label` | Human-readable name | Yes |
+| `label` | Human-readable name | Recommended (defaults to the `id`) |
 | `input` | Files/data consumed | No |
 | `output` | Files/data produced | No |
 | `id` | Unique identifier | No (auto-generated) |
@@ -133,9 +133,9 @@ workflow <- put("./src/")
 put_diagram(workflow)
 ```
 
-### Include Subdirectories
+### Leave Out Subdirectories
 ```{r eval=FALSE}
-workflow <- put("./project/", recursive = TRUE)
+workflow <- put("./project/", recursive = FALSE)
 ```
 
 ### Auto-Detect Workflow (No Annotations!)
@@ -177,9 +177,9 @@ put_auto(path)               # Auto-detect workflow (no annotations)
 put_generate(path)           # Generate annotation suggestions
 
 # Useful options
-put("./", recursive = TRUE)  # Include subdirectories
+put("./", recursive = FALSE)  # Leave out subdirectories
 put_diagram(wf, theme = "github", direction = "LR")
-put_diagram(wf, show_artifacts = FALSE)  # Hide data files
+put_diagram(wf, show_artifacts = TRUE)  # Show data files
 ```
 
 **Need help?** Run `?put` or `?put_diagram` for full documentation. For a

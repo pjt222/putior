@@ -364,8 +364,8 @@ workflow <- put("./src/", pattern = "\\.R$")
 # R and SQL files only
 workflow <- put("./src/", pattern = "\\.(R|sql)$")
 
-# All supported file types (default)
-workflow <- put("./src/", pattern = "\\.(R|r|py|sql|sh|jl)$")
+# All supported file types, ignoring case (default)
+workflow <- put("./src/")
 ```
 
 ### Including Line Numbers

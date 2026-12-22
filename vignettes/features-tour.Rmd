@@ -119,7 +119,7 @@ workflow <- put_auto("./src/", detect_inputs = FALSE, detect_dependencies = FALS
 >
 > **Problem: Detects wrong files or patterns**
 > - Use `put_merge()` with `merge_strategy = "manual_priority"` to override with manual annotations
-> - Exclude files with specific `pattern` argument: `put_auto("./src/", pattern = "^(?!test_).*\\.R$")`
+> - Leave files out with `exclude`: `put_auto("./src/", exclude = "/test_")`
 >
 > **Problem: Misses important file I/O**
 > - Check if your library is supported: `grep("yourfunc", sapply(get_detection_patterns("r")$input, \`[[\`, "func"))`
@@ -128,7 +128,7 @@ workflow <- put_auto("./src/", detect_inputs = FALSE, detect_dependencies = FALS
 >
 > **Problem: Too much noise in results**
 > - Use `detect_dependencies = FALSE` to skip `source()` detection
-> - Filter results: `workflow[workflow$node_type != "dependency", ]`
+> - Filter results: `workflow[workflow$file_name != "test.R", ]`
 > - Switch to manual annotations for precise control
 
 ### `put_generate()` - Generate Annotation Comments
@@ -143,11 +143,17 @@ put_generate("./src/")
 **Example Output:**
 
 ```
-# For file: process_data.R
-# put id:"process_data", label:"Process Data", node_type:"process", input:"raw_data.csv", output:"clean_data.csv"
+# Suggested annotations for: analyze.R
+#put id:"analyze", label:"analyze", \
+#    node_type:"process", \
+#    input:"clean_data.csv", \
+#    output:"results.json"
 
-# For file: analyze.R
-# put id:"analyze", label:"Analyze", node_type:"process", input:"clean_data.csv", output:"results.json"
+# Suggested annotations for: process_data.R
+#put id:"process_data", label:"process_data", \
+#    node_type:"process", \
+#    input:"raw_data.csv", \
+#    output:"clean_data.csv"
 ```
 
 **Copy to Clipboard:**
@@ -160,17 +166,17 @@ put_generate("./src/", output = "clipboard")
 **Annotation Styles:**
 
 ```{r}
-# Single-line style (default)
-put_generate("./src/", style = "single")
-# Output: # put id:"step1", label:"Step 1", input:"a.csv", output:"b.csv"
-
-# Multiline style for complex annotations
+# Multiline style (default)
 put_generate("./src/", style = "multiline")
 # Output:
-# # put id:"step1", \
-# #     label:"Step 1", \
-# #     input:"a.csv", \
-# #     output:"b.csv"
+# #put id:"step1", label:"step1", \
+# #    node_type:"process", \
+# #    input:"a.csv", \
+# #    output:"b.csv"
+
+# Single-line style
+put_generate("./src/", style = "single")
+# Output: #put id:"step1", label:"step1", node_type:"process", input:"a.csv", output:"b.csv"
 ```
 
 ### `put_merge()` - Combine Manual + Auto
@@ -609,7 +615,7 @@ get_diagram_themes()
 
 #### Colorblind-Safe Themes (Viridis Family)
 
-These themes are perceptually uniform and tested for accessibility with color vision deficiencies (deuteranopia, protanopia, tritanopia).
+These themes use colors of the perceptually uniform viridis palettes. Their nodes stand out on light and on dark pages, also in simulated color vision deficiencies (deuteranopia, protanopia, tritanopia).
 
 | Theme | Best For | Palette |
 |-------|----------|---------|
@@ -702,7 +708,7 @@ put_diagram(workflow,
 >
 > **Problem: Need to manually edit the Mermaid output**
 > - Use `output = "raw"` to get editable Mermaid code
-> - Save to file: `put_diagram(workflow, output = "file", file = "workflow.mmd")`
+> - Save to file, without the Markdown fence: `put_diagram(workflow, output = "file_raw", file = "workflow.mmd")`
 > - Edit the `.mmd` file and render with your preferred tool
 
 ---
@@ -758,8 +764,8 @@ workflow <- put("./src/")
 # Faster: only scan R files
 workflow <- put("./src/", pattern = "\\.R$")
 
-# Fastest: scan specific directories
-workflow <- put(c("./src/etl/", "./src/analysis/"))
+# Fastest: scan one directory
+workflow <- put("./src/etl/")
 ```
 
 **2. Exclude files with regex patterns:**
