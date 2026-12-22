@@ -32,6 +32,15 @@ jobs:
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'devel'}
+          # The oldest R that DESCRIPTION allows. mcptools, ellmer and
+          # plumber2 need R 4.2, so the tests that use them are skipped here
+          - os: ubuntu-latest
+            r: '4.1'
+            dependencies: '"hard"'
+            packages: >-
+              any::testthat, any::knitr, any::rmarkdown, any::clipr, any::uuid,
+              any::pkgdown, any::logger, any::shiny, any::shinyAce,
+              any::jsonlite, any::curl, any::later, any::openssl
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -51,10 +60,14 @@ jobs:
       - name: Install dependencies
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          dependencies: ${{ matrix.config.dependencies || '"all"' }}
+          extra-packages: any::rcmdcheck, ${{ matrix.config.packages }}
           needs: check
 
       - name: Check
+        env:
+          # R CMD check stops on a missing suggested package unless this is false
+          _R_CHECK_FORCE_SUGGESTS_: ${{ matrix.config.r != '4.1' }}
         uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
