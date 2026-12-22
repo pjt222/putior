@@ -1073,7 +1073,7 @@ test_that("with a token, requests need it (#111)", {
 
 test_that("putior_acp_server() checks root and token, and needs a token off loopback (#111)", {
   skip_if_not_installed("plumber2")
-  local_mocked_bindings(api_run = function(...) "ran", .package = "plumber2")
+  local_mocked_bindings(acp_run_api = function(...) "ran")
   quietly <- function(code) suppressMessages(code)
   expect_error(quietly(putior_acp_server(root = file.path(tempdir(), "no_such_folder"))),
                "'root' must be an existing folder")
@@ -1199,7 +1199,7 @@ test_that("paths are recognized and resolved relative to the root (#111)", {
 
 test_that("only real loopback hosts run without a token, and tokens have no spaces (#111)", {
   skip_if_not_installed("plumber2")
-  local_mocked_bindings(api_run = function(...) "ran", .package = "plumber2")
+  local_mocked_bindings(acp_run_api = function(...) "ran")
   quietly <- function(code) suppressMessages(code)
   for (host in c("127.0.0.1.evil.example", "127.attacker.com", "localhost.evil")) {
     expect_error(quietly(putior_acp_server(host = host)), "needs a token", label = host)

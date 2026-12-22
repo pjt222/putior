@@ -63,14 +63,11 @@ test_that("putior_log respects log level threshold", {
 })
 
 test_that("putior_log works without logger package", {
-  # Mock the requireNamespace to return FALSE
-  local_mocked_bindings(
-    requireNamespace = function(...) FALSE,
-    .package = "base"
-  )
+  local_mocked_bindings(has_logger = function() FALSE)
 
-  # Should silently return NULL
-  result <- putior_log("INFO", "Test message")
+  # An ERROR passes every log level, so only the missing logger keeps it silent
+  logged <- utils::capture.output(result <- putior_log("ERROR", "Test message"), type = "message")
+  expect_length(logged, 0)
   expect_null(result)
 })
 

@@ -277,39 +277,32 @@ test_that("put_diagram() handles workflows with no connections", {
   expect_false(grepl("-->", diagram_code))
 })
 
-test_that("put_diagram() handles clipboard output", {
-  workflow <- create_test_workflow()
+test_that("clipboard output is copied when clipr is available", {
+  # putior's own functions are mocked, so no real clipboard is touched
+  # (CRAN and CI machines may have clipr but no clipboard)
+  written <- NULL
+  local_mocked_bindings(
+    has_clipr = function() TRUE,
+    write_clipboard = function(content) written <<- content
+  )
+  expect_message(
+    put_diagram(create_test_workflow(), output = "clipboard"),
+    "copied to clipboard"
+  )
+  expect_match(written, "^```mermaid\n")
+  expect_match(written, "flowchart TD", fixed = TRUE)
+})
 
-  if (!requireNamespace("clipr", quietly = TRUE)) {
-    # clipr absent: warns and falls back to console output
-    expect_warning(
-      {
-        result <- capture.output({
-          put_diagram(workflow, output = "clipboard")
-        })
-      },
-      "clipr package not available"
-    )
-    expect_true(any(grepl("```mermaid", result)))
-  } else {
-    # clipr present: mock write_clip so the test never touches a real clipboard
-    # (CRAN/CI machines have clipr but no clipboard backend). This exercises the
-    # success path, which was previously asserting nothing when clipr is installed.
-    written <- NULL
-    local_mocked_bindings(
-      write_clip = function(content, ...) {
-        written <<- content
-        invisible(content)
-      },
-      .package = "clipr"
-    )
-    expect_message(
-      put_diagram(workflow, output = "clipboard"),
-      "copied to clipboard"
-    )
-    expect_false(is.null(written))
-    expect_true(any(grepl("flowchart TD", written)))
-  }
+test_that("clipboard output is printed with a warning when clipr is missing", {
+  local_mocked_bindings(
+    has_clipr = function() FALSE,
+    write_clipboard = function(content) stop("must not be called")
+  )
+  expect_warning(
+    printed <- capture.output(put_diagram(create_test_workflow(), output = "clipboard")),
+    "clipr package not available"
+  )
+  expect_true(any(grepl("```mermaid", printed, fixed = TRUE)))
 })
 
 test_that("output = \"clipboard_raw\" copies the code without the fence (E8)", {
