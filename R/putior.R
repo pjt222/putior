@@ -436,8 +436,8 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     # comment shaped like key:"value" warns too, and a property after a
     # comment after the blank line is lost without a warning.
     # A line that is not valid in its encoding ends it as well. validEnc()
-    # finds it, because grepl() can match such a line in R 4.1, and a later
-    # step then fails and the whole file is lost.
+    # finds it, because grepl() can match such a line in R 4.1 and 4.2; see
+    # find_put_lines().
     if (!validEnc(continuation_line) || !grepl(comment_pattern, continuation_line)) {
       # One that has the prefix ends the annotation without a warning, as
       # before: joining it in would make the steps after this one fail on
@@ -747,7 +747,8 @@ has_annotation_property <- function(annotation_lines) {
 #' next non-blank line starts with the comment prefix and a property with a
 #' quoted value, so that put() can say that a backslash is missing (#122). Other comments
 #' that start with put, such as \code{# put the results in a list}, are
-#' ordinary comments (#137).
+#' ordinary comments (#137). A line that is not valid in its encoding does
+#' not count.
 #'
 #' @param lines Character vector of file lines
 #' @param file_ext The file's extension, for its block comment syntax
@@ -780,6 +781,12 @@ find_put_lines <- function(lines, file_ext, escaped_prefix) {
     # Merge, dedup, sort: avoid counting lines found by Pass 1 twice
     put_line_indices <- sort(unique(c(put_line_indices, block_indices)))
   }
+
+  # A line that is not valid in its encoding is no annotation. Newer R finds
+  # no match in it, but R 4.1 and 4.2 can: a later step then failed in R 4.1
+  # and lost the whole file, and R 4.2 kept the invalid text
+  put_line_indices <- put_line_indices[validEnc(lines[put_line_indices])]
+  block_indices <- block_indices[validEnc(lines[block_indices])]
 
   list(pattern = put_pattern, all = put_line_indices, block = block_indices)
 }

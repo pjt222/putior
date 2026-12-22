@@ -802,6 +802,33 @@ test_that("each annotation gets its own lost-prefix check", {
   expect_setequal(result$label, c("A", "B", "C", "D"))
 })
 
+test_that("an annotation line that is not valid UTF-8 does not lose the rest of its file", {
+  # A Latin-1 "é" (byte E9) in place of each @
+  write_latin1 <- function(file_path, file_lines) {
+    line_bytes <- charToRaw(paste0(paste(file_lines, collapse = "\n"), "\n"))
+    line_bytes[line_bytes == charToRaw("@")] <- as.raw(0xe9)
+    writeBin(line_bytes, file_path)
+  }
+  valid_r <- '# put id:"valid", label:"V"'
+  valid_js <- '// put id:"valid", label:"V"'
+  cases <- list(
+    single.R = c('# put id:"odd", label:"caf@"', valid_r),
+    first_of_multiline.R = c('# put id:"odd", label:"caf@", \\', '#   output:"o.csv"', valid_r),
+    trailing_comment.R = c('# put id:"odd", label:"O" # caf@', valid_r),
+    block_line.js = c("/**", ' * put id:"odd", label:"caf@"', " */", valid_js),
+    block_single.js = c('/* put id:"odd", label:"caf@" */', valid_js)
+  )
+  for (file_name in names(cases)) {
+    test_dir <- tempfile("putior_invalid_line_")
+    dir.create(test_dir)
+    write_latin1(file.path(test_dir, file_name), cases[[file_name]])
+    # R's own warnings about the invalid bytes depend on the version
+    result <- suppressWarnings(put(test_dir))
+    expect_identical(result$id, "valid", info = file_name)
+    unlink(test_dir, recursive = TRUE)
+  }
+})
+
 test_that("lines that are not valid UTF-8 do not break the lost-prefix check", {
   test_dir <- tempfile("putior_lost_prefix_bytes_")
   dir.create(test_dir)
