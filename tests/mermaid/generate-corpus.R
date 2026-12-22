@@ -341,8 +341,9 @@ text_size <- function(workflow) {
 size_label <- strrep("x", 50000 - text_size(one_step("x")) + 1)
 stopifnot(text_size(one_step(size_label)) == 50000)
 add_case("text_at_limit", one_step(size_label))
-add_case("text_over_limit", one_step(paste0(size_label, "x")), must_fail = "render",
-         must_fail_message = "over maxTextSize")
+# Mermaid 11 and 12 draw a placeholder, Mermaid 13 refuses to parse the text
+add_case("text_over_limit", one_step(paste0(size_label, "x")), must_fail = c("parse", "render"),
+         must_fail_message = c("over maxTextSize", "over the limit of 50000"))
 
 # Edge cases from the Mermaid gap analysis
 add_case("keyword_node_id", scan_fixture("keyword_id", list(

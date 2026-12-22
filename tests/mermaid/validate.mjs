@@ -17,7 +17,7 @@
 // (Mermaid can cut the end off an entity without an error). When the
 // diagram's frontmatter sets a look, every node that carries a data-look
 // attribute (Mermaid 11.17.2 and later) must have it, and labels listed in
-// wide_texts must be drawn wider than Mermaid 12's 120px wrapping width.
+// wide_texts must be found and drawn wider than Mermaid 12's 120px wrapping width.
 // The drawn title and the SVG's <title> and <desc> must show the expected
 // title, accTitle and accDescr text, every click line must give its node a link, and expected
 // tooltips must show as written. Every drawn node must carry exactly the
@@ -34,7 +34,7 @@
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
-// its must_fail_message, on every version and configuration; if it draws
+// its must_fail_message (or one of them), on every version and configuration; if it draws
 // anywhere, the check fails, because putior's warning would then be wrong.
 //
 // Cases in expected-failures.json are known bugs. Each entry names its issue
@@ -44,6 +44,12 @@
 // problems are of those kinds; a problem of a different kind fails the run
 // (a new problem of a listed kind does not). A listed case that passes also
 // fails the run, so the list is kept up to date as the bugs are fixed.
+//
+// Mermaid 13 is a rewrite with another interface and other SVG: checkInPage()
+// reads its nodes and edges from mermaid.prepare(), and its node ids, labels,
+// links and tooltips from data-id, <text>, <a> and <title> elements. A link
+// it does not draw is a problem ("click"), and so is a look it ignores
+// ("look"); its other warnings are not reported.
 //
 // MERMAID_EXTRA_ALIASES (comma-separated) adds packages installed in
 // node_modules but not listed in package.json, e.g. the scheduled run's
@@ -139,10 +145,12 @@ async function checkInPage({ code, clickIds }) {
     return (lines[0] ?? '').slice(0, 300);
   };
   const result = {
-    problems: [], vertexIds: null, edgeCount: null, labelTexts: null, labelWidths: null, looks: null,
+    problems: [], vertexIds: null, edgeCount: null, labelLines: null, labelWidths: null, looks: null,
     accTitle: null, accDescr: null, title: null, clickLinks: null, titleAttributes: null,
-    drawnIds: null, nodeStyles: null, subgraphShapes: null,
+    drawnIds: null, nodeStyles: null, subgraphShapes: null, lookIgnored: null, linksRead: null,
   };
+  // Mermaid 13 removed mermaidAPI; prepare() gives its parsed model
+  const hasPrepare = !mermaid.mermaidAPI && typeof mermaid.prepare === 'function';
   try {
     await mermaid.parse(code);
   } catch (error) {
@@ -150,26 +158,35 @@ async function checkInPage({ code, clickIds }) {
     return result;
   }
   try {
-    const diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
-    const vertices = diagram.db.getVertices();
-    result.vertexIds = vertices instanceof Map ? [...vertices.keys()] : Object.keys(vertices);
-    // The link of every node that a click line names; null if Mermaid did
-    // not read the click line (its lexer can swallow it, #47)
-    result.clickLinks = (clickIds ?? []).map((id) => {
-      const vertex = vertices instanceof Map ? vertices.get(id) : vertices[id];
-      return vertex?.link ?? null;
-    });
-    result.edgeCount = diagram.db.getEdges().length;
+    if (hasPrepare) {
+      const { model } = (await mermaid.prepare(code)).parse;
+      result.vertexIds = model.vertices.map((vertex) => vertex.id);
+      result.edgeCount = model.edges.length;
+      // Whether Mermaid read a link for every node that a click line names;
+      // it may still refuse to draw it
+      result.linksRead = (clickIds ?? []).map((id) => Boolean(model.vertices.find((vertex) => vertex.id === id)?.link));
+    } else {
+      const diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
+      const vertices = diagram.db.getVertices();
+      result.vertexIds = vertices instanceof Map ? [...vertices.keys()] : Object.keys(vertices);
+      // The link of every node that a click line names; null if Mermaid did
+      // not read the click line (its lexer can swallow it, #47)
+      result.clickLinks = (clickIds ?? []).map((id) => {
+        const vertex = vertices instanceof Map ? vertices.get(id) : vertices[id];
+        return vertex?.link ?? null;
+      });
+      result.edgeCount = diagram.db.getEdges().length;
+    }
   } catch (error) {
     result.problems.push(`parse: reading the parsed nodes failed: ${summarize(error)}`);
     return result;
   }
+  const container = document.createElement('div');
   try {
     window.renderCounter = (window.renderCounter ?? 0) + 1;
-    const { svg } = await mermaid.render(`putior-check-${window.renderCounter}`, code);
+    const { svg, warnings } = await mermaid.render(`putior-check-${window.renderCounter}`, code);
     // Parse as HTML, the way a page inserts it: labels hold HTML such as <br>,
     // which an XML parser rejects.
-    const container = document.createElement('div');
     container.innerHTML = svg;
     const svgRoot = container.querySelector('svg');
     if (svgRoot.getAttribute('aria-roledescription') === 'error') {
@@ -177,16 +194,23 @@ async function checkInPage({ code, clickIds }) {
     } else if (svg.includes('Maximum text size in diagram exceeded')) {
       result.problems.push('render: text is over maxTextSize, Mermaid drew a placeholder');
     } else {
+      // Computed styles and text widths need the SVG in the page
+      document.body.appendChild(container);
       // Node elements have ids ending in "flowchart-<node id>-<n>" on 11.x
       // and 12.x (12.x puts the SVG id in front). Mermaid 12 can draw a
       // subgraph box in place of a node, so compare the ids, not the count.
+      // Mermaid 13 writes the node id as data-id instead.
       const drawnIds = [];
       result.drawnIds = drawnIds;
       // The putior styles (classDef names end in "Style") on each drawn node
       result.nodeStyles = [];
       for (const nodeElement of svgRoot.querySelectorAll('g.node')) {
-        const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
-        drawnIds.push(match ? match[1] : `<element id "${nodeElement.id}">`);
+        if (hasPrepare) {
+          drawnIds.push(nodeElement.getAttribute('data-id') ?? '<node without data-id>');
+        } else {
+          const match = (nodeElement.id ?? '').match(/flowchart-(.+)-\d+$/);
+          drawnIds.push(match ? match[1] : `<element id "${nodeElement.id}">`);
+        }
         result.nodeStyles.push([...nodeElement.classList].filter((name) => name.endsWith('Style')));
       }
       const notDrawn = result.vertexIds.filter((id) => !drawnIds.includes(id));
@@ -194,8 +218,20 @@ async function checkInPage({ code, clickIds }) {
       if (notDrawn.length > 0) result.problems.push(`render: parsed but not drawn: ${notDrawn.join(', ')}`);
       if (notParsed.length > 0) result.problems.push(`render: drawn but not parsed: ${notParsed.join(', ')}`);
       if (drawnIds.length !== new Set(drawnIds).size) result.problems.push('render: a node is drawn twice');
-      // Tooltips of click lines end up in title attributes
-      result.titleAttributes = [...svgRoot.querySelectorAll('[title]')].map((element) => element.getAttribute('title'));
+      // Tooltips of click lines end up in title attributes, in Mermaid 13 in
+      // a <title> element of the node
+      result.titleAttributes = hasPrepare
+        ? [...svgRoot.querySelectorAll('g.node > title')].map((element) => element.textContent)
+        : [...svgRoot.querySelectorAll('[title]')].map((element) => element.getAttribute('title'));
+      if (hasPrepare) {
+        // The link drawn on the node, not the one in the model, which keeps
+        // links that Mermaid 13 refuses to draw
+        const nodeElements = [...svgRoot.querySelectorAll('g.node')];
+        result.clickLinks = (clickIds ?? []).map((id) => nodeElements
+          .find((element) => element.getAttribute('data-id') === id)
+          ?.querySelector('a[href]')?.getAttribute('href') ?? null);
+        result.lookIgnored = warnings.some((warning) => warning.code === 'LOOK_REMOVED');
+      }
       // Screen reader text from accTitle and accDescr
       result.accTitle = svgRoot.querySelector(':scope > title')?.textContent ?? null;
       result.accDescr = svgRoot.querySelector(':scope > desc')?.textContent ?? null;
@@ -205,18 +241,31 @@ async function checkInPage({ code, clickIds }) {
       result.looks = [...new Set([...svgRoot.querySelectorAll('g.node')]
         .map((nodeElement) => nodeElement.getAttribute('data-look'))
         .filter((look) => look !== null))];
-      // The text of every HTML label (nodes, edge labels, subgraph titles).
-      // Both configurations draw labels as HTML; SVG text labels (and the
-      // title) are not collected.
-      const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
-      result.labelTexts = htmlLabels.map((label) => label.textContent.replace(/\s+/g, ' ').trim());
-      result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
+      // The text of every label (nodes, edge labels, subgraph titles), but
+      // not the title. Mermaid 11 and 12 draw them as HTML in both
+      // configurations; their SVG text labels are not collected.
+      // Mermaid 13 draws every label as SVG text. A tspan with an x starts a
+      // line, one without continues it (bold text, for example).
+      if (hasPrepare) {
+        const textLabels = [...svgRoot.querySelectorAll('text')].filter((label) => !label.matches('[class*="TitleText"]'));
+        result.labelLines = textLabels.map((label) => {
+          const lines = [''];
+          for (const child of label.childNodes) {
+            if (child.nodeName === 'tspan' && child.hasAttribute('x')) lines.push('');
+            lines[lines.length - 1] += child.textContent;
+          }
+          return lines.map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => line !== '');
+        });
+        result.labelWidths = textLabels.map((label) => label.getBBox().width);
+      } else {
+        const htmlLabels = [...svgRoot.querySelectorAll('foreignObject')];
+        result.labelLines = htmlLabels.map((label) => [label.textContent.replace(/\s+/g, ' ').trim()]);
+        result.labelWidths = htmlLabels.map((label) => Number(label.getAttribute('width')));
+      }
       // The fill and border each subgraph box is drawn with: one rect in the
       // classic and neo looks. (The hand-drawn look draws paths and its fill
       // as hatched strokes, which this does not read; no case uses that
       // look.) A border counts only with a width, and with its opacity.
-      // Computed styles need the SVG in the page
-      document.body.appendChild(container);
       result.subgraphShapes = [...svgRoot.querySelectorAll('g.cluster')].map((cluster) => {
         const styles = [...cluster.querySelectorAll('rect, path')]
           .filter((shape) => !shape.closest('.cluster-label'))
@@ -231,10 +280,11 @@ async function checkInPage({ code, clickIds }) {
           strokeOpacity: bordered ? Number(bordered.strokeOpacity) : 1,
         };
       });
-      container.remove();
     }
   } catch (error) {
     result.problems.push(`render: ${summarize(error)}`);
+  } finally {
+    container.remove();
   }
   return result;
 }
@@ -390,8 +440,10 @@ function compareStyles(entry, drawnIds, nodeStyles) {
 }
 
 // The look set in the frontmatter must be the look Mermaid drew
-function compareLook(entry, looks) {
+function compareLook(entry, looks, lookIgnored) {
   if (!entry.expected_look) return [];
+  if (lookIgnored) return [`look: Mermaid ignores looks, so also "${entry.expected_look}"`];
+  if (lookIgnored === false && looks.length === 0) return ['look: Mermaid does not say which look it drew'];
   const otherLooks = looks.filter((look) => look !== entry.expected_look);
   return otherLooks.length > 0
     ? [`look: the frontmatter sets "${entry.expected_look}", Mermaid drew ${otherLooks.map((look) => `"${look}"`).join(', ')}`]
@@ -418,33 +470,57 @@ function compareTitles(entry, result) {
   return problems;
 }
 
+// The index of the first label that shows a text, -1 if none does. Between two
+// lines of a label the text may have a space (Mermaid wrapped it there) or
+// nothing (a <br>). The two cannot be told apart in Mermaid 13's SVG, so a
+// text that differs from the label only by a space at a line break is taken
+// for shown; Mermaid 11 and 12 labels are one line here and compared exactly.
+function indexOfLabel(labelLines, text) {
+  const wanted = text.replace(/\s+/g, ' ').trim();
+  return labelLines.findIndex((lines) => {
+    let rest = wanted;
+    for (const line of lines) {
+      if (!rest.startsWith(line)) return false;
+      rest = rest.slice(line.length).replace(/^ /, '');
+    }
+    return rest === '';
+  });
+}
+
 // Labels that the frontmatter's wrapping width keeps on one line must be
 // wider than the 120px at which Mermaid 12 would wrap them
-function compareWidths(entry, labelTexts, labelWidths) {
-  const narrow = (entry.wide_texts ?? []).filter((text) => {
-    const index = labelTexts.indexOf(text.replace(/\s+/g, ' ').trim());
+function compareWidths(entry, labelLines, labelWidths) {
+  const quote = (texts) => texts.map((text) => JSON.stringify(text)).join(', ');
+  const wideTexts = entry.wide_texts ?? [];
+  const problems = [];
+  const notFound = wideTexts.filter((text) => indexOfLabel(labelLines, text) < 0);
+  if (notFound.length > 0) problems.push(`wrap: no label to measure for ${quote(notFound)}`);
+  const narrow = wideTexts.filter((text) => {
+    const index = indexOfLabel(labelLines, text);
     return index >= 0 && !(labelWidths[index] > 120);
   });
-  return narrow.length > 0
-    ? [`wrap: drawn 120px wide or less: ${narrow.map((text) => JSON.stringify(text)).join(', ')}`]
-    : [];
+  if (narrow.length > 0) problems.push(`wrap: drawn 120px wide or less: ${quote(narrow)}`);
+  return problems;
 }
 
 // Every click line must give its node a link, and the expected tooltips
 // must show as written
 function compareClicks(entry, result) {
   const problems = [];
-  const unlinked = (entry.click_ids ?? []).filter((id, index) => !result.clickLinks?.[index]);
-  if (unlinked.length > 0) problems.push(`click: no link on ${unlinked.join(', ')} (click line not read)`);
+  const noLink = (id, index) => !result.clickLinks?.[index];
+  const notRead = (entry.click_ids ?? []).filter((id, index) => noLink(id, index) && !result.linksRead?.[index]);
+  const notDrawn = (entry.click_ids ?? []).filter((id, index) => noLink(id, index) && result.linksRead?.[index]);
+  if (notRead.length > 0) problems.push(`click: no link on ${notRead.join(', ')} (click line not read)`);
+  if (notDrawn.length > 0) problems.push(`click: no link on ${notDrawn.join(', ')} (click line read, link not drawn)`);
   const missingTips = (entry.expected_tooltips ?? []).filter((tip) => !(result.titleAttributes ?? []).includes(tip));
   if (missingTips.length > 0) problems.push(`click: no tooltip shows ${missingTips.map((tip) => JSON.stringify(tip)).join(', ')}`);
   return problems;
 }
 
 // Every expected text must be the whole text of one label
-function compareTexts(entry, labelTexts) {
+function compareTexts(entry, labelLines) {
   const notShown = (entry.expected_texts ?? [])
-    .filter((text) => !labelTexts.includes(text.replace(/\s+/g, ' ').trim()));
+    .filter((text) => indexOfLabel(labelLines, text) < 0);
   return notShown.length > 0
     ? [`text: no label shows ${notShown.map((text) => JSON.stringify(text)).join(', ')}`]
     : [];
@@ -495,19 +571,20 @@ try {
           if (result.vertexIds) problems.push(...compareNodes(entry, result.vertexIds));
           if (result.edgeCount !== null) problems.push(...compareEdges(entry, result.edgeCount));
           if (result.clickLinks) problems.push(...compareClicks(entry, result));
-          if (result.labelTexts) problems.push(...compareTexts(entry, result.labelTexts));
-          if (result.labelTexts) problems.push(...compareWidths(entry, result.labelTexts, result.labelWidths));
-          if (result.looks) problems.push(...compareLook(entry, result.looks));
+          if (result.labelLines) problems.push(...compareTexts(entry, result.labelLines));
+          if (result.labelLines) problems.push(...compareWidths(entry, result.labelLines, result.labelWidths));
+          if (result.looks) problems.push(...compareLook(entry, result.looks, result.lookIgnored));
           if (result.nodeStyles && !entry.expected_styles_error) {
             problems.push(...compareStyles(entry, result.drawnIds, result.nodeStyles));
           }
-          if (result.labelTexts) problems.push(...compareTitles(entry, result));
+          if (result.labelLines) problems.push(...compareTitles(entry, result));
           if (result.subgraphShapes) problems.push(...compareSubgraphs(entry, result.subgraphShapes));
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too
-        if (entry.must_fail_message && !problems.some((problem) => problem.includes(entry.must_fail_message))) {
-          problemsByCase.get(entry.name).push(`${label} limit: drew or failed otherwise, although it is over a Mermaid limit ("${entry.must_fail_message}" expected)`);
+        const limitMessages = [entry.must_fail_message ?? []].flat();
+        if (limitMessages.length > 0 && !problems.some((problem) => limitMessages.some((message) => problem.includes(message)))) {
+          problemsByCase.get(entry.name).push(`${label} limit: drew or failed otherwise, although it is over a Mermaid limit ("${limitMessages.join('" or "')}" expected)`);
         }
       }
       await page.close();
