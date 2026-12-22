@@ -515,10 +515,6 @@ versions of 0.2.0, not putior 0.1.0.
   are now written as spaces, as line breaks are. The title, the accTitle
   line and click tooltips already replaced them, except in the C locale;
   they now do so there too. (#104)
-* On Windows with R 4.1, a diagram title or click tooltip in the
-  session's own encoding lost its euro signs, curly quotes and dashes:
-  they were taken for control characters and written as spaces. They now
-  show.
 * `put_diagram()` now warns when a drawn label contains a `<` before a
   letter, `/`, `!` or `?`, such as `n<threshold` or `<draft>`: Mermaid
   draws labels as HTML and reads it as the start of a tag, so the text up
@@ -568,6 +564,10 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* In a Windows session with a code page such as CP1252 (the default before
+  R 4.2), a diagram title, accTitle or click tooltip lost characters such
+  as euro signs, curly quotes and dashes: they were taken for control
+  characters and written as spaces. They now show.
 * The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
   with an outline or fill of at least 3:1 against a white page and against
   GitHub's dark page (`#0d1117`). Several nodes reached neither: light
