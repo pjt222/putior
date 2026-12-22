@@ -418,9 +418,6 @@ list.files("./src/", pattern = "\\.(R|r|py)$")
 # Use correct path (absolute or relative)
 workflow <- put("/full/path/to/src/")
 
-# Scan recursively for subdirectories
-workflow <- put("./src/", recursive = TRUE)
-
 # Check if single file path works
 workflow <- put("./src/script.R")
 

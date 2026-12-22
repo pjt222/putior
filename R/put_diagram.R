@@ -753,7 +753,7 @@ get_theme_colors <- function(theme) {
     ),
 
     # VIRIDIS FAMILY - Colorblind-safe, perceptually uniform palettes
-    # All tested for deuteranopia, protanopia, tritanopia, and grayscale
+    # Contrast tested, also in simulated deuteranopia, protanopia and tritanopia
 
     "viridis" = list(
       # Classic colorblind-safe palette (purple -> blue -> green -> yellow)

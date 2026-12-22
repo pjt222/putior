@@ -761,7 +761,7 @@ get_diagram_themes()
 ```
 
 ### Key Characteristics
-- Viridis themes are perceptually uniform (equal steps appear equally different)
+- Viridis themes use colors of the perceptually uniform viridis palettes
 - All themes, the viridis family included, are checked for contrast also in simulated deuteranopia, protanopia and tritanopia; the viridis family suits light and dark pages
 - Cividis avoids red-green entirely, making it optimal for red-green colorblindness
 - Artifact nodes use neutral gray across all themes for consistency

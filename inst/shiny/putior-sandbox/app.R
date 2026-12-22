@@ -597,9 +597,9 @@ ui <- fluidPage(
           h4("PUT Annotation Syntax"),
           pre('# put label:"Step Name", node_type:"input", output:"file.csv"'),
 
-          h5("Required Fields"),
+          h5("Recommended Field"),
           tags$ul(
-            tags$li(tags$code("label"), " - Human-readable description of the step")
+            tags$li(tags$code("label"), " - Human-readable description of the step (defaults to the id)")
           ),
 
           h5("Optional Fields (with defaults)"),

@@ -160,7 +160,7 @@ put_diagram(
 | `source_info_style` | character | `"inline"` | Source info style: "inline", "subgraph" |
 | `enable_clicks` | logical | `FALSE` | Make nodes clickable. See [Features Tour](features-tour.html#enable_clicks---clickable-nodes) |
 | `click_protocol` | character | `"vscode"` | Click protocol: "vscode" or "file" |
-| `artifact_edges` | character | `"replace"` | With `show_artifacts`: "replace" draws each data hop once, through the file; "both" also draws the direct edge |
+| `artifact_edges` | character | `"replace"` | With `show_artifacts`: "replace" (default) draws each data hop once, through the file; "both" also draws the direct edge |
 | `mermaid_config` | character or list | `"classic"` | Mermaid configuration in the frontmatter: "classic", "none" or a named list |
 | `accessibility` | logical | `TRUE` | Write `accTitle` (from `title`) and `accDescr` for screen readers |
 | `log_level` | character | `NULL` | Override log level. See [Features Tour](features-tour.html#debugging-with-logging) |
@@ -408,7 +408,7 @@ get_detection_patterns(language = "r", type = NULL)
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `language` | character | `"r"` | Language: "r", "python", "sql", "shell", "julia" |
+| `language` | character | `"r"` | Language: one of the 18 in `list_supported_languages(detection_only = TRUE)` |
 | `type` | character | `NULL` | Filter by type: "input", "output", "dependency" |
 
 **Returns:**
@@ -459,15 +459,16 @@ Character vector of supported language names.
 **Examples:**
 
 ```{r}
-# All languages with annotation support (25+)
+# All languages with annotation support (30)
 list_supported_languages()
 #> [1] "r"          "python"     "shell"      "julia"      "ruby"
-#> [6] "perl"       "yaml"       "toml"       "sql"        "lua"
+#> [6] "perl"       "yaml"       "toml"       "dockerfile" "makefile"
 #> ...
 
 # Only languages with auto-detection patterns
 list_supported_languages(detection_only = TRUE)
-#> [1] "r"      "python" "sql"    "shell"  "julia"
+#> [1] "r"          "python"     "sql"        "shell"      "julia"
+#> ...
 ```
 
 ---
@@ -548,7 +549,7 @@ get_supported_extensions()
 
 ### `get_diagram_themes()` - List Available Themes
 
-Returns the names of available diagram themes.
+Returns the available diagram themes with a short description of each.
 
 **Usage:**
 ```r
@@ -557,7 +558,7 @@ get_diagram_themes()
 
 **Returns:**
 
-Character vector of theme names.
+A named list: the names are the themes, the values their descriptions.
 
 **Examples:**
 
