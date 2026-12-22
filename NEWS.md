@@ -569,6 +569,10 @@ These entries fix features that were not in putior 0.1.0, or checks
 added while 0.2.0 was developed. They matter only to users of a
 development version.
 
+* In a Windows session with a code page such as CP1252 (the default before
+  R 4.2), a diagram title, accTitle or click tooltip lost characters such
+  as euro signs, curly quotes and dashes: they were taken for control
+  characters and written as spaces. They now show.
 * The `viridis`, `magma`, `plasma` and `cividis` themes draw each node
   with an outline or fill of at least 3:1 against a white page and against
   GitHub's dark page (`#0d1117`). Several nodes reached neither: light
