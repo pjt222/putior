@@ -2,10 +2,10 @@
 
 ## Breaking Changes
 
-* `put()`, `put_auto()`, `put_generate()`, and `put_merge()` now default to
-  `recursive = TRUE` (previously `FALSE`). Directory scans now include
-  subdirectories by default. Pass `recursive = FALSE` for the old behavior.
-  (#34)
+* `put()` now defaults to `recursive = TRUE` (previously `FALSE`), as do the
+  new functions `put_auto()`, `put_generate()` and `put_merge()`. Directory
+  scans now include subdirectories by default. Pass `recursive = FALSE` for
+  the old behavior. (#34)
 
 * `put_diagram()` output now starts with a frontmatter block that keeps
   Mermaid 11's drawing on Mermaid 12 renderers that set a theme: GitHub
@@ -399,6 +399,10 @@ versions of 0.2.0, not putior 0.1.0.
   folder itself, and a single scanned file, keep their base name, and so
   does a file whose path is not valid in the session's encoding (such as
   a folder named in Latin-1 on a UTF-8 system)
+* `put()` scans every supported file type by default (see
+  `get_supported_extensions()`), and files named `Dockerfile`, `Makefile` or
+  `GNUmakefile`. 0.1.0 scanned `.R`, `.r`, `.py`, `.sql`, `.sh` and `.jl`
+  files. Pass a `pattern` to scan fewer types
 * `put()`'s default file-name pattern ignores case, so a scan without
   `pattern` now also finds files such as `APP.PY` and `query.SQL`.
   0.1.0's `put()` matched its default,
@@ -546,9 +550,9 @@ versions of 0.2.0, not putior 0.1.0.
 * `put_diagram()` gives a node without `node_type` the theme's process
   style. Such a node was drawn with the process shape, the documented
   default, but without a style, so Mermaid drew it in its own default
-  colours under every theme. This includes every node of a project whose
+  colors under every theme. This includes every node of a project whose
   annotations set no `node_type` at all. An empty `node_type` counts as
-  none; a `node_type` putior does not know, such as a misspelt one, still
+  none; a `node_type` putior does not know, such as a misspelled one, still
   gets no style. Each untyped node adds a `class` line, as typed nodes
   always did, so a diagram close to Mermaid's 50,000-character limit
   can now go over it (`put_diagram()` warns).

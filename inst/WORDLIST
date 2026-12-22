@@ -25,6 +25,7 @@ ChatOpenAI
 cheatsheet
 cividis
 CLI
+cli
 clipr
 CMD
 codebase
@@ -59,6 +60,7 @@ FASTA
 Foraita
 frontmatter
 fs
+gcc
 Gábor
 Gandrud
 Gemini
@@ -85,6 +87,7 @@ JLD
 js
 jsdelivr
 JSDoc
+jsdoc
 json
 jsonlite
 julia
@@ -111,6 +114,7 @@ MCP
 mcptools
 md
 Mermaid
+mistyped
 MLflow
 modularize
 Monorepo
@@ -180,11 +184,13 @@ tokenizer
 Transformers
 tritanopia
 TypeScript
+Typst
 UIs
 unannotated
 UNC
 unclosed
 untrusted
+untyped
 UUID
 utput
 uuid
@@ -194,6 +200,7 @@ visNetwork
 vLLM
 vllm
 vscode
+WCAG
 WGSL
 wgsl
 workflow
