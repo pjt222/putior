@@ -1573,21 +1573,38 @@ test_that("put_diagram() warns above Mermaid's 50,000 characters (#56)", {
                  "The diagram has 50001 characters", fixed = TRUE)
 })
 
-test_that("a title and a tooltip keep characters of the session's own encoding", {
-  # Euro sign, curly quotes and a dash. Before R 4.2 on Windows they are the
-  # CP1252 bytes 80 to 9F, which [[:cntrl:]] matches; this test can fail only
-  # there
-  shown_text <- "5 \u20ac \u201cnet\u201d \u2013 total"
-  native_text <- enc2native(shown_text)
-  skip_if_not(identical(enc2utf8(native_text), shown_text), "the session's encoding lacks these characters")
+# Runs code with another LC_CTYPE; NULL when the system lacks that locale
+with_ctype <- function(locale, code) {
+  old_locale <- Sys.getlocale("LC_CTYPE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_CTYPE", old_locale)), add = TRUE)
+  # Windows R warns that the code page is not the system's
+  if (!nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", locale)))) return(NULL)
+  code
+}
 
-  workflow <- data.frame(
-    file_name = native_text, id = "n1", label = "Step", node_type = "process",
-    stringsAsFactors = FALSE
-  )
-  diagram <- put_diagram(workflow, output = "raw", title = native_text, enable_clicks = TRUE)
+test_that("titles and tooltips keep euro signs and curly quotes in a CP1252 session", {
+  skip_on_os(c("mac", "linux", "solaris")) # only Windows has code pages
+  # In CP1252 these characters are bytes from 80 to 9F, which [[:cntrl:]]
+  # matches
+  shown_text <- "5 \u20ac \u201cnet\u201d \u2013 total"
+  diagram <- with_ctype("English_United States.1252", {
+    native_text <- enc2native(shown_text)
+    workflow <- data.frame(
+      file_name = native_text, id = "n1", label = "Step", node_type = "process",
+      stringsAsFactors = FALSE
+    )
+    put_diagram(workflow, output = "raw", title = native_text, enable_clicks = TRUE)
+  })
+  skip_if(is.null(diagram), "no CP1252 locale")
   expect_true(grepl(paste0("title: \"", shown_text, "\""), diagram, fixed = TRUE))
+  expect_true(grepl(paste0("accTitle: ", shown_text), diagram, fixed = TRUE))
   expect_true(grepl(paste0("\"Open ", shown_text, "\""), diagram, fixed = TRUE))
+})
+
+test_that("replace_control_chars() keeps unmarked UTF-8 text in a C locale", {
+  cafe_bytes <- as.raw(c(0x43, 0x61, 0x66, 0xc3, 0xa9))
+  replaced <- with_ctype("C", putior:::replace_control_chars(rawToChar(cafe_bytes)))
+  expect_identical(charToRaw(replaced), cafe_bytes)
 })
 
 test_that("replace_control_chars() accepts what gsub() accepts", {

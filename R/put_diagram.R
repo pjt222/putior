@@ -1426,15 +1426,18 @@ replace_line_separators <- function(text) {
 
 #' Replace control characters and line separators with spaces
 #'
-#' Before R 4.2, R on Windows keeps text in a code page such as CP1252. There
-#' the bytes 80 to 9F are characters such as the euro sign and curly quotes,
-#' but the cntrl character class matches them, so the text is converted to
-#' UTF-8 first. Only Windows has a code page; elsewhere the text stays as it
-#' is, because in a C locale enc2utf8() would write unmarked non-ASCII bytes
-#' as text such as "<e9>".
+#' In a Windows session with a code page such as CP1252, the usual case before
+#' R 4.2, bytes from 80 to 9F are characters such as the euro sign and curly
+#' quotes, but the cntrl character class matches them, so the text is
+#' converted to UTF-8 first. It is not converted in other sessions: a C
+#' locale has no code page, or code page 0, and enc2utf8() damages unmarked
+#' non-ASCII text there.
 #' @noRd
 replace_control_chars <- function(text) {
-  if (!is.null(l10n_info()[["codepage"]])) text <- enc2utf8(as.character(text))
+  code_page <- l10n_info()[["codepage"]] # NULL except on Windows
+  if (!is.null(code_page) && !code_page %in% c(0L, 65001L)) { # 65001 is UTF-8
+    text <- enc2utf8(as.character(text))
+  }
   replace_line_separators(gsub("[[:cntrl:]]+", " ", text))
 }
 
