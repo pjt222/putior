@@ -441,7 +441,7 @@ function compareStyles(entry, drawnIds, nodeStyles) {
 // The look set in the frontmatter must be the look Mermaid drew
 function compareLook(entry, looks, lookIgnored) {
   if (!entry.expected_look) return [];
-  if (lookIgnored) return [`look: the frontmatter sets "${entry.expected_look}", Mermaid ignores it`];
+  if (lookIgnored) return [`look: Mermaid ignores looks, so also "${entry.expected_look}"`];
   if (lookIgnored === false && looks.length === 0) return ['look: Mermaid does not say which look it drew'];
   const otherLooks = looks.filter((look) => look !== entry.expected_look);
   return otherLooks.length > 0
