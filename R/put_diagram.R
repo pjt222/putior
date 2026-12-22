@@ -94,7 +94,8 @@
 #'   let click callbacks run JavaScript. They work where you render the
 #'   diagram yourself with \code{mermaid.initialize(\{ securityLevel:
 #'   "loose" \})}; browsers open \code{file://} links only from a page that
-#'   is itself a local file.
+#'   is itself a local file. Mermaid 13 removes these links; see the section
+#'   on Mermaid 13.
 #' @param click_protocol Character string specifying the URL protocol for clickable nodes:
 #'   \itemize{
 #'     \item "vscode" - VS Code editor (vscode://file/path:line) (default)
@@ -198,13 +199,13 @@
 #' page draws dark titles on it.
 #'
 #' @section Size limits:
-#' Mermaid draws at most 500 edges and 50,000 characters (not counting the
+#' Mermaid 11 and 12 draw at most 500 edges and 50,000 characters (not counting the
 #' frontmatter and \code{\%\%} comments) by default, and shows an error or a
 #' placeholder instead. Only the page that renders the diagram can raise
 #' these limits (\code{maxEdges}, \code{maxTextSize} in
 #' \code{mermaid.initialize()}); GitHub, GitLab and Quarto keep the
 #' defaults. \code{put_diagram()} warns when its output is over either
-#' limit.
+#' limit. Mermaid 13 has other limits; see the section on Mermaid 13.
 #'
 #' @section Mermaid versions:
 #' The output uses only classic Mermaid syntax, so that every current
@@ -217,6 +218,31 @@
 #' 12.3.0 (putior's pin since 2026-11-20).
 #' Newer syntax such as \code{@\{ shape: ... \}} needs Mermaid 11.3 or
 #' later and is not used while Quarto ships 11.12.0.
+#'
+#' @section Mermaid 13:
+#' Mermaid 13.0.0 (December 2026) is a rewrite. It draws putior's diagrams
+#' with the same nodes, edges, labels and node colors, but differs in these
+#' points (measured on 13.0.0 with its defaults):
+#' \itemize{
+#'   \item It has no looks: it ignores the \code{look} that
+#'     \code{mermaid_config} writes and draws its own style. The wrapping
+#'     width and the minimum node width still apply.
+#'   \item It removes the links of \code{enable_clicks = TRUE}, also with
+#'     \code{securityLevel: "loose"}. A page can allow \code{vscode://}
+#'     links with \code{linkSchemes: ["https", "vscode"]} in
+#'     \code{mermaid.initialize()}; \code{file://} links stay removed.
+#'   \item Click tooltips and \code{accTitle} show the entities that putior
+#'     writes for some characters undecoded, such as \code{&quot;} for a
+#'     quote in a file name or \code{&#60;} for a \code{<} in the title. No
+#'     way of writing these characters shows them right on Mermaid 11, 12
+#'     and 13.
+#'   \item Labels show the tags \code{code} and \code{span} and
+#'     \code{$$...$$} math as written, unless the page loads Mermaid's
+#'     plugins for them.
+#'   \item It draws up to 5,000 edges. Its limit of 50,000 characters also
+#'     counts the frontmatter and comments, so it can refuse a diagram a
+#'     little below the size at which \code{put_diagram()} warns.
+#' }
 #'
 #' @return Character string containing the mermaid diagram code
 #' @family core-workflow
@@ -1291,7 +1317,9 @@ escape_mermaid_syntax <- function(text, line_start = NULL, line_end = NULL) {
 #' in labels, and its lexer reads these lines like any other (see
 #' escape_mermaid_syntax()). It also passes the text through DOMPurify,
 #' which turns the text around a "<" into entities that are then shown as
-#' written. Measured on Mermaid 10.9.8 to 12.2.0.
+#' written. Measured on Mermaid 10.9.8 to 12.2.0. Mermaid 13.0.0 decodes no
+#' entity in either place; no spelling of these characters shows right there
+#' and on Mermaid 11 and 12 (measured), so they are written for those.
 #' @param text Text without line breaks
 #' @param line_start The text in front of it on its line
 #' @param escape_quotes TRUE for text inside a quoted Mermaid string
