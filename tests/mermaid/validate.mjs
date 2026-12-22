@@ -34,7 +34,7 @@
 //
 // A case whose manifest entry lists must_fail kinds is over one of
 // Mermaid's limits on purpose and must fail with only those kinds, with
-// its must_fail_message, on every version and configuration; if it draws
+// its must_fail_message (or one of them), on every version and configuration; if it draws
 // anywhere, the check fails, because putior's warning would then be wrong.
 //
 // Cases in expected-failures.json are known bugs. Each entry names its issue
@@ -579,8 +579,9 @@ try {
         }
         for (const problem of problems) problemsByCase.get(entry.name).push(`${label} ${problem}`);
         // An over-limit case must fail for that reason here, too
-        if (entry.must_fail_message && !problems.some((problem) => problem.includes(entry.must_fail_message))) {
-          problemsByCase.get(entry.name).push(`${label} limit: drew or failed otherwise, although it is over a Mermaid limit ("${entry.must_fail_message}" expected)`);
+        const limitMessages = [entry.must_fail_message ?? []].flat();
+        if (limitMessages.length > 0 && !problems.some((problem) => limitMessages.some((message) => problem.includes(message)))) {
+          problemsByCase.get(entry.name).push(`${label} limit: drew or failed otherwise, although it is over a Mermaid limit ("${limitMessages.join('" or "')}" expected)`);
         }
       }
       await page.close();
