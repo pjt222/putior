@@ -52,6 +52,7 @@ load_sandbox_scan <- function(object_names = character()) {
     c("parse_code_to_files", "scan_sandbox_files", object_names)
   )
   sandbox_env$put <- put
+  sandbox_env$get_supported_extensions <- get_supported_extensions
   sandbox_env
 }
 
@@ -666,17 +667,18 @@ test_that("sandbox scan says in its own words that put() found no file", {
   ))
   expect_identical(scan$warnings, character())
 
-  # A dot name next to a file that put() scans: no note, as for any other
-  # name that put() leaves out
+  # A dot name next to a file that put() scans: a note if the extension is
+  # supported; none otherwise, as for any other name that put() leaves out
   scanned_code <- paste0(
     "# ===== File: a.R =====\n# put id:\"a\", label:\"A\"\n",
-    "# ===== File: .hidden.py =====\n# put id:\"b\", label:\"B\"\n"
+    "# ===== File: .hidden.py =====\n# put id:\"b\", label:\"B\"\n",
+    "# ===== File: .notes.txt =====\n# put id:\"c\", label:\"C\"\n"
   )
   scan <- sandbox_env$scan_sandbox_files(
     sandbox_env$parse_code_to_files(scanned_code), tempfile("putior_sandbox_test_")
   )
   expect_identical(scan$workflow$id, "a")
-  expect_identical(scan$notes, character())
+  expect_identical(scan$notes, "File .hidden.py is not scanned, because its name starts with a dot.")
   expect_identical(scan$warnings, character())
 
   # A name that put() scans gives neither the note nor a warning

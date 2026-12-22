@@ -174,7 +174,9 @@ parse_code_to_files <- function(code) {
 # without a note when no file could be written, because the notes on those
 # files already say why there is none. The note adds that a name must not
 # start with a dot when one of the written names does: put() does not list
-# such files in a folder, whatever their extension.
+# such files in a folder, whatever their extension, unless include_hidden is
+# TRUE. When put() scans other files, each such name with a supported
+# extension gets a note of its own.
 scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior_sandbox")) {
   write_notes <- character()
   written_names <- character()
@@ -223,8 +225,8 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
 
   found_no_file <- startsWith(scan_warnings, "No files matching pattern")
   scan_notes <- write_notes
+  dot_names <- written_names[startsWith(written_names, ".")]
   if (any(found_no_file) && length(write_notes) < length(files)) {
-    dot_names <- written_names[startsWith(written_names, ".")]
     scan_notes <- c(scan_notes, paste0(
       "put() found no file to scan. Name each file with a supported ",
       "extension, as in script.R, query.sql or app.py ",
@@ -236,6 +238,11 @@ scan_sandbox_files <- function(files, sandbox_dir = file.path(tempdir(), "putior
           ", is not scanned."
         )
       }
+    ))
+  } else if (!is.null(workflow)) {
+    is_supported <- tolower(tools::file_ext(dot_names)) %in% get_supported_extensions()
+    scan_notes <- c(scan_notes, sprintf(
+      "File %s is not scanned, because its name starts with a dot.", dot_names[is_supported]
     ))
   }
 
