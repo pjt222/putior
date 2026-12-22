@@ -435,10 +435,13 @@ collect_multiline_annotation <- function(lines, start_idx, escaped_prefix,
     # heuristic for a continued line that the blank line cut off. Code or a
     # comment shaped like key:"value" warns too, and a property after a
     # comment after the blank line is lost without a warning.
-    if (!grepl(comment_pattern, continuation_line)) {
-      # A line that has the prefix but is not valid UTF-8 fails the test
-      # above. It ends the annotation without a warning, as before: joining
-      # it in would make the steps after this one fail on its bytes.
+    # A line that is not valid in its encoding ends it as well. validEnc()
+    # finds it, because grepl() can match such a line in R 4.1, and a later
+    # step then fails and the whole file is lost.
+    if (!validEnc(continuation_line) || !grepl(comment_pattern, continuation_line)) {
+      # One that has the prefix ends the annotation without a warning, as
+      # before: joining it in would make the steps after this one fail on
+      # its bytes.
       if (grepl(comment_pattern, continuation_line, useBytes = TRUE)) break
       lost_is_blank <- grepl("^\\s*$", continuation_line, useBytes = TRUE)
       if (!lost_is_blank ||

@@ -336,6 +336,10 @@ versions of 0.2.0, not putior 0.1.0.
   generate: a 500-step chain took about two minutes, because every input
   looked through every step's outputs, and now takes about two seconds.
   (#56)
+* On R 4.1, `put()` no longer loses a whole file when a continued
+  annotation line in it is not valid UTF-8, such as one with a Latin-1
+  `é`. As on newer R versions, only that line and the lines it continues
+  into are left out. The package is now checked on R 4.1 in CI.
 * `put_diagram()` writes one `class` line for all nodes of a style, such
   as `class load,clean,report processStyle`, instead of one line per
   node. A diagram in which several nodes share a style is shorter (by 23
